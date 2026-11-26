@@ -313,6 +313,8 @@ public class UserInterface {
             terminal.println("Kontingentet er registreret som betalt.");
         } catch (IllegalArgumentException e) {
             terminal.println("Medlemmet blev ikke fundet.");
+        } catch (IllegalStateException e) {
+            terminal.println("Kontingentet er allerede betalt.");
         }
     }
 
