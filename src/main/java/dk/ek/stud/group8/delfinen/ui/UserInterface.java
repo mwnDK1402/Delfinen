@@ -129,37 +129,6 @@ public class UserInterface {
         }
     }
 
-    private void cashierMenu() {
-        boolean running = true;
-        while (running) {
-            printHeader("Kasserer", "Vælg handling", "Kontingent " + "2026");
-            terminal.println();
-            terminal.println(Style.statLabels(24, "Forventet indtægt", "Indbetalt", "Udestående"));
-            terminal.println(Style.statValues(24,
-                    Style.money(12000),
-                    Style.money(8000),
-                    Style.money(4000)));
-            terminal.println();
-            terminal.println(Style.progressBar(66, 32, "betalt"));
-            terminal.println();
-
-            terminal.println(Style.menuItem("1", "Se kontingent", ""));
-            terminal.println(Style.menuItem("2", "Registrer betaling", ""));
-            terminal.println(Style.menuItem("3", "Se medlemmer i restance", ""));
-            terminal.println();
-            terminal.println(Style.menuItem("0", "← Tilbage", ""));
-            terminal.println();
-
-            int choice = readInt("> Valg: ");
-            switch (choice) {
-                case 1 -> terminal.println("Metode mangler");
-                case 2 -> terminal.println("Metode mangler");
-                case 0 -> running = false;
-                default -> terminal.println("Ugyldigt valg.");
-            }
-        }
-    }
-
     private void coachMenu() {
         boolean running = true;
         while (running) {
@@ -197,6 +166,28 @@ public class UserInterface {
         terminal.println();
         for (String line : Style.headerBox(title, subTitle, rightText)) {
             terminal.println(line);
+        }
+    }
+
+    private void cashierMenu() {
+        boolean running = true;
+        while (running) {
+            terminal.println("--- Kasserer ---");
+            terminal.println("1. Vis liste af medlemmer i restance");
+            terminal.println("2. Registrer kontingent betaling");
+            terminal.println("3. Se samlet kontingentindtægt");
+            terminal.println("4. Se et medlems årlige kontingent");
+            terminal.println("0. Tilbage\n");
+
+            int choice = readInt("> Valg: ");
+            switch (choice) {
+                case 1 -> terminal.println("Tilføj en metode, der viser medlemmer i restance"); // TODO(#6)
+                case 2 -> markAsPaid();
+                case 3 -> showEstimatedMembershipFeeTotal();
+                case 4 -> terminal.println("Tilføj en metode, der viser et medlems årlige kontingent"); // TODO(#4)
+                case 0 -> running = false;
+                default -> terminal.println("Ugyldigt valg.");
+            }
         }
     }
 
@@ -301,6 +292,28 @@ public class UserInterface {
             text += (text.isEmpty() ? "" : ", ") + d.getDisplayName();   // eller getDisplayName()
         }
         return text;
+    }
+
+    private void showEstimatedMembershipFeeTotal() {
+        int total = controller.getExpectedTotalIncome();
+
+        if (controller.getMembers().isEmpty()) {
+            terminal.println("Der er ingen medlemmer.");
+        } else {
+            terminal.println("Samlet kontingentindtægt: " + total + " kr.");
+        }
+    }
+
+    private void markAsPaid() {
+        int memberId = readInt("Indtast medlems-ID: ");
+        MemberId id = new MemberId(memberId);
+
+        try {
+            controller.markAsPaid(id);
+            terminal.println("Kontingentet er registreret som betalt.");
+        } catch (IllegalArgumentException e) {
+            terminal.println("Medlemmet blev ikke fundet.");
+        }
     }
 
     private String readNonEmptyString(String prompt) {
