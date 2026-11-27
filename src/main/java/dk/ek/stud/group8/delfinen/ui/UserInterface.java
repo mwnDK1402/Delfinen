@@ -179,8 +179,10 @@ public class UserInterface {
 
         if (membershipType == MembershipActivityStatus.ACTIVE) {
             activityType = askForActivityType();
-            if (activityType instanceof ActivityType.Competitive(Set<Discipline> disciplines)) {
-                disciplines.addAll(askForDisciplines());
+            if (activityType instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> disciplines)) {
+                for (var discipline : askForDisciplines()) {
+                    disciplines.put(discipline, TrainingResult.NONE);
+                }
             }
         }
 
@@ -407,7 +409,7 @@ private String readNonEmptyString(String prompt) {
                     return new ActivityType.Recreational();
                 }
                 case 2 -> {
-                    return new ActivityType.Competitive(new HashSet<>());
+                    return new ActivityType.Competitive(new HashMap<>());
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }

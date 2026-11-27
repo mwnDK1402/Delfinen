@@ -1,7 +1,7 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -28,8 +28,8 @@ public final class Member {
         }
 
         if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Set<Discipline> disciplines)
-                && disciplines.isEmpty()) {
+                && type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestByDiscipline)
+                && bestByDiscipline.isEmpty()) {
             throw new IllegalArgumentException("Konkurrencesvømmer skal have mindst én disciplin");
         }
 
@@ -104,8 +104,8 @@ public final class Member {
 
     public Set<Discipline> getDisciplines() {
         if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Set<Discipline> disciplines)) {
-            return disciplines;
+                && type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestResultByDiscipline)) {
+            return bestResultByDiscipline.keySet();
         }
         return Set.of();
     }
