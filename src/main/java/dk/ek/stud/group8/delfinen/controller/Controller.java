@@ -13,10 +13,12 @@ import java.util.Optional;
 public class Controller {
     private final MemberRegistry memberRegistry;
     private final DataStorage storage;
+    private final TreasurerRules treasurerRules;
 
-    public Controller(MemberRegistry memberRegistry, DataStorage storage) {
+    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
         this.storage = Objects.requireNonNull(storage);
+        this.treasurerRules = Objects.requireNonNull(treasurerRules);
     }
 
     public void loadAll(LocalDate now) throws IOException {
@@ -56,12 +58,7 @@ public class Controller {
     }
 
     public int getExpectedTotalIncome() {
-        int total = 0;
-
-        for(Member member : memberRegistry.getMembers()) {
-            total += member.getMembershipFee().getAmount();
-        }
-        return total;
+        return treasurerRules.calculateTotalIncome();
     }
 
     public void markAsPaid(MemberId id) {
