@@ -41,20 +41,18 @@ final class MemberCodecTest {
         @DisplayName("Medlem bliver skrevet som TSV-række")
         @Test
         void shouldReturnRow_givenValidMember() {
-            // Arrange
-
             // Act
             var row = MemberCodec.encode(testMember);
 
             // Assert
-            assertEquals("5\tMathias\t1999-02-14\tfalse\tNONE\t\t2025-01-01", row);
+            assertEquals("5\tMathias\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01", row);
         }
 
         @DisplayName("Medlemsrække bliver indlæst som medlem")
         @Test
         void shouldReturnMember_givenValidRow() {
             // Arrange
-            var row = "5\tMathias\t1999-02-14\tfalse\tNONE\t\t2025-01-01";
+            var row = "5\tMathias\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01";
 
             // Act
             var member = MemberCodec.decode(now, row);
@@ -71,7 +69,7 @@ final class MemberCodecTest {
         @Test
         void shouldDecodeAsNull_whenNameIsBlank() {
             // Arrange
-            var row = "5\t\t1999-02-14\tfalse\tNONE\t\t2025-01-01";
+            var row = "5\t\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01";
 
             // Act
             var shouldBeNull = MemberCodec.decode(now, row);
@@ -84,7 +82,7 @@ final class MemberCodecTest {
         @Test
         void shouldDecodeAsNull_whenBirthDateInFuture() {
             // Arrange
-            var row = "5\t\t2027-01-01\tfalse\tNONE\t\t2025-01-01";
+            var row = "5\t\t2027-01-01\tfalse\tPASSIVE\t\t2025-01-01";
 
             // Act
             var shouldBeNull = MemberCodec.decode(now, row);
@@ -97,7 +95,7 @@ final class MemberCodecTest {
         @Test
         void shouldDecodeAsNull_whenJoinDateInFuture() {
             // Arrange
-            var row = "5\t\t1999-02-14\tfalse\tNONE\t\t2027-01-01";
+            var row = "5\t\t1999-02-14\tfalse\tPASSIVE\t\t2027-01-01";
 
             // Act
             var shouldBeNull = MemberCodec.decode(now, row);
@@ -110,7 +108,7 @@ final class MemberCodecTest {
         @Test
         void shouldDecodeAsNull_whenActiveWithoutActivityType() {
             // Arrange
-            var row = "5\tMathias\t1999-02-14\ttrue\tNONE\t\t2025-01-01";
+            var row = "5\tMathias\t1999-02-14\ttrue\tPASSIVE\t\t2025-01-01";
 
             // Act
             var shouldBeNull = MemberCodec.decode(now, row);

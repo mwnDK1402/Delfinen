@@ -45,7 +45,7 @@ final class MembershipTypeCodec {
         }
 
         return switch (activityType) {
-            case NONE -> throw new Member.NoActivityTypeException();
+            case PASSIVE -> throw new Member.NoActivityTypeException();
             case RECREATIONAL -> new MembershipType.Active(new ActivityType.Recreational());
             case COMPETITIVE -> {
                 if (bestByDiscipline.isEmpty()) {

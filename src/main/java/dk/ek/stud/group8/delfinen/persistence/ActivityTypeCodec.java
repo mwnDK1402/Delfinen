@@ -10,7 +10,7 @@ final class ActivityTypeCodec {
                 case ActivityType.Competitive _ -> ActivityTypeCell.COMPETITIVE;
                 case ActivityType.Recreational _ -> ActivityTypeCell.RECREATIONAL;
             };
-            case MembershipType.Passive _ -> ActivityTypeCell.NONE;
+            case MembershipType.Passive _ -> ActivityTypeCell.PASSIVE;
         }).name();
     }
 
@@ -20,12 +20,12 @@ final class ActivityTypeCodec {
     static ActivityTypeCell decode(String cell) throws IllegalArgumentException {
         return !cell.isBlank()
                 ? ActivityTypeCell.valueOf(cell.trim())
-                : ActivityTypeCell.NONE;
+                : ActivityTypeCell.PASSIVE;
     }
 }
 
 enum ActivityTypeCell {
-    NONE,
+    PASSIVE,
     RECREATIONAL,
     COMPETITIVE
 }

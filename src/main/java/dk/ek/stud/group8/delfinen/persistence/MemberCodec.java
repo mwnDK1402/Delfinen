@@ -17,8 +17,8 @@ final class MemberCodec {
             "name",
             "birthDate",    // YYYY-MM-DD
             "active",       // true/false
-            "activityType", // null/Recreational/Competitive
-            "disciplines",  // null/BUTTERFLY,CRAWL,BACKCRAWL,BREASTSTROKE
+            "activityType", // PASSIVE/Recreational/Competitive
+            "disciplines",  // BUTTERFLY,CRAWL,BACKCRAWL,BREASTSTROKE
             // TODO: Add training results (potentially in another TSV file?)
             "joinDate"      // YYYY-MM-DD
     );
