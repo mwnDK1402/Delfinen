@@ -48,7 +48,7 @@ public final class DataStorage {
         }
         */
 
-        // TODO(#8): Load training results
+        // TODO: Load training results
         /*
         ArrayList<Result> results = resultHandler.load();
         for (Result result : results) {
@@ -77,7 +77,7 @@ public final class DataStorage {
         memberHandler.save(members);
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
-        // TODO(#8): Save training results
+        // TODO: Save training results
         //resultHandler.save(registry.getAllResults());
         warnings = String.join(System.lineSeparator(),
                 memberHandler.getWarnings()
