@@ -26,16 +26,17 @@ final class MemberCodecTest {
     @Nested
     @DisplayName("Gyldig")
     class Valid {
+        @DisplayName("TSV-header har bestemte kolonnenavne")
         @Test
         void shouldReturnHeaders_inExactFormat() {
             // Arrange
-            var expectedHeaders = "memberId\tname\tbirthDate\tactive\tactivityType\tdisciplines\tjoinDate";
+            var expectedHeader = "memberId\tname\tbirthDate\tactive\tactivityType\tdisciplines\tjoinDate";
 
             // Act
-            var actualHeaders = MemberCodec.header();
+            var actualHeader = MemberCodec.header();
 
             // Assert
-            assertEquals(expectedHeaders, actualHeaders);
+            assertEquals(expectedHeader, actualHeader);
         }
 
         @DisplayName("Medlem bliver skrevet som TSV-række")
