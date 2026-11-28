@@ -2,9 +2,10 @@ package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.Member.BlankNameException;
+import dk.ek.stud.group8.delfinen.domain.Member.NoActivityTypeException;
+import dk.ek.stud.group8.delfinen.domain.Member.NoDisciplineException;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.MembershipType;
-import dk.ek.stud.group8.delfinen.persistence.MembershipTypeCodec.NoActivityTypeException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -61,11 +62,11 @@ final class MemberCodec {
                     joinDate);
 
         } catch (
-                NumberFormatException |
-                BlankNameException |
+                IllegalArgumentException |
                 DateTimeParseException |
+                BlankNameException |
                 NoActivityTypeException |
-                MembershipTypeCodec.NoDisciplineException _) {
+                NoDisciplineException _) {
             return null;
         }
     }

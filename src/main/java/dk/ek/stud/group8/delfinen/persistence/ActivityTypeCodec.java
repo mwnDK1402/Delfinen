@@ -14,9 +14,12 @@ final class ActivityTypeCodec {
         }).name();
     }
 
-    static ActivityTypeCell decode(String field) {
-        return !field.isBlank()
-                ? ActivityTypeCell.valueOf(field.trim())
+    /**
+     * @throws IllegalArgumentException when cell is not a valid {@link ActivityTypeCell}
+     */
+    static ActivityTypeCell decode(String cell) throws IllegalArgumentException {
+        return !cell.isBlank()
+                ? ActivityTypeCell.valueOf(cell.trim())
                 : ActivityTypeCell.NONE;
     }
 }

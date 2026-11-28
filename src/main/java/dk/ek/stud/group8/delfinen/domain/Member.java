@@ -18,7 +18,9 @@ public final class Member {
             String name,
             LocalDate birthDate,
             MembershipType membershipType,
-            LocalDate joinDate) {
+            LocalDate joinDate) throws
+            BlankNameException, FutureBirthDateException,
+            NoActivityTypeException, NoDisciplineException {
         if (name.isBlank()) {
             throw new BlankNameException(name);
         }
@@ -27,10 +29,14 @@ public final class Member {
             throw new FutureBirthDateException(now, birthDate);
         }
 
-        if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestByDiscipline)
-                && bestByDiscipline.isEmpty()) {
-            throw new IllegalArgumentException("Konkurrencesvømmer skal have mindst én disciplin");
+        if (membershipType instanceof MembershipType.Active(ActivityType type)) {
+            if (type == null) {
+                throw new NoActivityTypeException();
+            }
+            if (type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestByDiscipline)
+                    && bestByDiscipline.isEmpty()) {
+                throw new NoDisciplineException();
+            }
         }
 
         this.memberId = Objects.requireNonNull(memberId);
@@ -141,6 +147,18 @@ public final class Member {
             super("The given birth date was in the future: " + birthDate);
             this.now = now;
             this.birthDate = birthDate;
+        }
+    }
+
+    public static final class NoActivityTypeException extends RuntimeException {
+        public NoActivityTypeException() {
+            super("An active member must have an activity type");
+        }
+    }
+
+    public static final class NoDisciplineException extends RuntimeException {
+        public NoDisciplineException() {
+            super("A competitive member must have at least one discipline");
         }
     }
 }

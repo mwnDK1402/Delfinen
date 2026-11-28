@@ -1,6 +1,5 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -10,9 +9,8 @@ final class DateCodec {
 
     /**
      * @return the formatted date string, not null
-     * @throws DateTimeException if an error occurs during printing
      */
-    static String encode(LocalDate date) throws DateTimeException {
+    static String encode(LocalDate date) {
         return date.format(fmt);
     }
 

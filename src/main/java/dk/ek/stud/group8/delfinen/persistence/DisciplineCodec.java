@@ -15,7 +15,10 @@ final class DisciplineCodec {
                         .toList());
     }
 
-    static Set<Discipline> decode(String cell) {
+    /**
+     * @throws IllegalArgumentException when a discipline is not a valid {@link Discipline}
+     */
+    static Set<Discipline> decode(String cell) throws IllegalArgumentException {
         HashSet<Discipline> result = new HashSet<>(4);
         String[] disciplines = cell.split(DsvConfig.ELEMENT_DELIMITER, -1);
         for (String discipline : disciplines) {
