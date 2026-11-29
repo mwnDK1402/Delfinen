@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US7 + US14 - Extra TSV-rækker for konkurrencesvømmere")
-final class CompetitiveMemberCodecTest {
+final class TrainingResultCodecTest {
     private static final LocalDate now = LocalDate.of(2026, 1, 1);
     private static final TrainingResultRow testRow = new TrainingResultRow(
             new MemberId(1),

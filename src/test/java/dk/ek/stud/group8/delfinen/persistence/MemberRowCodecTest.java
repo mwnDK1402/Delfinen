@@ -1,8 +1,6 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
-import dk.ek.stud.group8.delfinen.domain.MembershipType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -13,15 +11,13 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US14 - DSV-format for medlemmer")
-final class MemberCodecTest {
-    private static final LocalDate now = LocalDate.of(2026, 1, 1);
-
-    private static final Member testMember = new Member(
-            now,
+final class MemberRowCodecTest {
+    private static final MemberRow testMember = new MemberRow(
             new MemberId(5),
             "Mathias",
             LocalDate.of(1999, 2, 14),
-            new MembershipType.Passive(),
+            ActivityTypeCell.PASSIVE,
+            Set.of(),
             LocalDate.of(2025, 1, 1));
 
     @Nested
@@ -34,7 +30,7 @@ final class MemberCodecTest {
             var expectedHeader = "memberId\tname\tbirthDate\tactivityType\tdisciplines\tjoinDate";
 
             // Act
-            var actualHeader = MemberCodec.header();
+            var actualHeader = MemberRowCodec.header();
 
             // Assert
             assertEquals(expectedHeader, actualHeader);
@@ -44,7 +40,7 @@ final class MemberCodecTest {
         @Test
         void shouldReturnRow_givenValidMember() {
             // Act
-            var row = MemberCodec.encode(testMember);
+            var row = MemberRowCodec.encode(testMember);
 
             // Assert
             assertEquals("5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01", row);
@@ -57,7 +53,7 @@ final class MemberCodecTest {
             var row = "5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01";
 
             // Act
-            var member = MemberCodec.decode(row);
+            var member = MemberRowCodec.decode(row);
 
             // Assert
             assertEquals(testMember, member);

@@ -7,9 +7,35 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 final class MemberAssembler {
+    static MemberRow toMemberRow(Member member) {
+        ActivityTypeCell type = switch (member.getMembershipType()) {
+            case MembershipType.Active(var activity) -> switch (activity) {
+                case ActivityType.Competitive _ -> ActivityTypeCell.COMPETITIVE;
+                case ActivityType.Recreational _ -> ActivityTypeCell.RECREATIONAL;
+            };
+            case MembershipType.Passive _ -> ActivityTypeCell.PASSIVE;
+        };
+        Set<Discipline> disciplines = switch (member.getMembershipType()) {
+            case MembershipType.Active active -> switch (active.type()) {
+                case ActivityType.Competitive competitive -> competitive.bestByDiscipline().keySet();
+                case ActivityType.Recreational _ -> Set.of();
+            };
+            case MembershipType.Passive _ -> Set.of();
+        };
+        return new MemberRow(
+                member.getMemberId(),
+                member.getName(),
+                member.getBirthDate(),
+                type,
+                disciplines,
+                member.getJoinDate()
+        );
+    }
+
     static Stream<TrainingResultRow> toResultRows(Member member) {
         if (member.getMembershipType() instanceof MembershipType.Active(ActivityType.Competitive type)) {
             return type.bestByDiscipline().entrySet().stream()

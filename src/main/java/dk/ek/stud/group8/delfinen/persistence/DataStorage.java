@@ -79,9 +79,10 @@ public final class DataStorage {
 
     public void saveAll() throws IOException {
         List<Member> members = memberRegistry.getMembers();
+        var memberRows = members.stream().map(MemberAssembler::toMemberRow).toList();
         var resultRows = members.stream().flatMap(MemberAssembler::toResultRows).toList();
         resultsHandler.save(resultRows);
-        memberHandler.save(members);
+        memberHandler.save(memberRows);
 
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());

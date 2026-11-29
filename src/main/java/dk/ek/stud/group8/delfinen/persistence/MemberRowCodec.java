@@ -1,7 +1,6 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
-import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 
 import java.time.LocalDate;
@@ -9,7 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
 
-final class MemberCodec {
+final class MemberRowCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "name",
@@ -23,14 +22,14 @@ final class MemberCodec {
         return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
     }
 
-    static String encode(Member member) {
-        var membershipTypeCells = MembershipTypeCodec.encode(member.getMembershipType());
+    static String encode(MemberRow memberRow) {
         return String.join(DsvConfig.COLUMN_DELIMITER,
-                String.valueOf(member.getMemberId().value()),
-                member.getName(),
-                DateCodec.encode(member.getBirthDate()),
-                membershipTypeCells, // This already contains delimiters
-                DateCodec.encode(member.getJoinDate())
+                String.valueOf(memberRow.memberId().value()),
+                memberRow.name(),
+                DateCodec.encode(memberRow.birthDate()),
+                ActivityTypeCodec.encode(memberRow.type()),
+                ActiveDisciplinesCodec.encode(memberRow.activeDisciplines()),
+                DateCodec.encode(memberRow.joinDate())
         );
     }
 

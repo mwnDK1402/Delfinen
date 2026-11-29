@@ -1,7 +1,5 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.*;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,12 +17,12 @@ final class MemberFileHandler {
         this.filePath = Objects.requireNonNull(filePath);
     }
 
-    public void save(List<Member> members) throws IOException {
+    public void save(List<MemberRow> memberRows) throws IOException {
         try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
-            writer.write(MemberCodec.header());
+            writer.write(MemberRowCodec.header());
             writer.newLine();
-            for (Member m : members) {
-                writer.write(MemberCodec.encode(m));
+            for (MemberRow m : memberRows) {
+                writer.write(MemberRowCodec.encode(m));
                 writer.newLine();
             }
         }
@@ -37,7 +35,7 @@ final class MemberFileHandler {
         try (Stream<String> lines = Files.lines(filePath).skip(1)) {
             lines.forEach(row -> {
                 try {
-                    members.add(MemberCodec.decode(row));
+                    members.add(MemberRowCodec.decode(row));
                 } catch (IllegalArgumentException | DateTimeParseException _) {
                     skippedLineCount++;
                 }
