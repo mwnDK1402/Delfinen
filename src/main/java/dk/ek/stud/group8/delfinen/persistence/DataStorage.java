@@ -1,11 +1,13 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Member;
+import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class DataStorage {
@@ -30,10 +32,19 @@ public final class DataStorage {
         List<TrainingResultRow> resultRows = resultsHandler.load(now);
         List<MemberRow> memberRows = memberHandler.load();
         var resultsByMemberId = MemberAssembler.groupResults(resultRows);
-        var members = memberRows.stream().map(memberRow -> {
-            var results = resultsByMemberId.get(memberRow.memberId());
-            return MemberAssembler.assembly(now, memberRow, results);
-        }).toList();
+        var members = new ArrayList<Member>();
+        var corruptMembers = new Object() {
+            int counter = 0;
+        };
+        memberRows.stream().forEach(memberRow -> {
+            try {
+                var results = resultsByMemberId.get(memberRow.memberId());
+                members.add(MemberAssembler.assembly(now, memberRow, results));
+            } catch (Member.BlankNameException | Member.FutureBirthDateException |
+                     Member.NoActivityTypeException | Member.NoDisciplineException _) {
+                corruptMembers.counter++;
+            }
+        });
         memberRegistry.load(members);
 
         // TODO(#5): Load MembershipFees

@@ -55,7 +55,9 @@ final class MemberAssembler {
         return resultsByMemberId;
     }
 
-    static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) {
+    static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) throws
+            Member.BlankNameException, Member.FutureBirthDateException,
+            Member.NoActivityTypeException, Member.NoDisciplineException {
         return switch (row.type()) {
             case PASSIVE -> new Member(
                     now,
