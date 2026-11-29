@@ -3,7 +3,9 @@ package dk.ek.stud.group8.delfinen.persistence;
 import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.List;
 
 public final class DataStorage {
@@ -11,18 +13,20 @@ public final class DataStorage {
     private final MemberFileHandler memberHandler;
     private final PaymentFileHandler paymentHandler;
     private final ResultsFileHandler resultHandler;
+    private final Path dataDirectory;
     private String warnings = "";
 
-    public DataStorage(MemberRegistry memberRegistry, String dataDirectory) {
+    public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
         this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberFileHandler(dataDirectory + "/medlemmer.tsv");
-        this.paymentHandler = new PaymentFileHandler(dataDirectory + "/betalinger.tsv");
-        this.resultHandler = new ResultsFileHandler(dataDirectory + "/resultater.tsv");
+        this.memberHandler = new MemberFileHandler(dataDirectory.resolve("medlemmer.tsv"));
+        this.paymentHandler = new PaymentFileHandler(dataDirectory.resolve("betalinger.tsv"));
+        this.resultHandler = new ResultsFileHandler(dataDirectory.resolve("resultater.tsv"));
+        this.dataDirectory = dataDirectory;
     }
 
-    public void loadAll() throws FileNotFoundException {
+    public void loadAll() throws IOException {
         warnings = "";
-
+        Files.createDirectories(dataDirectory);
         List<Member> members = memberHandler.load();
         memberRegistry.load(members);
 
@@ -67,8 +71,8 @@ public final class DataStorage {
                 */
     }
 
-    public void saveAll(MemberRegistry registry) throws FileNotFoundException {
-        List<Member> members = registry.getMembers();
+    public void saveAll() throws IOException {
+        List<Member> members = memberRegistry.getMembers();
         memberHandler.save(members);
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
@@ -81,6 +85,10 @@ public final class DataStorage {
                 resultHandler.getWarnings()
                 */
         );
+    }
+
+    public boolean hasWarnings() {
+        return memberHandler.getSkippedLineCount() > 0;
     }
 
     public String getWarnings() {

@@ -3,6 +3,7 @@ package dk.ek.stud.group8.delfinen.ui;
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -19,9 +20,20 @@ public class UserInterface {
         this.controller = Objects.requireNonNull(controller);
     }
 
-    public void start() {
+    public void start() throws InterruptedException {
         boolean running = true;
-        // TODO: loadMembers();
+        try {
+            controller.loadAll();
+        } catch (IOException e) {
+            terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
+            if (askQuit()) return;
+        }
+
+        if (controller.hasStorageWarnings()) {
+            String warnings = controller.getStorageWarnings();
+            terminal.println("Advarsel: " + warnings);
+            if (askQuit()) return;
+        }
 
         while (running) {
             showWelcome();
@@ -47,6 +59,17 @@ public class UserInterface {
         }
         terminal.println();
         terminal.println(Style.success("Farvel, og tak for i dag!"));
+    }
+
+    private boolean askQuit() throws InterruptedException {
+        terminal.println("Er du sikker på, du vil fortsætte?");
+        var cont = readBoolean("> Fortsæt: ");
+        if (!cont) {
+            terminal.println("Programmet lukkes");
+            Thread.sleep(3000);
+            return true;
+        }
+        return false;
     }
 
     private void chairpersonMenu() {
@@ -170,11 +193,14 @@ public class UserInterface {
                 case PASSIVE -> new MembershipType.Passive();
             };
             controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembershipType);
+            controller.saveAll();
             terminal.println();
             // TODO - tilføj getMemberId() til success print out
             terminal.println(Style.success("✔ " + name + " er oprettet med medlemsnummer " + "3662."));
         } catch (IllegalArgumentException e) {
             terminal.println(Style.error("Medlemmet kunne ikke oprettes: " + e.getMessage()));
+        } catch (IOException e) {
+            terminal.println("Medlemmet blev oprettet, men filen kunne ikke blive gemt: " + e.getMessage());
         }
     }
 
@@ -241,16 +267,21 @@ public class UserInterface {
         return text;
     }
 
-    private String readNonEmptyString(String prompt) {
-        while (true) {
-            terminal.print(prompt);
-            String input = terminal.readLine().trim();
-            if (!input.isEmpty()) {
-                return input;
-            }
+private String readNonEmptyString(String prompt) {
+    while (true) {
+        terminal.print(prompt);
+        String input = terminal.readLine().trim();
+        if (input.isEmpty()) {
             terminal.println("Feltet må ikke være tomt.");
+            continue;
         }
+        if (input.contains("\t")) {
+            terminal.println("Du tror du er smart, hva'?");
+            continue;
+        }
+        return input;
     }
+}
 
     private int readInt(String prompt) {
         while (true) {
@@ -283,6 +314,22 @@ public class UserInterface {
                 terminal.println("Fødselsdatoen kan ikke ligge i fremtiden.");
             } else {
                 return date;
+            }
+        }
+    }
+
+    private boolean readBoolean(String prompt) {
+        while (true) {
+            terminal.print(prompt);
+            String input = terminal.readLine().trim().toLowerCase(Locale.ROOT);
+            switch (input) {
+                case "j", "ja", "y" -> {
+                    return true;
+                }
+                case "n", "nej" -> {
+                    return false;
+                }
+                default -> terminal.println("Skriv ja/nej (eller j/n).");
             }
         }
     }

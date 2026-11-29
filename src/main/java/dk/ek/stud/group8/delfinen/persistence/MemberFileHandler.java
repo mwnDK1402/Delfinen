@@ -2,12 +2,15 @@ package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.*;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintStream;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.stream.Stream;
 
 public final class MemberFileHandler {
     private static final String SEPARATOR = "\t";
@@ -22,21 +25,15 @@ public final class MemberFileHandler {
             "joinDate"      // YYYY-MM-DD
     );
 
-    private final String fileName;
+    private final Path fileName;
     private int skippedLineCount;
 
-    public MemberFileHandler(String fileName) {
+    public MemberFileHandler(Path fileName) {
         this.fileName = Objects.requireNonNull(fileName);
     }
 
     private static String header() {
         return String.join(SEPARATOR, HEADER_COLUMNS);
-    }
-
-    private static void skipHeader(Scanner fileScanner) {
-        if (fileScanner.hasNextLine()) {
-            fileScanner.nextLine();
-        }
     }
 
     private static Set<Discipline> parseDisciplines(String field) {
@@ -51,7 +48,7 @@ public final class MemberFileHandler {
     }
 
     private static String writeDisciplines(Set<Discipline> disciplines) {
-        // TODO: Isabella will rewrite this without ninja tricks
+        // TODO(#37): Rewrite this without ninja tricks
         return String.join(DISCIPLINE_SEPARATOR, disciplines.stream().map(Enum::name).toList());
     }
 
@@ -87,35 +84,35 @@ public final class MemberFileHandler {
         }
     }
 
-    public List<Member> load() throws FileNotFoundException {
+    public List<Member> load() throws IOException {
         ArrayList<Member> members = new ArrayList<>();
         skippedLineCount = 0;
 
-        try (Scanner fileScanner = new Scanner(new File(fileName))) {
-            skipHeader(fileScanner);
-
-            while (fileScanner.hasNextLine()) {
-                String line = fileScanner.nextLine();
+        try (Stream<String> lines = Files.lines(fileName).skip(1)) {
+            lines.forEach(line -> {
                 Member member = parseMember(line);
                 if (member == null) {
                     skippedLineCount++;
                 } else {
                     members.add(member);
                 }
-            }
+            });
+        } catch (NoSuchFileException _) {
+            // Simply start with no members when no file exists
         }
 
         return members;
     }
 
-    public void save(List<Member> members) throws FileNotFoundException {
-        PrintStream output = new PrintStream(fileName);
-        output.println(header());
-
-        for (Member m : members) {
-            output.println(toCsvLine(m));
+    public void save(List<Member> members) throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(fileName)) {
+            writer.write(header());
+            writer.newLine();
+            for (Member m : members) {
+                writer.write(toCsvLine(m));
+                writer.newLine();
+            }
         }
-        output.close();
     }
 
     private String toCsvLine(Member member) {
@@ -149,7 +146,7 @@ public final class MemberFileHandler {
     private Member parseMember(String line) {
         String[] fields = line.split(SEPARATOR, -1);
         if (fields.length != HEADER_COLUMNS.size()) {
-            throw new IllegalArgumentException("forkert antal felter (" + fields.length + ")");
+            return null;
         }
         try {
             int memberId = Integer.parseInt(fields[0].trim());
@@ -179,7 +176,11 @@ public final class MemberFileHandler {
     }
 
     public String getWarnings() {
-        return skippedLineCount > 0 ? "Skipped " + skippedLineCount + " rows" : "";
+        return switch (skippedLineCount) {
+            case 0 -> "";
+            case 1 -> "Data for ét medlem var korrupt og kunne ikke indlæses";
+            default -> "Data for " + skippedLineCount + " medlemmer var korrupt og kunne ikke indlæses";
+        };
     }
 
     private enum ActivityTypeRecord {
