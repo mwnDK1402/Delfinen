@@ -1,5 +1,7 @@
 package dk.ek.stud.group8.delfinen.ui;
 
+import dk.ek.stud.group8.delfinen.domain.MemberId;
+
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -167,9 +169,17 @@ public final class Style {
     }
 
     public static String paddingLeft(String text, int width) {
+        return paddingLeft(text, width, " ");
+    }
+
+    public static String paddingLeft(String text, int width, String padChar) {
         if (text.length() > width) {
             return text.substring(0, width - 3) + "...";
         }
-        return " ".repeat(width - text.length()) + text;
+        return padChar.repeat(width - text.length()) + text;
+    }
+
+    public static String memberId(MemberId memberId) {
+        return Style.paddingLeft(String.valueOf(memberId.value()), 4, "0");
     }
 }

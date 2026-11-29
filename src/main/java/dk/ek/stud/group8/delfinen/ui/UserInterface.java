@@ -4,7 +4,6 @@ import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -196,7 +195,7 @@ public class UserInterface {
             terminal.println();
             var registeredName = member.getName();
             var registeredId = member.getMemberId();
-            terminal.println(Style.success("✔ " + registeredName + " er oprettet med medlemsnummer " + registeredId));
+            terminal.println(Style.success("✔ " + registeredName + " er oprettet med medlemsnummer " + Style.memberId(registeredId)));
         } catch (IllegalArgumentException e) {
             terminal.println(Style.error("Medlemmet kunne ikke oprettes: " + e.getMessage()));
         } catch (IOException e) {
@@ -240,10 +239,8 @@ public class UserInterface {
                     activity = Style.padding("Motionist", 11);
                 }
 
-                // TODO - Fix this temporary MemberId fix
                 terminal.println("  "
-                        // + Style.padding(m.getMemberId().toString(), 4) + "  "   // se note om MemberId
-                        + Style.padding("3622", 4) + "  "
+                        + Style.memberId(m.getMemberId()) + "  "
                         + Style.padding(m.getName(), 18) + "  "
                         + Style.paddingLeft(String.valueOf(m.getAgeInYears(today)), 5) + "  "
                         + Style.padding(junior ? "Junior" : "Senior", 6) + "  "
