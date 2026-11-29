@@ -8,6 +8,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +21,10 @@ class MemberTest {
     private static final LocalDate now = LocalDate.of(2026, 1, 1);
     private static final String VALID_NAME = "TestName";
     private static final MembershipType PASSIVE = new MembershipType.Passive();
+
+    private Member create(String name, LocalDate birth, MembershipType type) {
+        return new Member(now, new MemberId(1001), name, birth, type, VALID_DATE);
+    }
 
     @Nested
     @DisplayName("Gyldig")
@@ -61,6 +67,22 @@ class MemberTest {
                     PASSIVE,
                     VALID_DATE)
             );
+        }
+
+        @Test
+        @DisplayName("Konkurrencesvømmer med disciplin accepteres")
+        void competitiveSwimmerWithDisciplineIsAccepted() {
+            var type = new MembershipType.Active(new ActivityType.Competitive(Set.of(Discipline.CRAWL)));
+            assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
+        }
+
+        @Test
+        @DisplayName("Skifter fra junior til senier ved 18 års fødselsdag")
+        void seniorityChangesOnEighteenBirthday() {
+            LocalDate birth = LocalDate.of(2008, 11, 27);
+            Member m = create("Torben", birth, new MembershipType.Passive());
+            assertEquals(Seniority.Junior, m.getSeniority(LocalDate.of(2026, 11, 26)));
+            assertEquals(Seniority.Senior, m.getSeniority(LocalDate.of(2026, 11, 27)));
         }
     }
 
@@ -118,6 +140,36 @@ class MemberTest {
                     PASSIVE,
                     VALID_DATE)
             );
+        }
+
+        @Test
+        @DisplayName("Konkurrencesvømmer uden disciplin afvises")
+        void competitiveSwimmerWithoutDisciplineIsRejected() {
+            // Arrange
+            var type = new MembershipType.Active(new ActivityType.Competitive(Set.of()));
+
+            // Assert
+            assertThrows(IllegalArgumentException.class, () -> create("Flemming", VALID_DATE, type));
+        }
+
+        @Test
+        @DisplayName("Konkurrencesvømmer må ikke have samme disciplin flere gange")
+        void competitiveSwimmerCannotHaveSameDisciplineTwice() {
+            // Arrange
+            var member = new MembershipType.Active(new ActivityType.Competitive(Set.of(Discipline.CRAWL)));
+
+        }
+
+        @Test
+        @DisplayName("Passive/motionister får ingen discipliner")
+        void passiveAndRecreationalHaveNoDisciplines() {
+            // Arrange
+            Member passive = create("Flemming", VALID_DATE, new MembershipType.Passive());
+            Member recreational = create("Flemming", VALID_DATE, new MembershipType.Active(new ActivityType.Recreational()));
+
+            // Assert
+            assertTrue(passive.getDisciplines().isEmpty());
+            assertTrue(recreational.getDisciplines().isEmpty());
         }
     }
 

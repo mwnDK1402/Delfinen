@@ -5,6 +5,7 @@ import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
@@ -146,12 +147,11 @@ public class UserInterface {
         terminal.println();
         terminal.println(Style.statusLineTwo(Style.bold("FORMAND" + Style.getBreadcrumbChevron() + "OPRET MEDLEM"), "(skriv 0 for at annullere)"));
         terminal.println(Style.divider());
-        // terminal.println(Style.dim("(skriv 0 for at annullere)"));
         terminal.println();
         terminal.println(Style.helperTextForm("Brug fornavn og efternavn, som det skal stå på medlemskortet"));
         String name = readNonEmptyString("Navn: ");
         terminal.println();
-        terminal.println(Style.helperTextForm("Skriv f.eks. 1993-06-12 ((YYYY-MM-dd)). Alder og junior/senior udregnes automatisk"));
+        terminal.println(Style.helperTextForm("Skriv f.eks. 12-06-2012 (dd-MM-yyyy)"));
         LocalDate birthDate = readBirthDate("Fødselsdato: ");
         terminal.println();
         MembershipActivityStatus membershipType = askForMembershipType(); // Spørger efter aktiv eller passiv
@@ -264,13 +264,14 @@ public class UserInterface {
     }
 
     private LocalDate readDate(String prompt) {
+        DateTimeFormatter EU_FORMAT = DateTimeFormatter.ofPattern("dd-MM-uuuu");
         while (true) {
             terminal.print(prompt);
             String input = terminal.readLine().trim();
             try {
-                return LocalDate.parse(input);
+                return LocalDate.parse(input, EU_FORMAT);
             } catch (DateTimeParseException e) {
-                terminal.println("Ugyldig data. Brug formatet yyyy-MM-dd, f.eks. 2010-06-12.");
+                terminal.println("Ugyldig dato. Skriv f.eks. 14-05-2018");
             }
         }
     }

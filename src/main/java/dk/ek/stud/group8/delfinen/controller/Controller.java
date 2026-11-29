@@ -3,6 +3,7 @@ package dk.ek.stud.group8.delfinen.controller;
 import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.domain.MembershipType;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 
 import java.time.LocalDate;
 import java.util.List;
