@@ -84,6 +84,66 @@ class MemberTest {
             assertEquals(Seniority.Junior, m.getSeniority(LocalDate.of(2026, 11, 26)));
             assertEquals(Seniority.Senior, m.getSeniority(LocalDate.of(2026, 11, 27)));
         }
+
+        @Test
+        @DisplayName("Medlemmet gemmer navn, fødselsdato og medlemskab, som de blev indtastet")
+        void memberKeepsEnteredValues() {
+            var type = new MembershipType.Active(new ActivityType.Competitive(Set.of(Discipline.CRAWL)));
+            LocalDate birth = LocalDate.of(2005, 3, 14);
+
+            Member m = create("Anna Hansen", birth, type);
+
+            assertEquals("Anna Hansen", m.getName());
+            assertEquals(birth, m.getBirthDate());
+            assertEquals(type, m.getMembershipType());
+        }
+
+        @Test
+        @DisplayName("Konkurrencesvømmerens discipliner er dem, der blev valgt")
+        void competitiveSwimmerKeepsChosenDisciplines() {
+            var type = new MembershipType.Active(
+                    new ActivityType.Competitive(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY)));
+
+            Member m = create("Anna Hansen", VALID_DATE, type);
+
+            assertEquals(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY), m.getDisciplines());
+        }
+
+        @ParameterizedTest(name = "{0} bevares som aktivitetsform")
+        @ValueSource(strings = {"PASSIVE", "RECREATIONAL"})
+        @DisplayName("Passiv og motionist bevares som indtastet")
+        void passiveAndRecreationalAreKept(String kind) {
+            MembershipType type = kind.equals("PASSIVE")
+                    ? new MembershipType.Passive()
+                    : new MembershipType.Active(new ActivityType.Recreational());
+
+            assertEquals(type, create("Flemming", VALID_DATE, type).getMembershipType());
+        }
+
+        @Test
+        @DisplayName("Passivt medlem er passivt, aktivt medlem er ikke")
+        void isPassive_matchesMembershipType() {
+            Member passive = create("Flemming", VALID_DATE, new MembershipType.Passive());
+            Member active = create("Flemming", VALID_DATE,
+                    new MembershipType.Active(new ActivityType.Recreational()));
+
+            assertTrue(passive.isPassive());
+            assertFalse(active.isPassive());
+        }
+
+        @ParameterizedTest(name = "Født {0}, dags dato {1} giver {2}")
+        @CsvSource({
+                "2008-01-02, 2026-01-01, Junior",   // 17 år, dagen før 18-års fødselsdagen
+                "2008-01-01, 2026-01-01, Senior",   // præcis 18 år
+                "2020-06-15, 2026-01-01, Junior",   // barn
+                "1960-03-02, 2026-01-01, Senior"    // voksen
+        })
+        @DisplayName("Junior/senior ud fra fødselsdato")
+        void seniority_isDerivedFromBirthDate(LocalDate birth, LocalDate today, Seniority expected) {
+            Member m = create("Torben", birth, new MembershipType.Passive());
+
+            assertEquals(expected, m.getSeniority(today));
+        }
     }
 
     @Nested
