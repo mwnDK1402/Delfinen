@@ -1,25 +1,21 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
+import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.Member.BlankNameException;
-import dk.ek.stud.group8.delfinen.domain.Member.NoActivityTypeException;
-import dk.ek.stud.group8.delfinen.domain.Member.NoDisciplineException;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
-import dk.ek.stud.group8.delfinen.domain.MembershipType;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Set;
 
 final class MemberCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "name",
             "birthDate",    // YYYY-MM-DD
-            "active",       // true/false
-            "activityType", // PASSIVE/Recreational/Competitive
+            "activityType", // PASSIVE/RECREATIONAL/COMPETITIVE
             "disciplines",  // BUTTERFLY,CRAWL,BACKCRAWL,BREASTSTROKE
-            // TODO: Add training results (potentially in another TSV file?)
             "joinDate"      // YYYY-MM-DD
     );
 
@@ -28,46 +24,52 @@ final class MemberCodec {
     }
 
     static String encode(Member member) {
-        var memberCells = MembershipTypeCodec.encode(member.getMembershipType());
+        var membershipTypeCells = MembershipTypeCodec.encode(member.getMembershipType());
         return String.join(DsvConfig.COLUMN_DELIMITER,
                 String.valueOf(member.getMemberId().value()),
                 member.getName(),
                 DateCodec.encode(member.getBirthDate()),
-                memberCells, // This already contains delimiters
+                membershipTypeCells, // This already contains delimiters
                 DateCodec.encode(member.getJoinDate())
         );
     }
 
     /**
-     * @return null on failure
+     * @throws IllegalArgumentException on incorrect number of columns or invalid {@link ActivityTypeCell} or {@link Discipline}
+     * @throws NumberFormatException    when ID is not a number
+     * @throws DateTimeParseException   when any date is invalid
      */
-    static Member decode(LocalDate now, String row) {
+    static MemberRow decode(String row) throws
+            IllegalArgumentException,
+            DateTimeParseException {
         String[] cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
         if (cells.length != HEADER_COLUMNS.size()) {
-            return null;
+            throw new IllegalArgumentException("Row contains incorrect number of columns"
+                    + " (was " + cells.length + " expected " + HEADER_COLUMNS.size() + ")");
         }
-        try {
-            int memberId = Integer.parseInt(cells[0]);
-            String name = cells[1];
-            LocalDate birthdayDate = DateCodec.decode(cells[2]);
-            MembershipType membershipType = MembershipTypeCodec.decode(cells[3], cells[4], cells[5]);
-            LocalDate joinDate = DateCodec.decode(cells[6]);
 
-            return new Member(
-                    now,
-                    new MemberId(memberId),
-                    name,
-                    birthdayDate,
-                    membershipType,
-                    joinDate);
+        int memberId = Integer.parseInt(cells[0]);
+        String name = cells[1];
+        LocalDate birthdayDate = DateCodec.decode(cells[2]);
+        ActivityTypeCell activityType = ActivityTypeCodec.decode(cells[3]);
+        Set<Discipline> activeDisciplines = ActiveDisciplinesCodec.decode(cells[4]);
+        LocalDate joinDate = DateCodec.decode(cells[5]);
 
-        } catch (
-                IllegalArgumentException |
-                DateTimeParseException |
-                BlankNameException |
-                NoActivityTypeException |
-                NoDisciplineException _) {
-            return null;
-        }
+        return new MemberRow(
+                new MemberId(memberId),
+                name,
+                birthdayDate,
+                activityType,
+                activeDisciplines,
+                joinDate);
     }
+}
+
+record MemberRow(
+        MemberId memberId,
+        String name,
+        LocalDate birthDate,
+        ActivityTypeCell type,
+        Set<Discipline> activeDisciplines,
+        LocalDate joinDate) {
 }

@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-final class CompetitiveMemberCodec {
+final class TrainingResultCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "discipline",
@@ -20,11 +20,12 @@ final class CompetitiveMemberCodec {
         return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
     }
 
-    static String encode(CompetitiveMemberRow row) {
-        var idCell = String.valueOf(row.id().value());
+    static String encode(TrainingResultRow row) {
+        var idCell = String.valueOf(row.memberId().value());
         var disciplineCell = row.discipline().name();
-        var bestResultDateCell = DateCodec.encode(row.bestResult().date());
-        var bestResultTimeCell = DurationCodec.encode(row.bestResult().time());
+        var noResult = row.bestResult() == TrainingResult.NONE;
+        var bestResultDateCell = !noResult ? DateCodec.encode(row.bestResult().date()) : "";
+        var bestResultTimeCell = !noResult ? DurationCodec.encode(row.bestResult().time()) : "";
 
         return String.join(DsvConfig.COLUMN_DELIMITER,
                 idCell,
@@ -37,7 +38,7 @@ final class CompetitiveMemberCodec {
      * @throws IllegalArgumentException when any cell is invalid
      * @throws DateTimeParseException   when a {@link LocalDate} cell is invalid
      */
-    static CompetitiveMemberRow decode(LocalDate now, String row) throws
+    static TrainingResultRow decode(LocalDate now, String row) throws
             IllegalArgumentException, DateTimeParseException {
         var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
         if (cells.length != HEADER_COLUMNS.size()) {
@@ -55,14 +56,11 @@ final class CompetitiveMemberCodec {
         var bestResultTime = !bestResultTimeCell.isBlank() ? DurationCodec.decode(bestResultTimeCell) : null;
 
         if (bestResultDate != null && bestResultTime != null) {
-            return new CompetitiveMemberRow(id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
+            return new TrainingResultRow(id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
         } else if (bestResultDate == null && bestResultTime == null) {
-            return new CompetitiveMemberRow(id, discipline, TrainingResult.NONE);
+            return new TrainingResultRow(id, discipline, TrainingResult.NONE);
         } else {
             throw new IllegalArgumentException("Training result with only one null field is invalid");
         }
     }
-}
-
-record CompetitiveMemberRow(MemberId id, Discipline discipline, TrainingResult bestResult) {
 }

@@ -8,7 +8,7 @@ public final class MemberRegistry {
     private final Map<MemberId, Member> membersById;
 
     public MemberRegistry(Random rng) {
-        this.rng = rng;
+        this.rng = Objects.requireNonNull(rng);
         this.membersById = new HashMap<>();
     }
 

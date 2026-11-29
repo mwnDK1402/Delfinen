@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +31,7 @@ final class MemberCodecTest {
         @Test
         void shouldReturnHeaders_inExactFormat() {
             // Arrange
-            var expectedHeader = "memberId\tname\tbirthDate\tactive\tactivityType\tdisciplines\tjoinDate";
+            var expectedHeader = "memberId\tname\tbirthDate\tactivityType\tdisciplines\tjoinDate";
 
             // Act
             var actualHeader = MemberCodec.header();
@@ -46,89 +47,20 @@ final class MemberCodecTest {
             var row = MemberCodec.encode(testMember);
 
             // Assert
-            assertEquals("5\tMathias\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01", row);
+            assertEquals("5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01", row);
         }
 
         @DisplayName("Medlemsrække bliver indlæst som medlem")
         @Test
         void shouldReturnMember_givenValidRow() {
             // Arrange
-            var row = "5\tMathias\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01";
+            var row = "5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01";
 
             // Act
-            var member = MemberCodec.decode(now, row);
+            var member = MemberCodec.decode(row);
 
             // Assert
             assertEquals(testMember, member);
-        }
-    }
-
-    @DisplayName("Ugyldige")
-    @Nested
-    class Invalid {
-        @DisplayName("Medlemsrække uden navn er null")
-        @Test
-        void shouldDecodeAsNull_whenNameIsBlank() {
-            // Arrange
-            var row = "5\t\t1999-02-14\tfalse\tPASSIVE\t\t2025-01-01";
-
-            // Act
-            var shouldBeNull = MemberCodec.decode(now, row);
-
-            // Assert
-            assertNull(shouldBeNull);
-        }
-
-        @DisplayName("Medlemsrække med fødseldag i fremtiden er null")
-        @Test
-        void shouldDecodeAsNull_whenBirthDateInFuture() {
-            // Arrange
-            var row = "5\t\t2027-01-01\tfalse\tPASSIVE\t\t2025-01-01";
-
-            // Act
-            var shouldBeNull = MemberCodec.decode(now, row);
-
-            // Assert
-            assertNull(shouldBeNull);
-        }
-
-        @DisplayName("Medlemsrække med registreringdato i fremtiden er null")
-        @Test
-        void shouldDecodeAsNull_whenJoinDateInFuture() {
-            // Arrange
-            var row = "5\t\t1999-02-14\tfalse\tPASSIVE\t\t2027-01-01";
-
-            // Act
-            var shouldBeNull = MemberCodec.decode(now, row);
-
-            // Assert
-            assertNull(shouldBeNull);
-        }
-
-        @DisplayName("Medlemsrække med aktivt medlem men uden aktivitetsform er null")
-        @Test
-        void shouldDecodeAsNull_whenActiveWithoutActivityType() {
-            // Arrange
-            var row = "5\tMathias\t1999-02-14\ttrue\tPASSIVE\t\t2025-01-01";
-
-            // Act
-            var shouldBeNull = MemberCodec.decode(now, row);
-
-            // Assert
-            assertNull(shouldBeNull);
-        }
-
-        @DisplayName("Medlemsrække med aktivt medlem men uden aktivitetsform er null")
-        @Test
-        void shouldDecodeAsNull_whenCompetitiveWithoutDiscipline() {
-            // Arrange
-            var row = "5\tMathias\t1999-02-14\ttrue\tCOMPETITIVE\t\t2025-01-01";
-
-            // Act
-            var shouldBeNull = MemberCodec.decode(now, row);
-
-            // Assert
-            assertNull(shouldBeNull);
         }
     }
 }

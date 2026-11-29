@@ -5,7 +5,7 @@ import dk.ek.stud.group8.delfinen.domain.Discipline;
 import java.util.HashSet;
 import java.util.Set;
 
-final class DisciplineCodec {
+final class ActiveDisciplinesCodec {
     static String encode(Set<Discipline> disciplines) {
         // TODO(#37): Rewrite this without ninja tricks
         return String.join(DsvConfig.ELEMENT_DELIMITER,

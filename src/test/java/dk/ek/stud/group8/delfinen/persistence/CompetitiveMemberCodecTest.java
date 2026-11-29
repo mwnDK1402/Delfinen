@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("US7 + US14 - Extra TSV-rækker for konkurrencesvømmere")
 final class CompetitiveMemberCodecTest {
     private static final LocalDate now = LocalDate.of(2026, 1, 1);
-    private static final CompetitiveMemberRow testRow = new CompetitiveMemberRow(
+    private static final TrainingResultRow testRow = new TrainingResultRow(
             new MemberId(1),
             Discipline.BREASTSTROKE,
             new TrainingResult(
@@ -33,7 +33,7 @@ final class CompetitiveMemberCodecTest {
             var expectedHeader = "memberId\tdiscipline\tbestResultDate\tbestResultTime";
 
             // Act
-            var actualHeader = CompetitiveMemberCodec.header();
+            var actualHeader = TrainingResultCodec.header();
 
             // Assert
             assertEquals(expectedHeader, actualHeader);
@@ -43,7 +43,7 @@ final class CompetitiveMemberCodecTest {
         @Test
         void shouldReturnRow_givenValidMember() {
             // Act
-            var row = CompetitiveMemberCodec.encode(testRow);
+            var row = TrainingResultCodec.encode(testRow);
 
             // Assert
             assertEquals("1\tBREASTSTROKE\t2025-11-15\t12300", row);
@@ -56,7 +56,7 @@ final class CompetitiveMemberCodecTest {
             var row = "1\tBREASTSTROKE\t2025-11-15\t12300";
 
             // Act
-            var member = CompetitiveMemberCodec.decode(now, row);
+            var member = TrainingResultCodec.decode(now, row);
 
             // Assert
             assertEquals(testRow, member);
@@ -69,7 +69,7 @@ final class CompetitiveMemberCodecTest {
             var row = "1\tBREASTSTROKE\t\t";
 
             // Act
-            var decoded = CompetitiveMemberCodec.decode(now, row);
+            var decoded = TrainingResultCodec.decode(now, row);
 
             // Assert
             assertEquals(TrainingResult.NONE, decoded.bestResult());
@@ -86,7 +86,7 @@ final class CompetitiveMemberCodecTest {
             var row = "\tBREASTSTROKE\t2025-11-15\t12300";
 
             // Act + Assert
-            assertThrows(NumberFormatException.class, () -> CompetitiveMemberCodec.decode(now, row));
+            assertThrows(NumberFormatException.class, () -> TrainingResultCodec.decode(now, row));
         }
 
         @DisplayName("Række uden disciplin afvises")
@@ -96,7 +96,7 @@ final class CompetitiveMemberCodecTest {
             var row = "1\t\t2025-11-15\t12300";
 
             // Act + Assert
-            assertThrows(IllegalArgumentException.class, () -> CompetitiveMemberCodec.decode(now, row));
+            assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(now, row));
         }
 
         @DisplayName("Række med registreringdato i fremtiden afvises")
@@ -106,7 +106,7 @@ final class CompetitiveMemberCodecTest {
             var row = "1\tBREASTSTROKE\t2027-01-01\t12300";
 
             // Act + Assert
-            assertThrows(TrainingResult.FutureDateException.class, () -> CompetitiveMemberCodec.decode(now, row));
+            assertThrows(TrainingResult.FutureDateException.class, () -> TrainingResultCodec.decode(now, row));
         }
 
         @DisplayName("Række med ufuldstændigt træningsresultat afvises")
@@ -116,7 +116,7 @@ final class CompetitiveMemberCodecTest {
             var row = "1\tBREASTSTROKE\t\t1278";
 
             // Act + Assert
-            assertThrows(IllegalArgumentException.class, () -> CompetitiveMemberCodec.decode(now, row));
+            assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(now, row));
         }
     }
 }

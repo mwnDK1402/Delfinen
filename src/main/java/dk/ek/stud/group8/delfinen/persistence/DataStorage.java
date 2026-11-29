@@ -1,7 +1,6 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -13,7 +12,7 @@ public final class DataStorage {
     private final MemberRegistry memberRegistry;
     private final MemberFileHandler memberHandler;
     private final PaymentFileHandler paymentHandler;
-    private final ResultsFileHandler resultHandler;
+    private final TrainingResultsFileHandler resultsHandler;
     private final Path dataDirectory;
     private String warnings = "";
 
@@ -21,14 +20,20 @@ public final class DataStorage {
         this.memberRegistry = memberRegistry;
         this.memberHandler = new MemberFileHandler(dataDirectory.resolve("medlemmer.tsv"));
         this.paymentHandler = new PaymentFileHandler(dataDirectory.resolve("betalinger.tsv"));
-        this.resultHandler = new ResultsFileHandler(dataDirectory.resolve("resultater.tsv"));
+        this.resultsHandler = new TrainingResultsFileHandler(dataDirectory.resolve("resultater.tsv"));
         this.dataDirectory = dataDirectory;
     }
 
     public void loadAll(LocalDate now) throws IOException {
         warnings = "";
         Files.createDirectories(dataDirectory);
-        List<Member> members = memberHandler.load(now);
+        List<TrainingResultRow> resultRows = resultsHandler.load(now);
+        List<MemberRow> memberRows = memberHandler.load();
+        var resultsByMemberId = MemberAssembler.groupResults(resultRows);
+        var members = memberRows.stream().map(memberRow -> {
+            var results = resultsByMemberId.get(memberRow.memberId());
+            return MemberAssembler.assembly(now, memberRow, results);
+        }).toList();
         memberRegistry.load(members);
 
         // TODO(#5): Load MembershipFees
@@ -74,11 +79,12 @@ public final class DataStorage {
 
     public void saveAll() throws IOException {
         List<Member> members = memberRegistry.getMembers();
+        var resultRows = members.stream().flatMap(MemberAssembler::toResultRows).toList();
+        resultsHandler.save(resultRows);
         memberHandler.save(members);
+
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
-        // TODO: Save training results
-        //resultHandler.save(registry.getAllResults());
         warnings = String.join(System.lineSeparator(),
                 memberHandler.getWarnings()
                 /*

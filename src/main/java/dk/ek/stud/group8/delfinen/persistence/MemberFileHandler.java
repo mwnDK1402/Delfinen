@@ -7,40 +7,20 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Stream;
 
-public final class MemberFileHandler {
-    private final Path fileName;
+final class MemberFileHandler {
+    private final Path filePath;
     private int skippedLineCount;
 
-    public MemberFileHandler(Path fileName) {
-        this.fileName = Objects.requireNonNull(fileName);
-    }
-
-    public List<Member> load(LocalDate now) throws IOException {
-        ArrayList<Member> members = new ArrayList<>();
-        skippedLineCount = 0;
-
-        try (Stream<String> lines = Files.lines(fileName).skip(1)) {
-            lines.forEach(row -> {
-                Member member = MemberCodec.decode(now, row);
-                if (member == null) {
-                    skippedLineCount++;
-                } else {
-                    members.add(member);
-                }
-            });
-        } catch (NoSuchFileException _) {
-            // Simply start with no members when no file exists
-        }
-
-        return members;
+    public MemberFileHandler(Path filePath) {
+        this.filePath = Objects.requireNonNull(filePath);
     }
 
     public void save(List<Member> members) throws IOException {
-        try (BufferedWriter writer = Files.newBufferedWriter(fileName)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
             writer.write(MemberCodec.header());
             writer.newLine();
             for (Member m : members) {
@@ -50,6 +30,24 @@ public final class MemberFileHandler {
         }
     }
 
+    public List<MemberRow> load() throws IOException {
+        ArrayList<MemberRow> members = new ArrayList<>();
+        skippedLineCount = 0;
+
+        try (Stream<String> lines = Files.lines(filePath).skip(1)) {
+            lines.forEach(row -> {
+                try {
+                    members.add(MemberCodec.decode(row));
+                } catch (IllegalArgumentException | DateTimeParseException _) {
+                    skippedLineCount++;
+                }
+            });
+        } catch (NoSuchFileException _) {
+            // Simply start with no members when no file exists
+        }
+
+        return members;
+    }
 
     public int getSkippedLineCount() {
         return skippedLineCount;
