@@ -27,13 +27,13 @@ public class Controller {
         storage.saveAll();
     }
 
-    public void addMember(
+    public Member addMember(
             LocalDate now,
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
             MembershipType membershipType) {
-        memberRegistry.register(now, joinDate, name, birthDate, membershipType);
+        return memberRegistry.register(now, joinDate, name, birthDate, membershipType);
     }
 
     public List<Member> getMembers() {

@@ -191,11 +191,12 @@ public class UserInterface {
                 case ACTIVE -> new MembershipType.Active(activityType);
                 case PASSIVE -> new MembershipType.Passive();
             };
-            controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembershipType);
+            var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembershipType);
             controller.saveAll();
             terminal.println();
-            // TODO - tilføj getMemberId() til success print out
-            terminal.println(Style.success("✔ " + name + " er oprettet med medlemsnummer " + "3662."));
+            var registeredName = member.getName();
+            var registeredId = member.getMemberId();
+            terminal.println(Style.success("✔ " + registeredName + " er oprettet med medlemsnummer " + registeredId));
         } catch (IllegalArgumentException e) {
             terminal.println(Style.error("Medlemmet kunne ikke oprettes: " + e.getMessage()));
         } catch (IOException e) {
