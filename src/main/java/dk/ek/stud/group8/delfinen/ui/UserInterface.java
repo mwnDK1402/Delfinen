@@ -13,7 +13,6 @@ import java.util.*;
 public class UserInterface {
     private final Terminal terminal;
     private final Controller controller;
-    private Style Style;
 
     public UserInterface(Terminal terminal, Controller controller) {
         this.terminal = Objects.requireNonNull(terminal);
