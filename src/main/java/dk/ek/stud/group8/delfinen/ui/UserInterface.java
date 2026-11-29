@@ -163,7 +163,6 @@ public class UserInterface {
         }
     }
 
-    // TODO - Fix blanding af terminal metoder og sout
     public void createMember() {
         terminal.println();
         terminal.println(Style.statusLineTwo(Style.bold("FORMAND" + Style.getBreadcrumbChevron() + "OPRET MEDLEM"), "(skriv 0 for at annullere)"));
