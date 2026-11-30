@@ -37,7 +37,7 @@ public final class Style {
     public static final String DISABLE_ALT_SCREEN_BUF = CSI + "?1049l";
 
     private static String paint(String code, String text) {
-        return USE_COLOR ? code + text + RESET : text;
+        return USE_COLOR ? code + text + WHITE + RESET : text;
     }
 
     public static String white(String text) { return paint(WHITE, text); }
