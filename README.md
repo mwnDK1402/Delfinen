@@ -11,6 +11,19 @@
 | Isabella | [isapkl](https://github.com/isapkl)                 |
 | Simon    | [Simongroendahl](https://github.com/Simongroendahl) |
 
+## Sådan kører man programmet
+
+### IntelliJ IDEA
+
+Kør `src/main/java/dk/ek/stud/group8/delfinen/Main.java`.
+
+### Maven
+
+Kør:
+```bash
+mvn compile exec:java
+```
+
 ## Sprog og konventioner
 
 Vi bruger to sprog i projektet, afhængigt af hvem der læser det:
