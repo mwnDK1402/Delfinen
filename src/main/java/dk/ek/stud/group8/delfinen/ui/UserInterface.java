@@ -29,7 +29,7 @@ public class UserInterface {
 
         if (controller.hasStorageWarnings()) {
             String warnings = controller.getStorageWarnings();
-            terminal.println("Advarsel: " + warnings);
+            terminal.println(Style.warning("Advarsel: ") + warnings);
             if (askQuit()) return;
         }
 
