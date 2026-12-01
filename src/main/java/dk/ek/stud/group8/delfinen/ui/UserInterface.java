@@ -176,7 +176,7 @@ public class UserInterface {
             terminal.println("1. Vis liste af medlemmer i restance");
             terminal.println("2. Registrer kontingent betaling");
             terminal.println("3. Se samlet kontingentindtægt");
-            terminal.println("4. Se et medlems årlige kontingent");
+            terminal.println("4. Se en liste over medlemmernes årlige kontingent");
             terminal.println("0. Tilbage\n");
 
             int choice = readInt("> Valg: ");
@@ -184,7 +184,7 @@ public class UserInterface {
                 case 1 -> terminal.println("Tilføj en metode, der viser medlemmer i restance"); // TODO(#6)
                 case 2 -> markAsPaid();
                 case 3 -> showEstimatedMembershipFeeTotal();
-                case 4 -> terminal.println("Tilføj en metode, der viser et medlems årlige kontingent"); // TODO(#4)
+                case 4 -> terminal.println("Tilføj en metode, der viser en liste over medlemmernes årlige kontingent"); // TODO(#4)
                 case 0 -> running = false;
                 default -> terminal.println("Ugyldigt valg.");
             }
