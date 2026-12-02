@@ -39,12 +39,12 @@ class MemberRegistryTest {
         return registry.register(NOW, NOW, name, birthDate, type);
     }
 
-    @Nested
     @DisplayName("Registrering")
+    @Nested
     class Registration {
 
-        @Test
         @DisplayName("Registrering tilføjer medlemmet til samlingen")
+        @Test
         void register_addsMemberToRegistry() {
             assertEquals(0, registry.getMembers().size());
 
@@ -55,10 +55,11 @@ class MemberRegistryTest {
         }
     }
 
-    @Nested
     @DisplayName("Alder og gruppe")
+    @Nested
     class AgeAndSeniority {
 
+        @DisplayName("Alder og junior/senior ud fra fødselsdato")
         @ParameterizedTest(name = "Født {0} giver {1} år og {2}")
         @CsvSource({
                 "2014-04-04, 11, Junior",   // barn
@@ -66,7 +67,6 @@ class MemberRegistryTest {
                 "2008-01-01, 18, Senior",   // præcis 18 år
                 "2002-05-06, 23, Senior"    // voksen
         })
-        @DisplayName("Alder og junior/senior ud fra fødselsdato")
         void ageAndSeniority_areDerivedFromBirthDate(
                 LocalDate birthDate, int expectedAge, Seniority expectedSeniority) {
             Member member = register("Torben", birthDate, RECREATIONAL);
@@ -108,14 +108,14 @@ class MemberRegistryTest {
             controller.loadAll();
         }
 
-        @Test
         @DisplayName("Medlemslisten viser alle 10 medlemmer")
+        @Test
         void loadAll_showsAllMembers() {
             assertEquals(10, controller.getMembers().size());
         }
 
-        @Test
         @DisplayName("3 af eksempelmedlemmerne er passive")
+        @Test
         void sampleData_containsThreePassiveMembers() {
             int passiveCounter = 0;
             List<Member> members = controller.getMembers();
@@ -129,8 +129,8 @@ class MemberRegistryTest {
             assertEquals(3, passiveCounter);
         }
 
-        @Test
         @DisplayName("3 af eksempelmedlemmerne er motionister")
+        @Test
         void sampleData_containsThreeRecreationalMembers() {
             int recreationalMemberCounter = 0;
             List<Member> members = controller.getMembers();
@@ -145,8 +145,8 @@ class MemberRegistryTest {
             assertNotEquals(4, recreationalMemberCounter);
         }
 
-        @Test
         @DisplayName("4 af eksempelmedlemmerne er konkurrencesvømmere")
+        @Test
         void sampleData_containsFourCompetitiveMembers() {
             int competitiveMemberCounter = 0;
             List<Member> members = controller.getMembers();
