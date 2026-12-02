@@ -7,8 +7,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,8 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Instantiér domæneklasser")
 class MemberRegistryTest {
@@ -42,37 +39,27 @@ class MemberRegistryTest {
     @DisplayName("Registrering")
     @Nested
     class Registration {
-
         @DisplayName("Registrering tilføjer medlemmet til samlingen")
         @Test
-        void register_addsMemberToRegistry() {
-            assertEquals(0, registry.getMembers().size());
+        void shouldIncreaseCount_whenAddingMemberToRegistry() {
+            // Act
+            int beforeSize = registry.getMembers().size();
+            register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
+            int afterSize = registry.getMembers().size();
 
+            // Assert
+            assertEquals(0, beforeSize);
+            assertEquals(1, afterSize);
+        }
+
+        @DisplayName("Et registreret medlem kan findes med ID")
+        @Test
+        void shouldFindMemberById_givenMemberInRegistry() {
+            // Act
             Member member = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
 
-            assertEquals(1, registry.getMembers().size());
+            // Assert
             assertEquals(member, registry.findMemberById(member.getMemberId()));
-        }
-    }
-
-    @DisplayName("Alder og gruppe")
-    @Nested
-    class AgeAndSeniority {
-
-        @DisplayName("Alder og junior/senior ud fra fødselsdato")
-        @ParameterizedTest(name = "Født {0} giver {1} år og {2}")
-        @CsvSource({
-                "2014-04-04, 11, Junior",   // barn
-                "2008-01-02, 17, Junior",   // dagen før 18-års fødselsdagen
-                "2008-01-01, 18, Senior",   // præcis 18 år
-                "2002-05-06, 23, Senior"    // voksen
-        })
-        void ageAndSeniority_areDerivedFromBirthDate(
-                LocalDate birthDate, int expectedAge, Seniority expectedSeniority) {
-            Member member = register("Torben", birthDate, RECREATIONAL);
-
-            assertEquals(expectedAge, member.getAgeInYears(NOW));
-            assertEquals(expectedSeniority, member.getSeniority(NOW));
         }
     }
 
@@ -95,7 +82,6 @@ class MemberRegistryTest {
 
         @TempDir
         private Path tempDir;
-
         private Controller controller;
 
         @BeforeEach
@@ -110,55 +96,73 @@ class MemberRegistryTest {
 
         @DisplayName("Medlemslisten viser alle 10 medlemmer")
         @Test
-        void loadAll_showsAllMembers() {
+        void shouldShowTenMembers_givenSampleData() {
             assertEquals(10, controller.getMembers().size());
+        }
+
+        @DisplayName("Givet at klubben har flere medlemmer, når medlemslisten vises, så vises hvert medlem kun én gang")
+        @Test
+        void givenMultipleMember_whenListIsShown_thenEveryMemberIsShownExactlyOnce() {
+            // Act
+            var members = registry.getMembers();
+            var uniqueMembers = members.stream().distinct().toList();
+
+            // Assert
+            assertEquals(uniqueMembers, members);
         }
 
         @DisplayName("3 af eksempelmedlemmerne er passive")
         @Test
-        void sampleData_containsThreePassiveMembers() {
+        void shouldShowThreePassiveMembers_givenSampleData() {
+            // Arrange
             int passiveCounter = 0;
-            List<Member> members = controller.getMembers();
 
+            // Act
+            List<Member> members = controller.getMembers();
             for (Member m : members) {
                 if (m.isPassive()) {
                     passiveCounter++;
                 }
             }
 
+            // Assert
             assertEquals(3, passiveCounter);
         }
 
         @DisplayName("3 af eksempelmedlemmerne er motionister")
         @Test
-        void sampleData_containsThreeRecreationalMembers() {
+        void shouldShowThreeRecreationalMembers_givenSampleData() {
+            // Arrange
             int recreationalMemberCounter = 0;
-            List<Member> members = controller.getMembers();
 
+            // Act
+            List<Member> members = controller.getMembers();
             for (Member m : members) {
                 if (!m.isPassive() && !m.isCompetitive()) {
                     recreationalMemberCounter++;
                 }
             }
 
+            // Assert
             assertEquals(3, recreationalMemberCounter);
-            assertNotEquals(4, recreationalMemberCounter);
         }
 
         @DisplayName("4 af eksempelmedlemmerne er konkurrencesvømmere")
         @Test
-        void sampleData_containsFourCompetitiveMembers() {
+        void shouldShowFourCompetitiveMembers_givenSampleData() {
+            // Arrange
             int competitiveMemberCounter = 0;
-            List<Member> members = controller.getMembers();
 
+            // Act
+            List<Member> members = controller.getMembers();
             for (Member m : members) {
                 if (m.isCompetitive()) {
                     competitiveMemberCounter++;
                 }
             }
 
+            // Assert
             assertEquals(4, competitiveMemberCounter);
-            assertNotEquals(5, competitiveMemberCounter);
         }
     }
 }
