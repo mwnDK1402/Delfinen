@@ -1,9 +1,5 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.ActivityType;
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MembershipType;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,11 +8,12 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 final class TrainingResultsFileHandler {
     private final Path filePath;
-    private final List<String> corruptRows;
+    private final SequencedCollection<CorruptRow> corruptRows;
 
     public TrainingResultsFileHandler(Path filePath) {
         this.filePath = filePath;
@@ -37,12 +34,14 @@ final class TrainingResultsFileHandler {
     public List<TrainingResultRow> load(LocalDate now) throws IOException {
         List<TrainingResultRow> results = new ArrayList<>();
 
+        AtomicInteger rowNumber = new AtomicInteger(1);
         try (Stream<String> rows = Files.lines(filePath).skip(1)) {
             rows.forEach(row -> {
+                int rowNo = rowNumber.incrementAndGet();
                 try {
                     results.add(TrainingResultCodec.decode(now, row));
                 } catch (IllegalArgumentException | DateTimeParseException _) {
-                    corruptRows.add(row);
+                    corruptRows.add(new CorruptRow(rowNo));
                 }
             });
         } catch (NoSuchFileException _) {
@@ -50,5 +49,9 @@ final class TrainingResultsFileHandler {
         }
 
         return results;
+    }
+
+    public SequencedCollection<CorruptRow> getWarnings() {
+        return corruptRows;
     }
 }

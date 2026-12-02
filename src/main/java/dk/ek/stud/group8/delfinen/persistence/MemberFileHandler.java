@@ -7,14 +7,16 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 final class MemberFileHandler {
     private final Path filePath;
-    private int skippedLineCount;
+    private final SequencedCollection<CorruptRow> corruptRows;
 
     public MemberFileHandler(Path filePath) {
         this.filePath = Objects.requireNonNull(filePath);
+        corruptRows = new ArrayList<>();
     }
 
     public void save(List<MemberRow> memberRows) throws IOException {
@@ -29,15 +31,17 @@ final class MemberFileHandler {
     }
 
     public List<MemberRow> load() throws IOException {
-        ArrayList<MemberRow> members = new ArrayList<>();
-        skippedLineCount = 0;
+        List<MemberRow> members = new ArrayList<>();
+        corruptRows.clear();
 
-        try (Stream<String> lines = Files.lines(filePath).skip(1)) {
-            lines.forEach(row -> {
+        AtomicInteger rowNumber = new AtomicInteger(1);
+        try (Stream<String> rows = Files.lines(filePath).skip(1)) {
+            rows.forEach(row -> {
+                var rowNo = rowNumber.incrementAndGet();
                 try {
                     members.add(MemberRowCodec.decode(row));
                 } catch (IllegalArgumentException | DateTimeParseException _) {
-                    skippedLineCount++;
+                    corruptRows.add(new CorruptRow(rowNo));
                 }
             });
         } catch (NoSuchFileException _) {
@@ -47,15 +51,7 @@ final class MemberFileHandler {
         return members;
     }
 
-    public int getSkippedLineCount() {
-        return skippedLineCount;
-    }
-
-    public String getWarnings() {
-        return switch (skippedLineCount) {
-            case 0 -> "";
-            case 1 -> "Data for ét medlem var korrupt og kunne ikke indlæses";
-            default -> "Data for " + skippedLineCount + " medlemmer var korrupt og kunne ikke indlæses";
-        };
+    public SequencedCollection<CorruptRow> getWarnings() {
+        return corruptRows;
     }
 }

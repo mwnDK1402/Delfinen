@@ -1,7 +1,9 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.Member;
+import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.TrainingResult;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -9,6 +11,10 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.SequencedCollection;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class DataStorage {
     private final MemberRegistry memberRegistry;
@@ -16,7 +22,7 @@ public final class DataStorage {
     private final PaymentFileHandler paymentHandler;
     private final TrainingResultsFileHandler resultsHandler;
     private final Path dataDirectory;
-    private String warnings = "";
+    private LoadWarnings loadWarnings;
 
     public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
         this.memberRegistry = memberRegistry;
@@ -27,25 +33,39 @@ public final class DataStorage {
     }
 
     public void loadAll(LocalDate now) throws IOException {
-        warnings = "";
+        loadWarnings = null;
         Files.createDirectories(dataDirectory);
         List<TrainingResultRow> resultRows = resultsHandler.load(now);
         List<MemberRow> memberRows = memberHandler.load();
         var resultsByMemberId = MemberAssembler.groupResults(resultRows);
         var members = new ArrayList<Member>();
-        var corruptMembers = new Object() {
-            int counter = 0;
-        };
-        memberRows.stream().forEach(memberRow -> {
+        var corruptMembers = new ArrayList<UnloadableMember>();
+        memberRows.forEach(memberRow -> {
+            MemberId id = memberRow.memberId();
             try {
-                var results = resultsByMemberId.get(memberRow.memberId());
+                // Start with a map that has all active disciplines, but no results
+                var results = memberRow.activeDisciplines().stream().collect(
+                        Collectors.toMap(Function.identity(), _ -> TrainingResult.NONE)
+                );
+
+                // Insert results and override the NONE values
+                if (resultsByMemberId.containsKey(id)) {
+                    // NOTE: This allows the results file to add disciplines that don't show up in the members file
+                    results.putAll(resultsByMemberId.get(id));
+                }
+
                 members.add(MemberAssembler.assembly(now, memberRow, results));
-            } catch (Member.BlankNameException | Member.FutureBirthDateException |
-                     Member.NoActivityTypeException | Member.NoDisciplineException _) {
-                corruptMembers.counter++;
+            } catch (Member.MemberException e) {
+                corruptMembers.add(new UnloadableMember(id, e));
             }
         });
         memberRegistry.load(members);
+
+        SequencedCollection<CorruptRow> memberWarnings = List.copyOf(memberHandler.getWarnings());
+        SequencedCollection<CorruptRow> resultWarnings = List.copyOf(resultsHandler.getWarnings());
+        loadWarnings = !memberWarnings.isEmpty() || !resultWarnings.isEmpty() || !corruptMembers.isEmpty()
+                ? new LoadWarnings(memberWarnings, resultWarnings, corruptMembers)
+                : null;
 
         // TODO(#5): Load MembershipFees
         /*
@@ -64,10 +84,10 @@ public final class DataStorage {
         }
         */
 
-        // TODO: Load training results
+        // TODO: Load training resultRows
         /*
-        ArrayList<Result> results = resultHandler.load();
-        for (Result result : results) {
+        ArrayList<Result> resultRows = resultHandler.load();
+        for (Result result : resultRows) {
             Member member = register.findMember(result.getMemberId());
             if (member == null) {
                 warnings += "Resultat sprunget over: medlem " + result.getMemberId() + " findes ikke\n";
@@ -80,12 +100,6 @@ public final class DataStorage {
             }
         }
         */
-
-        warnings = memberHandler.getWarnings() + warnings;
-                /*
-                + paymentHandler.getWarnings()
-                + resultHandler.getWarnings()
-                */
     }
 
     public void saveAll() throws IOException {
@@ -97,20 +111,13 @@ public final class DataStorage {
 
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
-        warnings = String.join(System.lineSeparator(),
-                memberHandler.getWarnings()
-                /*
-                paymentHandler.getWarnings(),
-                resultHandler.getWarnings()
-                */
-        );
     }
 
-    public boolean hasWarnings() {
-        return memberHandler.getSkippedLineCount() > 0;
+    public void resetWarnings() {
+        loadWarnings = null;
     }
 
-    public String getWarnings() {
-        return warnings;
+    public Optional<LoadWarnings> getLoadWarnings() {
+        return Optional.ofNullable(loadWarnings);
     }
 }

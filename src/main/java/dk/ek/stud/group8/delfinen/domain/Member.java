@@ -29,6 +29,10 @@ public final class Member {
             throw new FutureBirthDateException(now, birthDate);
         }
 
+        if (joinDate.isAfter(now)) {
+            throw new FutureJoinDateException(now, joinDate);
+        }
+
         if (membershipType instanceof MembershipType.Active(ActivityType type)) {
             if (type == null) {
                 throw new NoActivityTypeException();
@@ -132,14 +136,25 @@ public final class Member {
                 && type instanceof ActivityType.Competitive;
     }
 
+    public static sealed abstract class MemberException extends RuntimeException permits
+            Member.BlankNameException,
+            Member.FutureBirthDateException,
+            Member.FutureJoinDateException,
+            Member.NoActivityTypeException,
+            Member.NoDisciplineException {
+        public MemberException(String message) {
+            super(message);
+        }
+    }
+
     // Should we move this into a Name class instead, wrapping the name attribute?
-    public static final class BlankNameException extends RuntimeException {
+    public static final class BlankNameException extends MemberException {
         public BlankNameException(String name) {
             super("The given name was blank: " + name);
         }
     }
 
-    public static final class FutureBirthDateException extends RuntimeException {
+    public static final class FutureBirthDateException extends MemberException {
         public final LocalDate now;
         public final LocalDate birthDate;
 
@@ -150,13 +165,24 @@ public final class Member {
         }
     }
 
-    public static final class NoActivityTypeException extends RuntimeException {
+    public static final class FutureJoinDateException extends MemberException {
+        public final LocalDate now;
+        public final LocalDate joinDate;
+
+        public FutureJoinDateException(LocalDate now, LocalDate joinDate) {
+            super("The given join date was in the future: " + joinDate);
+            this.now = now;
+            this.joinDate = joinDate;
+        }
+    }
+
+    public static final class NoActivityTypeException extends MemberException {
         public NoActivityTypeException() {
             super("An active member must have an activity type");
         }
     }
 
-    public static final class NoDisciplineException extends RuntimeException {
+    public static final class NoDisciplineException extends MemberException {
         public NoDisciplineException() {
             super("A competitive member must have at least one discipline");
         }

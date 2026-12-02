@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -20,18 +21,7 @@ public class UserInterface {
 
     public void start() throws InterruptedException {
         boolean running = true;
-        try {
-            controller.loadAll(LocalDate.now());
-        } catch (IOException e) {
-            terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
-            if (askQuit()) return;
-        }
-
-        if (controller.hasStorageWarnings()) {
-            String warnings = controller.getStorageWarnings();
-            terminal.println(Style.warning("Advarsel: ") + warnings);
-            if (askQuit()) return;
-        }
+        if (!loadStorage()) return;
 
         while (running) {
             showWelcome();
@@ -59,6 +49,43 @@ public class UserInterface {
         terminal.println(Style.success("Farvel, og tak for i dag!"));
     }
 
+    /**
+     * @return true to continue
+     */
+    private boolean loadStorage() throws InterruptedException {
+        try {
+            controller.loadAll(LocalDate.now());
+        } catch (IOException e) {
+            terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
+            if (askQuit()) return false;
+        }
+
+        try {
+            Optional<LoadWarnings> storageWarnings = controller.getStorageWarnings();
+            if (storageWarnings.isPresent()) {
+                var warnings = storageWarnings.get();
+
+                WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
+                        terminal.println(Style.warning("Advarsel: ") + memberRows));
+
+                WarningRenderer.renderResultRowWarnings(warnings).ifPresent(resultRows ->
+                        terminal.println(Style.warning("Advarsel: ") + resultRows));
+
+                WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
+                        terminal.println(Style.warning("Advarsel: ") + members));
+
+                if (askQuit()) return false;
+            }
+        } finally {
+            controller.resetStorageWarnings();
+        }
+
+        return true;
+    }
+
+    /**
+     * @return true to quit
+     */
     private boolean askQuit() throws InterruptedException {
         terminal.println("Er du sikker på, du vil fortsætte?");
         var cont = readBoolean("> Fortsæt: ");
@@ -206,7 +233,7 @@ public class UserInterface {
 
     private void showAllMembers() {
         List<Member> members = controller.getMembers();
-        terminal.println(Style.heading("Formand" + Style.getBreadcrumbChevron()+ "Vis alle medlemmer"));
+        terminal.println(Style.heading("Formand" + Style.getBreadcrumbChevron() + "Vis alle medlemmer"));
 
         if (members.isEmpty()) {
             terminal.println(Style.error("Listen er tom."));
@@ -226,7 +253,8 @@ public class UserInterface {
 
             for (Member m : members) {
                 boolean junior = m.getSeniority(today) == Seniority.Junior;
-                if (junior) juniors++; else seniors++;
+                if (junior) juniors++;
+                else seniors++;
 
                 String activity;
                 if (m.isPassive()) {
@@ -265,21 +293,21 @@ public class UserInterface {
         return text;
     }
 
-private String readNonEmptyString(String prompt) {
-    while (true) {
-        terminal.print(prompt);
-        String input = terminal.readLine().trim();
-        if (input.isEmpty()) {
-            terminal.println("Feltet må ikke være tomt.");
-            continue;
+    private String readNonEmptyString(String prompt) {
+        while (true) {
+            terminal.print(prompt);
+            String input = terminal.readLine().trim();
+            if (input.isEmpty()) {
+                terminal.println("Feltet må ikke være tomt.");
+                continue;
+            }
+            if (input.contains("\t")) {
+                terminal.println("Du tror du er smart, hva'?");
+                continue;
+            }
+            return input;
         }
-        if (input.contains("\t")) {
-            terminal.println("Du tror du er smart, hva'?");
-            continue;
-        }
-        return input;
     }
-}
 
     private int readInt(String prompt) {
         while (true) {

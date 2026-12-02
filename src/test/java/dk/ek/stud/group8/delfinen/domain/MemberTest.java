@@ -226,6 +226,23 @@ class MemberTest {
             );
         }
 
+        @DisplayName("Registreringsdato i morgen afvises")
+        @Test
+        void shouldThrow_whenJoinDateTomorrow() {
+            // Arrange
+            final var tomorrow = now.plusDays(1);
+
+            // Act + Assert
+            assertThrows(Member.FutureJoinDateException.class, () -> new Member(
+                    now,
+                    VALID_ID,
+                    VALID_NAME,
+                    VALID_DATE,
+                    PASSIVE,
+                    tomorrow)
+            );
+        }
+
         @DisplayName("Konkurrencesvømmer uden disciplin afvises")
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
