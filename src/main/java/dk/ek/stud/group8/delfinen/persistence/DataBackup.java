@@ -24,7 +24,7 @@ final class DataBackup {
                         StandardCopyOption.COPY_ATTRIBUTES // the backup will be identical
                 );
             } catch (IOException _) {
-                // It's fine, continue
+                anyFailures = true;
             }
         }
 
