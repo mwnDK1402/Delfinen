@@ -41,9 +41,11 @@ class MemberRegistryTest {
     class Registration {
         @DisplayName("Registrering tilføjer medlemmet til samlingen")
         @Test
-        void shouldIncreaseCount_whenAddingMemberToRegistry() {
+        void givenEmptyRegistry_whenMemberIsRegistered_thenRegistryContainsOneMember() {
             // Act
             int beforeSize = registry.getMembers().size();
+
+            // Arrange
             register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
             int afterSize = registry.getMembers().size();
 
@@ -54,7 +56,7 @@ class MemberRegistryTest {
 
         @DisplayName("Et registreret medlem kan findes med ID")
         @Test
-        void shouldFindMemberById_givenMemberInRegistry() {
+        void givenRegisteredMember_whenLookingUpItsId_thenSameNumberIsReturned() {
             // Act
             Member member = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
 
@@ -94,9 +96,10 @@ class MemberRegistryTest {
             controller.loadAll();
         }
 
+        // shouldShowTenMembers_givenSampleData
         @DisplayName("Medlemslisten viser alle 10 medlemmer")
         @Test
-        void shouldShowTenMembers_givenSampleData() {
+        void givenSampleData_whenGettingMembers_thenThenMembersAreReturned() {
             assertEquals(10, controller.getMembers().size());
         }
 
@@ -113,7 +116,7 @@ class MemberRegistryTest {
 
         @DisplayName("3 af eksempelmedlemmerne er passive")
         @Test
-        void shouldShowThreePassiveMembers_givenSampleData() {
+        void givenSampleData_whenGettingMembers_thenThreeArePassive() {
             // Arrange
             int passiveCounter = 0;
 
@@ -131,7 +134,7 @@ class MemberRegistryTest {
 
         @DisplayName("3 af eksempelmedlemmerne er motionister")
         @Test
-        void shouldShowThreeRecreationalMembers_givenSampleData() {
+        void givenSampleData_whenGettingMembers_thenThreeAreRecreational() {
             // Arrange
             int recreationalMemberCounter = 0;
 
@@ -149,7 +152,7 @@ class MemberRegistryTest {
 
         @DisplayName("4 af eksempelmedlemmerne er konkurrencesvømmere")
         @Test
-        void shouldShowFourCompetitiveMembers_givenSampleData() {
+        void givenSampleData_whenGettingMembers_thenFourAreCompetitive() {
             // Arrange
             int competitiveMemberCounter = 0;
 
