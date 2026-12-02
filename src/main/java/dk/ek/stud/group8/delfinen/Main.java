@@ -11,15 +11,16 @@ import java.nio.file.Path;
 import java.util.Random;
 
 public class Main {
+    public static final Path DATA_DIR = Path.of("data");
+
     static void main() throws InterruptedException {
-        Path dataDirectory = Path.of("data");
         try {
-            new ExampleData(dataDirectory).seedIfFirstRun();
+            new ExampleData(DATA_DIR).seedIfFirstRun();
         } catch (IOException e) {
             // Should we log this somewhere?
         }
         MemberRegistry memberRegistry = new MemberRegistry(new Random());
-        DataStorage dataStorage = new DataStorage(memberRegistry, dataDirectory);
+        DataStorage dataStorage = new DataStorage(memberRegistry, DATA_DIR);
         Controller controller = new Controller(memberRegistry, dataStorage);
         Terminal terminal = new SystemTerminal(System.in, System.out);
         UserInterface ui = new UserInterface(terminal, controller);

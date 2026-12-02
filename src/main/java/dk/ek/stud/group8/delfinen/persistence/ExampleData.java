@@ -1,5 +1,7 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
+import dk.ek.stud.group8.delfinen.Main;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -7,12 +9,15 @@ import java.nio.file.Path;
 import java.util.List;
 
 public final class ExampleData {
-    private final Path dataDirectory;
-
     static final List<String> SEED_FILES = List.of("medlemmer.tsv", "resultater.tsv");
+    private final Path dataDirectory;
 
     public ExampleData(Path dataDirectory) {
         this.dataDirectory = dataDirectory;
+    }
+
+    static void main() throws IOException {
+        new ExampleData(Main.DATA_DIR).seedIfFirstRun();
     }
 
     public void seedIfFirstRun() throws IOException {
