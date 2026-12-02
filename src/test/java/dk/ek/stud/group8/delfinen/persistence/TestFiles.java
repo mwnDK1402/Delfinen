@@ -1,8 +1,7 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-
-final class TestFiles {
-    static final class Members {
+public final class TestFiles {
+    public static final class Members {
         public static final String SAMPLE = """
                 memberId\tname\tbirthDate\tactivityType\tdisciplines\tjoinDate
                 118\tFreja Nielsen\t1987-03-22\tPASSIVE\t\t2015-09-03
@@ -46,7 +45,7 @@ final class TestFiles {
                 """;
     }
 
-    static final class Results {
+    public static final class Results {
         public static final String SAMPLE = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
                 274\tBUTTERFLY\t\t
