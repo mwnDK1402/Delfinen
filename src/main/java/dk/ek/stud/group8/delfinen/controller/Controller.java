@@ -46,6 +46,13 @@ public class Controller {
         return storage.getLoadWarnings();
     }
 
+    /**
+     * @return true if all succeeded
+     */
+    public boolean backUp() {
+        return storage.backUp();
+    }
+
     public void resetStorageWarnings() {
         storage.resetWarnings();
     }

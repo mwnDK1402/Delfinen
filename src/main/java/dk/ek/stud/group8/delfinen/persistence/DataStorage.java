@@ -6,8 +6,10 @@ import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.domain.TrainingResult;
 
 import java.io.IOException;
+import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,14 +24,21 @@ public final class DataStorage {
     private final PaymentFileHandler paymentHandler;
     private final TrainingResultsFileHandler resultsHandler;
     private final Path dataDirectory;
+    private final Path memberFilePath;
+    private final Path paymentFilePath;
+    private final Path resultFilePath;
     private LoadWarnings loadWarnings;
 
     public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
-        this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberFileHandler(dataDirectory.resolve("medlemmer.tsv"));
-        this.paymentHandler = new PaymentFileHandler(dataDirectory.resolve("betalinger.tsv"));
-        this.resultsHandler = new TrainingResultsFileHandler(dataDirectory.resolve("resultater.tsv"));
         this.dataDirectory = dataDirectory;
+        memberFilePath = dataDirectory.resolve("medlemmer.tsv");
+        paymentFilePath = dataDirectory.resolve("betalinger.tsv");
+        resultFilePath = dataDirectory.resolve("resultater.tsv");
+
+        this.memberRegistry = memberRegistry;
+        this.memberHandler = new MemberFileHandler(memberFilePath);
+        this.paymentHandler = new PaymentFileHandler(paymentFilePath);
+        this.resultsHandler = new TrainingResultsFileHandler(resultFilePath);
     }
 
     public void loadAll(LocalDate now) throws IOException {
@@ -111,6 +120,13 @@ public final class DataStorage {
 
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
+    }
+
+    /**
+     * @return true if all succeeded
+     */
+    public boolean backUp() {
+        return DataBackup.backUpFiles(memberFilePath, resultFilePath);
     }
 
     public void resetWarnings() {

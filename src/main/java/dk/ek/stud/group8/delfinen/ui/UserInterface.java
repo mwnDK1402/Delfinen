@@ -57,6 +57,7 @@ public class UserInterface {
             controller.loadAll(LocalDate.now());
         } catch (IOException e) {
             terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
+            makeBackup();
             if (askQuit()) return false;
         }
 
@@ -74,6 +75,7 @@ public class UserInterface {
                 WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
                         terminal.println(Style.warning("Advarsel: ") + members));
 
+                makeBackup();
                 if (askQuit()) return false;
             }
         } finally {
@@ -81,6 +83,14 @@ public class UserInterface {
         }
 
         return true;
+    }
+
+    private void makeBackup() {
+        if (controller.backUp()) {
+            terminal.println("En sikkerhedskopi er blevet gemt.");
+        } else {
+            terminal.println("Mindst én fil kunne ikke sikkerhedskopieres.");
+        }
     }
 
     /**
