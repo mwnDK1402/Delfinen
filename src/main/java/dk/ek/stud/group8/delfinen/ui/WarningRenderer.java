@@ -1,7 +1,7 @@
 package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
 
 import java.util.Optional;
 

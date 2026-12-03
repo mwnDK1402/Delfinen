@@ -1,14 +1,17 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.assembly;
 
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
-final class MemberAssembler {
-    static MemberRow toMemberRow(Member member) {
+public final class MemberAssembler {
+    public static MemberRow toMemberRow(Member member) {
         ActivityCell type = switch (member.getMembership()) {
             case Membership.Active(var activity) -> switch (activity) {
                 case Activity.Competitive _ -> ActivityCell.COMPETITIVE;
@@ -33,7 +36,7 @@ final class MemberAssembler {
         );
     }
 
-    static Stream<TrainingResultRow> toResultRows(Member member) {
+    public static Stream<TrainingResultRow> toResultRows(Member member) {
         if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
             return type.bestTrainingResultByDiscipline().entrySet().stream()
                     .map(e -> new TrainingResultRow(
@@ -43,7 +46,7 @@ final class MemberAssembler {
         return Stream.of();
     }
 
-    static Map<MemberId, Map<Discipline, TrainingResult>> groupResults(List<TrainingResultRow> rows) {
+    public static Map<MemberId, Map<Discipline, TrainingResult>> groupResults(List<TrainingResultRow> rows) {
         var resultsByMemberId = new HashMap<MemberId, Map<Discipline, TrainingResult>>();
         for (var row : rows) {
             var results = resultsByMemberId.computeIfAbsent(row.memberId(), _ -> new EnumMap<>(Discipline.class));
@@ -52,7 +55,7 @@ final class MemberAssembler {
         return resultsByMemberId;
     }
 
-    static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) throws
+    public static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) throws
             Member.BlankNameException, Member.FutureBirthDateException,
             Member.NoActivityException, Member.NoDisciplineException {
         return switch (row.type()) {

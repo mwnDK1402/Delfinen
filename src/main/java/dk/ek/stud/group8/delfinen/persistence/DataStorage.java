@@ -1,9 +1,15 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
+import dk.ek.stud.group8.delfinen.persistence.assembly.MemberAssembler;
+import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
+import dk.ek.stud.group8.delfinen.persistence.stores.MemberFileHandler;
+import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultsFileHandler;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,29 +22,21 @@ import java.util.stream.Collectors;
 public final class DataStorage {
     private final MemberRegistry memberRegistry;
     private final MemberFileHandler memberHandler;
-    private final PaymentFileHandler paymentHandler;
     private final TrainingResultsFileHandler resultsHandler;
-    private final Path dataDirectory;
-    private final Path memberFilePath;
-    private final Path paymentFilePath;
-    private final Path resultFilePath;
     private LoadWarnings loadWarnings;
 
     public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
-        this.dataDirectory = dataDirectory;
-        memberFilePath = dataDirectory.resolve("medlemmer.tsv");
-        paymentFilePath = dataDirectory.resolve("betalinger.tsv");
-        resultFilePath = dataDirectory.resolve("resultater.tsv");
+        this(memberRegistry, DataPaths.inDirectory(dataDirectory));
+    }
 
+    public DataStorage(MemberRegistry memberRegistry, DataPaths paths) {
         this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberFileHandler(memberFilePath);
-        this.paymentHandler = new PaymentFileHandler(paymentFilePath);
-        this.resultsHandler = new TrainingResultsFileHandler(resultFilePath);
+        this.memberHandler = new MemberFileHandler(paths.members());
+        this.resultsHandler = new TrainingResultsFileHandler(paths.trainingResults());
     }
 
     public void loadAll(LocalDate now) throws IOException {
         loadWarnings = null;
-        Files.createDirectories(dataDirectory);
         List<TrainingResultRow> resultRows = resultsHandler.load(now);
         List<MemberRow> memberRows = memberHandler.load();
         var resultsByMemberId = MemberAssembler.groupResults(resultRows);
@@ -105,18 +103,17 @@ public final class DataStorage {
         //paymentHandler.save(registry.getAllPayments());
     }
 
-    /**
-     * @return true if all succeeded
-     */
-    public boolean backUp() {
-        return DataBackup.backUpFiles(memberFilePath, resultFilePath);
-    }
-
     public void resetWarnings() {
         loadWarnings = null;
     }
 
     public Optional<LoadWarnings> getLoadWarnings() {
         return Optional.ofNullable(loadWarnings);
+    }
+
+    public record LoadWarnings(
+            SequencedCollection<CorruptRow> memberRows,
+            SequencedCollection<CorruptRow> resultRows,
+            SequencedCollection<UnloadableMember> members) {
     }
 }

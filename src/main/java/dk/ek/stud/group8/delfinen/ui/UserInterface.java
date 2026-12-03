@@ -2,7 +2,7 @@ package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;

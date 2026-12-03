@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.codecs;
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-final class TrainingResultCodec {
+public final class TrainingResultCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "discipline",
@@ -16,11 +16,11 @@ final class TrainingResultCodec {
             "bestResultTime"
     );
 
-    static String header() {
+    public static String header() {
         return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
     }
 
-    static String encode(TrainingResultRow row) {
+    public static String encode(TrainingResultRow row) {
         var idCell = String.valueOf(row.memberId().value());
         var disciplineCell = row.discipline().name();
         var noResult = row.bestResult() == TrainingResult.NONE;
@@ -38,7 +38,7 @@ final class TrainingResultCodec {
      * @throws IllegalArgumentException when any cell is invalid
      * @throws DateTimeParseException   when a {@link LocalDate} cell is invalid
      */
-    static TrainingResultRow decode(LocalDate now, String row) throws
+    public static TrainingResultRow decode(LocalDate now, String row) throws
             IllegalArgumentException, DateTimeParseException {
         var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
         if (cells.length != HEADER_COLUMNS.size()) {
@@ -63,7 +63,4 @@ final class TrainingResultCodec {
             throw new IllegalArgumentException("Training result with only one null field is invalid");
         }
     }
-}
-
-record TrainingResultRow(MemberId memberId, Discipline discipline, TrainingResult bestResult) {
 }

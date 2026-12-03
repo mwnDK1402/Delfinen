@@ -4,6 +4,8 @@ import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -27,8 +29,9 @@ final class DataStorageTest {
     private Path dataDir;
 
     private LoadResult loadFiles(String members, String results) throws IOException {
-        if (members != null) Files.writeString(dataDir.resolve("medlemmer.tsv"), members);
-        if (results != null) Files.writeString(dataDir.resolve("resultater.tsv"), results);
+        var paths = DataPaths.inDirectory(dataDir);
+        if (members != null) Files.writeString(paths.members(), members);
+        if (results != null) Files.writeString(paths.trainingResults(), results);
 
         var loadRegistry = new MemberRegistry(new Random());
         DataStorage storage = storageFor(loadRegistry);

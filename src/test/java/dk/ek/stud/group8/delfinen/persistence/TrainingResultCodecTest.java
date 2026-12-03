@@ -4,6 +4,8 @@ import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.SwimResult;
 import dk.ek.stud.group8.delfinen.domain.TrainingResult;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultCodec;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.codecs;
 
-final class ActivityCodec {
+public final class ActivityCodec {
     static String encode(ActivityCell type) {
         return type.name();
     }
@@ -13,8 +13,3 @@ final class ActivityCodec {
     }
 }
 
-enum ActivityCell {
-    PASSIVE,
-    RECREATIONAL,
-    COMPETITIVE
-}

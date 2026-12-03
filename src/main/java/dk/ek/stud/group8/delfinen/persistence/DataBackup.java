@@ -5,13 +5,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-final class DataBackup {
+public final class DataBackup {
     private static final String EXTENSION = ".bak";
 
     /**
      * @return true if all succeeded
      */
-    static boolean backUpFiles(Path... filePaths) {
+    public static boolean backUpFiles(Path... filePaths) {
         boolean anyFailures = false;
         for (var path : filePaths) {
             try {

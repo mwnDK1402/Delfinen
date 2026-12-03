@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.codecs;
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
@@ -8,7 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
 
-final class MemberRowCodec {
+public final class MemberRowCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "name",
@@ -18,11 +18,11 @@ final class MemberRowCodec {
             "joinDate"      // YYYY-MM-DD
     );
 
-    static String header() {
+    public static String header() {
         return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
     }
 
-    static String encode(MemberRow memberRow) {
+    public static String encode(MemberRow memberRow) {
         return String.join(DsvConfig.COLUMN_DELIMITER,
                 String.valueOf(memberRow.memberId().value()),
                 memberRow.name(),
@@ -38,7 +38,7 @@ final class MemberRowCodec {
      * @throws NumberFormatException    when ID is not a number
      * @throws DateTimeParseException   when any date is invalid
      */
-    static MemberRow decode(String row) throws
+    public static MemberRow decode(String row) throws
             IllegalArgumentException,
             DateTimeParseException {
         String[] cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
@@ -64,11 +64,3 @@ final class MemberRowCodec {
     }
 }
 
-record MemberRow(
-        MemberId memberId,
-        String name,
-        LocalDate birthDate,
-        ActivityCell type,
-        Set<Discipline> activeDisciplines,
-        LocalDate joinDate) {
-}

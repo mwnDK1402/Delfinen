@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 import dk.ek.stud.group8.delfinen.persistence.TestFiles;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,17 +71,17 @@ class MemberRegistryTest {
     @DisplayName("Eksempeldata (data/medlemmer.tsv)")
     class SampleData {
         @TempDir
-        private Path tempDir;
+        private Path dataDir;
         private Controller controller;
 
         @BeforeEach
         void loadSampleData() throws IOException {
-            var membersPath = tempDir.resolve("medlemmer.tsv");
-            Files.writeString(membersPath, TestFiles.Members.SAMPLE);
+            var paths = DataPaths.inDirectory(dataDir);
+            Files.writeString(paths.members(), TestFiles.Members.SAMPLE);
 
-            DataStorage storage = new DataStorage(registry, tempDir);
+            DataStorage storage = new DataStorage(registry, paths);
             TreasurerRules treasurerRules = new TreasurerRules(registry);
-            controller = new Controller(registry, storage, treasurerRules);
+            controller = new Controller(registry, paths, storage, treasurerRules);
             controller.loadAll(NOW);
         }
 

@@ -1,8 +1,10 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.DataBackup;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -12,11 +14,13 @@ import java.util.Optional;
 
 public class Controller {
     private final MemberRegistry memberRegistry;
+    private final DataPaths paths;
     private final DataStorage storage;
     private final TreasurerRules treasurerRules;
 
-    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules) {
+    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStorage storage, TreasurerRules treasurerRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
+        this.paths = Objects.requireNonNull(paths);
         this.storage = Objects.requireNonNull(storage);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
     }
@@ -50,7 +54,7 @@ public class Controller {
      * @return true if all succeeded
      */
     public boolean backUp() {
-        return storage.backUp();
+        return DataBackup.backUpFiles(paths.members(), paths.trainingResults());
     }
 
     public void resetStorageWarnings() {
@@ -76,7 +80,7 @@ public class Controller {
     public void markAsPaid(MemberId id) {
         Member member = memberRegistry.findMemberById(id);
 
-        if(member == null) {
+        if (member == null) {
             throw new IllegalArgumentException("Member not found.");
         }
 

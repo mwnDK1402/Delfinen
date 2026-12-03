@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,9 +31,10 @@ class ControllerTest {
     @BeforeEach
     void setUp() {
         memberRegistry = new MemberRegistry(new Random());
-        treasurerRules = new TreasurerRules(memberRegistry);
+        var dataPaths = DataPaths.inDirectory(dataDir);
         DataStorage storage = new DataStorage(memberRegistry, dataDir);
-        controller = new Controller(memberRegistry, storage, treasurerRules);
+        treasurerRules = new TreasurerRules(memberRegistry);
+        controller = new Controller(memberRegistry, dataPaths, storage, treasurerRules);
     }
 
     @Nested

@@ -1,45 +1,49 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.stores;
+
+import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRowCodec;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
-final class TrainingResultsFileHandler {
+public final class MemberFileHandler {
     private final Path filePath;
     private final SequencedCollection<CorruptRow> corruptRows;
 
-    public TrainingResultsFileHandler(Path filePath) {
-        this.filePath = filePath;
-        this.corruptRows = new ArrayList<>();
+    public MemberFileHandler(Path filePath) {
+        this.filePath = Objects.requireNonNull(filePath);
+        corruptRows = new ArrayList<>();
     }
 
-    public void save(List<TrainingResultRow> rows) throws IOException {
+    public void save(List<MemberRow> memberRows) throws IOException {
         try (BufferedWriter writer = Files.newBufferedWriter(filePath)) {
-            writer.write(TrainingResultCodec.header());
+            writer.write(MemberRowCodec.header());
             writer.newLine();
-            for (TrainingResultRow row : rows) {
-                writer.write(TrainingResultCodec.encode(row));
+            for (MemberRow m : memberRows) {
+                writer.write(MemberRowCodec.encode(m));
                 writer.newLine();
             }
         }
     }
 
-    public List<TrainingResultRow> load(LocalDate now) throws IOException {
-        List<TrainingResultRow> results = new ArrayList<>();
+    public List<MemberRow> load() throws IOException {
+        List<MemberRow> members = new ArrayList<>();
+        corruptRows.clear();
 
         AtomicInteger rowNumber = new AtomicInteger(1);
         try (Stream<String> rows = Files.lines(filePath).skip(1)) {
             rows.forEach(row -> {
-                int rowNo = rowNumber.incrementAndGet();
+                var rowNo = rowNumber.incrementAndGet();
                 try {
-                    results.add(TrainingResultCodec.decode(now, row));
+                    members.add(MemberRowCodec.decode(row));
                 } catch (IllegalArgumentException | DateTimeParseException _) {
                     corruptRows.add(new CorruptRow(rowNo));
                 }
@@ -48,7 +52,7 @@ final class TrainingResultsFileHandler {
             // Simply start with no members when no file exists
         }
 
-        return results;
+        return members;
     }
 
     public SequencedCollection<CorruptRow> getWarnings() {
