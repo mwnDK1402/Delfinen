@@ -534,7 +534,7 @@ public class UserInterface {
                     return new Activity.Recreational();
                 }
                 case 2 -> {
-                    return new Activity.Competitive(new HashMap<>(), new HashMap<>());
+                    return new Activity.Competitive();
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }

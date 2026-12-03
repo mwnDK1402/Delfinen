@@ -3,7 +3,7 @@ package dk.ek.stud.group8.delfinen.persistence;
 import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -29,7 +29,7 @@ final class TestMembers {
                                         Function.identity(),
                                         _ -> TrainingResult.NONE
                                 )),
-                                new HashMap<>()
+                                new EnumMap<>(Discipline.class)
                         )),
                 NOW);
     }

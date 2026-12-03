@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -76,7 +76,7 @@ class MemberTest {
             // Arrange
             Map<Discipline, TrainingResult> bestByDiscipline = Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE));
             var type = new Membership.Active(new Activity.Competitive(
-                    bestByDiscipline, new HashMap<>()));
+                    bestByDiscipline, new EnumMap<>(Discipline.class)));
 
             // Act + Assert
             assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
@@ -103,7 +103,7 @@ class MemberTest {
         void memberKeepsEnteredValues() {
             // Arrange
             var type = new Membership.Active(new Activity.Competitive(
-                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE)), new HashMap<>()));
+                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE)), new EnumMap<>(Discipline.class)));
             LocalDate birth = LocalDate.of(2005, 3, 14);
             Member m = create("Anna Hansen", birth, type);
 
@@ -121,7 +121,7 @@ class MemberTest {
                     new Activity.Competitive(Map.ofEntries(
                             Map.entry(Discipline.CRAWL, TrainingResult.NONE),
                             Map.entry(Discipline.BUTTERFLY, TrainingResult.NONE)),
-                            new HashMap<>()));
+                            new EnumMap<>(Discipline.class)));
 
             // Act
             Member m = create("Anna Hansen", VALID_DATE, type);
@@ -250,8 +250,7 @@ class MemberTest {
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
             // Arrange
-            var type = new Membership.Active(new Activity.Competitive(
-                    new HashMap<>(), new HashMap<>()));
+            var type = new Membership.Active(new Activity.Competitive());
 
             // Assert
             assertThrows(Member.NoDisciplineException.class, () -> create("Flemming", VALID_DATE, type));

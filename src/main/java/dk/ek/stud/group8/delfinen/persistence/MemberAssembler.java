@@ -4,10 +4,7 @@ package dk.ek.stud.group8.delfinen.persistence;
 import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 
 final class MemberAssembler {
@@ -49,7 +46,7 @@ final class MemberAssembler {
     static Map<MemberId, Map<Discipline, TrainingResult>> groupResults(List<TrainingResultRow> rows) {
         var resultsByMemberId = new HashMap<MemberId, Map<Discipline, TrainingResult>>();
         for (var row : rows) {
-            var results = resultsByMemberId.computeIfAbsent(row.memberId(), _ -> new HashMap<>());
+            var results = resultsByMemberId.computeIfAbsent(row.memberId(), _ -> new EnumMap<>(Discipline.class));
             results.put(row.discipline(), row.bestResult());
         }
         return resultsByMemberId;

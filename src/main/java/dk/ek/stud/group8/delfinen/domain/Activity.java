@@ -1,9 +1,6 @@
 package dk.ek.stud.group8.delfinen.domain;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * (Danish: <i>Aktivitetsform</i>)
@@ -22,6 +19,10 @@ public sealed interface Activity {
             Map<Discipline, TrainingResult> bestTrainingResultByDiscipline,
             Map<Discipline, Set<TournamentResult>> tournamentResultsByDiscipline
     ) implements Activity {
+        public Competitive() {
+            this(new EnumMap<>(Discipline.class), new EnumMap<>(Discipline.class));
+        }
+
         public Set<Discipline> activeDisciplines() {
             var keys = new HashSet<>(bestTrainingResultByDiscipline.keySet());
             keys.addAll(tournamentResultsByDiscipline.keySet());
