@@ -92,23 +92,6 @@ public final class DataStorage {
             }
         }
         */
-
-        // TODO: Load training resultRows
-        /*
-        ArrayList<Result> resultRows = resultHandler.load();
-        for (Result result : resultRows) {
-            Member member = register.findMember(result.getMemberId());
-            if (member == null) {
-                warnings += "Resultat sprunget over: medlem " + result.getMemberId() + " findes ikke\n";
-                continue;
-            }
-            try {
-                member.addResult(result);
-            } catch (IllegalArgumentException e) {
-                warnings += "Resultatet for medlem " + result.getMemberId() + " sprunget over: " + e.getMessage() + "\n";
-            }
-        }
-        */
     }
 
     public void saveAll() throws IOException {

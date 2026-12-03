@@ -23,7 +23,6 @@ final class ActiveDisciplinesCodec {
         String[] disciplines = cell.split(DsvConfig.ELEMENT_DELIMITER, -1);
         for (String discipline : disciplines) {
             if (discipline.isBlank()) continue;
-            // TODO: Load training results by discipline
             result.add(Discipline.valueOf(discipline));
         }
 
