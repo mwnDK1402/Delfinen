@@ -190,8 +190,11 @@ public final class Member {
     }
 
     public static final class ResultInInactiveDisciplineException extends MemberException {
-        public ResultInInactiveDisciplineException() {
+        public final Discipline discipline;
+
+        public ResultInInactiveDisciplineException(Discipline discipline) {
             super("You cannot add a result for a member in a discipline they're not active in");
+            this.discipline = discipline;
         }
     }
 }

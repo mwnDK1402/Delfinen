@@ -44,18 +44,19 @@ public final class WarningRenderer {
             //noinspection ThrowableNotThrown
             switch (member.exception()) {
                 case Member.BlankNameException _ -> b.append("må ikke have et tomt navn");
-                case Member.FutureBirthDateException futureBirthDateException ->
-                        b.append("må ikke have en fødselsdag i fremtiden (er ")
-                                .append(futureBirthDateException.birthDate.format(Style.DATE_FORMAT))
-                                .append(")");
-                case Member.NoActivityTypeException _ ->
-                        b.append("skal have en aktivitetsform som aktivt medlem");
-                case Member.NoDisciplineException _ ->
-                        b.append("skal have mindst én disciplin som konkurrencesvømmer");
+                case Member.FutureBirthDateException e -> b.append("må ikke have en fødselsdag i fremtiden (er ")
+                        .append(e.birthDate.format(Style.DATE_FORMAT))
+                        .append(")");
+                case Member.NoActivityTypeException _ -> b.append("skal have en aktivitetsform som aktivt medlem");
+                case Member.NoDisciplineException _ -> b.append("skal have mindst én disciplin som konkurrencesvømmer");
                 case Member.FutureJoinDateException futureJoinDateException ->
-                    b.append("må ikke have en registreringsdato i fremtiden (er ")
-                            .append(futureJoinDateException.joinDate.format(Style.DATE_FORMAT))
-                            .append(")");
+                        b.append("må ikke have en registreringsdato i fremtiden (er ")
+                                .append(futureJoinDateException.joinDate.format(Style.DATE_FORMAT))
+                                .append(")");
+                case Member.ResultInInactiveDisciplineException e ->
+                        b.append("må ikke have et resultat i en disciplin de ikke er aktiv i (")
+                                .append(e.discipline.getDisplayName())
+                                .append(")");
             }
             b.append(System.lineSeparator());
         }

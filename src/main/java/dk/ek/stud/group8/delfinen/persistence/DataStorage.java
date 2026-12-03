@@ -1,15 +1,10 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberId;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
-import dk.ek.stud.group8.delfinen.domain.TrainingResult;
+import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.io.IOException;
-import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,10 +55,11 @@ public final class DataStorage {
                 // Insert results and throw on inactive disciplines
                 if (resultsByMemberId.containsKey(id)) {
                     for (var entry : resultsByMemberId.get(id).entrySet()) {
-                        if (!results.containsKey(entry.getKey())) {
-                            throw new Member.ResultInInactiveDisciplineException();
+                        Discipline discipline = entry.getKey();
+                        if (!results.containsKey(discipline)) {
+                            throw new Member.ResultInInactiveDisciplineException(discipline);
                         }
-                        results.put(entry.getKey(), entry.getValue());
+                        results.put(discipline, entry.getValue());
                     }
                 }
 
