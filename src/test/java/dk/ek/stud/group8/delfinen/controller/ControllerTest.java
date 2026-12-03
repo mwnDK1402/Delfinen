@@ -70,6 +70,19 @@ class ControllerTest {
             // Assert
             assertEquals(expectedTotal, actualTotal);
         }
+
+        @DisplayName("Returnerer 0 kr. når klubben ikke har nogen medlemmer")
+        @Test
+        void shouldReturnZeroExpectedIncome_whenNoMembersExist() {
+            // Arrange
+            // Ingen medlemmer registreres
+
+            // Act
+            int actualTotal = controller.getExpectedTotalIncome();
+
+            // Assert
+            assertEquals(0, actualTotal);
+        }
     }
 
     @Nested
