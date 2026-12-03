@@ -124,7 +124,7 @@ final class DataStorageTest {
             assertEquals(1, memberRowWarnings.size(), "Only line 6 should fail");
         }
 
-        @DisplayName("Når alle medlemsrække er korrupte")
+        @DisplayName("Når alle medlemsrækker er korrupte")
         @Test
         void shouldReturnNoMembers_whenAllMembersAreCorrupt() throws IOException {
             // Act
