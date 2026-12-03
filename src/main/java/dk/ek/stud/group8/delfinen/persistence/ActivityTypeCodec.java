@@ -9,9 +9,7 @@ final class ActivityTypeCodec {
      * @throws IllegalArgumentException when cell is not a valid {@link ActivityTypeCell}
      */
     static ActivityTypeCell decode(String cell) throws IllegalArgumentException {
-        return !cell.isBlank()
-                ? ActivityTypeCell.valueOf(cell.trim())
-                : ActivityTypeCell.PASSIVE;
+        return ActivityTypeCell.valueOf(cell.trim());
     }
 }
 
