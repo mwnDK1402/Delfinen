@@ -184,7 +184,7 @@ public class UserInterface {
                 case 1 -> terminal.println("Tilføj en metode, der viser medlemmer i restance"); // TODO(#6)
                 case 2 -> markAsPaid();
                 case 3 -> showEstimatedMembershipFeeTotal();
-                case 4 -> terminal.println("Tilføj en metode, der viser en liste over medlemmernes årlige kontingent"); // TODO(#4)
+                case 4 -> showPaymentOverview();
                 case 0 -> running = false;
                 default -> terminal.println("Ugyldigt valg.");
             }
@@ -292,6 +292,30 @@ public class UserInterface {
             text += (text.isEmpty() ? "" : ", ") + d.getDisplayName();   // eller getDisplayName()
         }
         return text;
+    }
+
+    private void showPaymentOverview() {
+        List<Member> members = controller.getMembers();
+        terminal.println(Style.heading("Kasserer" + Style.getBreadcrumbChevron() + "Betalingsoversigt"));
+
+        if (members.isEmpty()) {
+            terminal.println("Der er ingen medlemmer i klubben.");
+        } else {
+            terminal.println(" "
+                    + Style.padding("Nr", 4) + " "
+                    + Style.padding("Navn", 18) + " "
+                    + Style.padding("Kontingent", 12) + " "
+                    + "Betalingsstatus");
+            terminal.println(Style.divider());
+
+            for (Member member : members) {
+                terminal.println(" "
+                        + Style.memberId(member.getMemberId()) + " "
+                        + Style.padding(member.getName(), 18) + " "
+                        + Style.padding(Style.money(member.getMembershipFee().getAmount()), 12) + " "
+                        + (member.getMembershipFee().getPaid() ? "Betalt" : "I restance"));
+            }
+        }
     }
 
     private void showEstimatedMembershipFeeTotal() {
