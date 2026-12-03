@@ -299,16 +299,21 @@ public class UserInterface {
 
         if (controller.getMembers().isEmpty()) {
             terminal.println("Der er ingen medlemmer.");
+            terminal.println("Samlet kontingentindtægt: " + Style.money(total));
         } else {
-            terminal.println("Samlet kontingentindtægt: " + total + " kr.");
+            terminal.println("Samlet kontingentindtægt: " + Style.money(total));
         }
     }
 
     private void markAsPaid() {
         int memberId = readInt("Indtast medlems-ID: ");
-        MemberId id = new MemberId(memberId);
 
+        if (memberId < 1) {
+            terminal.println("Medlems-ID skal være større end 0.");
+            return;
+        }
         try {
+            MemberId id = new MemberId(memberId);
             controller.markAsPaid(id);
             terminal.println("Kontingentet er registreret som betalt.");
         } catch (IllegalArgumentException e) {
