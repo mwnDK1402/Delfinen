@@ -124,7 +124,7 @@ final class DataStorageTest {
             assertEquals(1, memberRowWarnings.size(), "Only line 6 should fail");
         }
 
-        @DisplayName("Når ét medlem har en registreringdato i fremtiden")
+        @DisplayName("Når ét medlem har en registreringsdato i fremtiden")
         @Test
         void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
             // Act
