@@ -177,8 +177,8 @@ public class UserInterface {
             terminal.println(Style.statLabels(24, "Forventet indtægt", "Indbetalt", "Udestående"));
             terminal.println(Style.statValues(24,
                     Style.money(controller.getTotalExpectedIncome()),
-                    Style.money(8000),
-                    Style.money(4000)));
+                    Style.money(controller.getTotalPaidIncome()),
+                    Style.money(controller.getTotalOutstandingIncome())));
             terminal.println();
             terminal.println(Style.progressBar(66, 32, "betalt"));
             terminal.println();
