@@ -37,4 +37,13 @@ public class TreasurerRules {
         }
         return total;
     }
+
+    public double calculatePaidPercentage() {
+        int expected = calculateTotalExpectedIncome();
+
+        if (expected == 0) {
+            return 0;
+        }
+        return (double) calculateTotalPaidIncome() / expected * 100;
+    }
 }

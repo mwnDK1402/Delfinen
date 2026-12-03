@@ -87,7 +87,7 @@ public final class Style {
         int filled = Math.min(width, Math.max(0, percent * width / 100));
         String done = "█".repeat(filled);
         String rest = "░".repeat(width - filled);
-        return "  " + success(done) + paint(DIM, rest) + "  " + white(percent + " % " + suffix);
+        return "  " + success(done) + paint(DIM, rest) + "  " + white(percent + "% " + suffix);
     }
 
     public static String[] headerBox(String title, String subTitle, String rightText, boolean spacious) {

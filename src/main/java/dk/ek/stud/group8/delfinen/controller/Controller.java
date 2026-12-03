@@ -69,6 +69,10 @@ public class Controller {
         return treasurerRules.calculateTotalOutstandingIncome();
     }
 
+    public double getPaidPercentage() {
+        return treasurerRules.calculatePaidPercentage();
+    }
+
     public void markAsPaid(MemberId id) {
         Member member = memberRegistry.findMemberById(id);
 

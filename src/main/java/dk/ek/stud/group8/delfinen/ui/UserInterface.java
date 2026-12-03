@@ -180,7 +180,7 @@ public class UserInterface {
                     Style.money(controller.getTotalPaidIncome()),
                     Style.money(controller.getTotalOutstandingIncome())));
             terminal.println();
-            terminal.println(Style.progressBar(66, 32, "betalt"));
+            terminal.println(Style.progressBar((int) Math.round(controller.getPaidPercentage()), 32, "betalt"));
             terminal.println();
 
             terminal.println(Style.menuItem("1", "Vis liste af medlemmer i restance", ""));
