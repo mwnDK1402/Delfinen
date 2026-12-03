@@ -79,7 +79,8 @@ class MemberRegistryTest {
             Files.writeString(membersPath, TestFiles.Members.SAMPLE);
 
             DataStorage storage = new DataStorage(registry, tempDir);
-            controller = new Controller(registry, storage);
+            TreasurerRules treasurerRules = new TreasurerRules(registry);
+            controller = new Controller(registry, storage, treasurerRules);
             controller.loadAll(NOW);
         }
 

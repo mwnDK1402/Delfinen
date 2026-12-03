@@ -1,11 +1,14 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Random;
 
@@ -21,12 +24,15 @@ class ControllerTest {
     final LocalDate now = LocalDate.of(2026, 1, 1);
     final String VALID_NAME = "TestName";
     final MembershipType PASSIVE = new MembershipType.Passive();
+    @TempDir
+    private Path dataDir;
 
     @BeforeEach
     void setUp() {
         memberRegistry = new MemberRegistry(new Random());
         treasurerRules = new TreasurerRules(memberRegistry);
-        controller = new Controller(memberRegistry, treasurerRules);
+        DataStorage storage = new DataStorage(memberRegistry, dataDir);
+        controller = new Controller(memberRegistry, storage, treasurerRules);
     }
 
     @Nested

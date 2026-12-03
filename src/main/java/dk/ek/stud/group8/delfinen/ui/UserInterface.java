@@ -253,7 +253,7 @@ public class UserInterface {
             int juniors = 0, seniors = 0, passive = 0, recreational = 0, competitive = 0;
 
             for (Member m : members) {
-                boolean junior = m.getSeniority(today) == Seniority.Junior;
+                boolean junior = m.getSeniority(today) == Seniority.JUNIOR;
                 if (junior) juniors++;
                 else seniors++;
 
