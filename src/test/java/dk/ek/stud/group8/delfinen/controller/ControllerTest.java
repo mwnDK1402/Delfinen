@@ -65,7 +65,7 @@ class ControllerTest {
             }
 
             // Act
-            int actualTotal = controller.getExpectedTotalIncome();
+            int actualTotal = controller.getTotalExpectedIncome();
 
             // Assert
             assertEquals(expectedTotal, actualTotal);
@@ -78,7 +78,7 @@ class ControllerTest {
             // Ingen medlemmer registreres
 
             // Act
-            int actualTotal = controller.getExpectedTotalIncome();
+            int actualTotal = controller.getTotalExpectedIncome();
 
             // Assert
             assertEquals(0, actualTotal);

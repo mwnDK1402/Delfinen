@@ -57,8 +57,16 @@ public class Controller {
         storage.resetWarnings();
     }
 
-    public int getExpectedTotalIncome() {
-        return treasurerRules.calculateTotalIncome();
+    public int getTotalExpectedIncome() {
+        return treasurerRules.calculateTotalExpectedIncome();
+    }
+
+    public int getTotalPaidIncome() {
+        return treasurerRules.calculateTotalPaidIncome();
+    }
+
+    public int getTotalOutstandingIncome() {
+        return treasurerRules.calculateTotalOutstandingIncome();
     }
 
     public void markAsPaid(MemberId id) {

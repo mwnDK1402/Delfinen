@@ -7,11 +7,33 @@ public class TreasurerRules {
         this.memberRegistry = memberRegistry;
     }
 
-    public int calculateTotalIncome() {
+    public int calculateTotalExpectedIncome() {
         int total = 0;
 
         for(Member member : memberRegistry.getMembers()) {
             total += member.getMembershipFee().getAmount();
+        }
+        return total;
+    }
+
+    public int calculateTotalPaidIncome() {
+        int total = 0;
+
+        for (Member member : memberRegistry.getMembers()) {
+            if (member.getMembershipFee().getPaid()) {
+                total += member.getMembershipFee().getAmount();
+            }
+        }
+        return total;
+    }
+
+    public int calculateTotalOutstandingIncome() {
+        int total = 0;
+
+        for (Member member : memberRegistry.getMembers()) {
+            if (!member.getMembershipFee().getPaid()) {
+                total += member.getMembershipFee().getAmount();
+            }
         }
         return total;
     }
