@@ -64,3 +64,6 @@ final class TrainingResultCodec {
         }
     }
 }
+
+record TrainingResultRow(MemberId memberId, Discipline discipline, TrainingResult bestResult) {
+}
