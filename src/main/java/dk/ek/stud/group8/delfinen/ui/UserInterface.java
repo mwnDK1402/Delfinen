@@ -215,7 +215,9 @@ public class UserInterface {
 
         if (membershipType == MembershipActivityStatus.ACTIVE) {
             activityType = askForActivityType();
-            if (activityType instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> disciplines)) {
+            if (activityType instanceof ActivityType.Competitive(
+                    Map<Discipline, TrainingResult> disciplines,
+                    _)) {
                 for (var discipline : askForDisciplines()) {
                     disciplines.put(discipline, TrainingResult.NONE);
                 }
@@ -532,7 +534,7 @@ public class UserInterface {
                     return new ActivityType.Recreational();
                 }
                 case 2 -> {
-                    return new ActivityType.Competitive(new HashMap<>());
+                    return new ActivityType.Competitive(new HashMap<>(), new HashMap<>());
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }

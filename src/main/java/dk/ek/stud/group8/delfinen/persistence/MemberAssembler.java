@@ -21,7 +21,7 @@ final class MemberAssembler {
         };
         Set<Discipline> disciplines = switch (member.getMembershipType()) {
             case MembershipType.Active active -> switch (active.type()) {
-                case ActivityType.Competitive competitive -> competitive.bestByDiscipline().keySet();
+                case ActivityType.Competitive competitive -> competitive.activeDisciplines();
                 case ActivityType.Recreational _ -> Set.of();
             };
             case MembershipType.Passive _ -> Set.of();
@@ -38,7 +38,7 @@ final class MemberAssembler {
 
     static Stream<TrainingResultRow> toResultRows(Member member) {
         if (member.getMembershipType() instanceof MembershipType.Active(ActivityType.Competitive type)) {
-            return type.bestByDiscipline().entrySet().stream()
+            return type.bestTrainingResultByDiscipline().entrySet().stream()
                     .map(e -> new TrainingResultRow(
                             member.getMemberId(), e.getKey(), e.getValue()));
         }
@@ -77,7 +77,9 @@ final class MemberAssembler {
                         row.joinDate());
             }
             case COMPETITIVE -> {
-                var type = new ActivityType.Competitive(results != null ? results : new HashMap<>());
+                var type = new ActivityType.Competitive(
+                        results != null ? results : new HashMap<>(),
+                        new HashMap<>());
                 yield new Member(
                         now,
                         row.memberId(),

@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.domain.SwimResult;
 import dk.ek.stud.group8.delfinen.domain.TrainingResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -99,14 +100,14 @@ final class TrainingResultCodecTest {
             assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(now, row));
         }
 
-        @DisplayName("Række med registreringdato i fremtiden afvises")
+        @DisplayName("Række med registreringsdato i fremtiden afvises")
         @Test
         void shouldThrow_whenResultDateInFuture() {
             // Arrange
             var row = "1\tBREASTSTROKE\t2027-01-01\t12300";
 
             // Act + Assert
-            assertThrows(TrainingResult.FutureDateException.class, () -> TrainingResultCodec.decode(now, row));
+            assertThrows(SwimResult.FutureDateException.class, () -> TrainingResultCodec.decode(now, row));
         }
 
         @DisplayName("Række med ufuldstændigt træningsresultat afvises")

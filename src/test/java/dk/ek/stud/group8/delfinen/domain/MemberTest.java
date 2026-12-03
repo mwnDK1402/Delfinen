@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -74,7 +75,8 @@ class MemberTest {
         void competitiveSwimmerWithDisciplineIsAccepted() {
             // Arrange
             Map<Discipline, TrainingResult> bestByDiscipline = Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE));
-            var type = new MembershipType.Active(new ActivityType.Competitive(bestByDiscipline));
+            var type = new MembershipType.Active(new ActivityType.Competitive(
+                    bestByDiscipline, new HashMap<>()));
 
             // Act + Assert
             assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
@@ -101,7 +103,7 @@ class MemberTest {
         void memberKeepsEnteredValues() {
             // Arrange
             var type = new MembershipType.Active(new ActivityType.Competitive(
-                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE))));
+                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE)), new HashMap<>()));
             LocalDate birth = LocalDate.of(2005, 3, 14);
             Member m = create("Anna Hansen", birth, type);
 
@@ -118,7 +120,8 @@ class MemberTest {
             var type = new MembershipType.Active(
                     new ActivityType.Competitive(Map.ofEntries(
                             Map.entry(Discipline.CRAWL, TrainingResult.NONE),
-                            Map.entry(Discipline.BUTTERFLY, TrainingResult.NONE))));
+                            Map.entry(Discipline.BUTTERFLY, TrainingResult.NONE)),
+                            new HashMap<>()));
 
             // Act
             Member m = create("Anna Hansen", VALID_DATE, type);
@@ -247,7 +250,8 @@ class MemberTest {
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
             // Arrange
-            var type = new MembershipType.Active(new ActivityType.Competitive(Map.of()));
+            var type = new MembershipType.Active(new ActivityType.Competitive(
+                    new HashMap<>(), new HashMap<>()));
 
             // Assert
             assertThrows(Member.NoDisciplineException.class, () -> create("Flemming", VALID_DATE, type));

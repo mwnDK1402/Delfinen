@@ -38,7 +38,10 @@ public final class Member {
             if (type == null) {
                 throw new NoActivityTypeException();
             }
-            if (type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestByDiscipline)
+            if (type instanceof ActivityType.Competitive(
+                    Map<Discipline, TrainingResult> bestByDiscipline,
+                    _
+            )
                     && bestByDiscipline.isEmpty()) {
                 throw new NoDisciplineException();
             }
@@ -120,7 +123,9 @@ public final class Member {
 
     public void registerTrainingResult(Discipline discipline, TrainingResult result) {
         if (membershipType instanceof MembershipType.Active(var type)
-                && type instanceof ActivityType.Competitive(var bestByDiscipline)) {
+                && type instanceof ActivityType.Competitive(
+                        var bestByDiscipline,
+                        _)) {
             bestByDiscipline.put(
                     Objects.requireNonNull(discipline),
                     Objects.requireNonNull(result));
@@ -131,8 +136,8 @@ public final class Member {
 
     public Set<Discipline> getDisciplines() {
         if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestResultByDiscipline)) {
-            return bestResultByDiscipline.keySet();
+                && type instanceof ActivityType.Competitive comp) {
+            return comp.activeDisciplines();
         }
         return Set.of();
     }
