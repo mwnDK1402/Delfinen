@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class MemberRegistryTest {
     private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
     private static final LocalDate ADULT_BIRTH_DATE = LocalDate.of(2002, 5, 6);
-    private static final MembershipType PASSIVE = new MembershipType.Passive();
-    private static final MembershipType RECREATIONAL =
-            new MembershipType.Active(new ActivityType.Recreational());
+    private static final Membership PASSIVE = new Membership.Passive();
+    private static final Membership RECREATIONAL =
+            new Membership.Active(new Activity.Recreational());
 
     private MemberRegistry registry;
 
@@ -33,7 +33,7 @@ class MemberRegistryTest {
         registry = new MemberRegistry(new Random(42));
     }
 
-    private Member register(String name, LocalDate birthDate, MembershipType type) {
+    private Member register(String name, LocalDate birthDate, Membership type) {
         return registry.register(NOW, NOW, name, birthDate, type);
     }
 

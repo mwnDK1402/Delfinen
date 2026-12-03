@@ -210,12 +210,12 @@ public class UserInterface {
         terminal.println(Style.helperTextForm("Skriv f.eks. 12-06-2012 (dd-MM-yyyy)"));
         LocalDate birthDate = readBirthDate("Fødselsdato: ");
         terminal.println();
-        MembershipActivityStatus membershipType = askForMembershipType(); // Spørger efter aktiv eller passiv
-        ActivityType activityType = null; // Motionist eller konkurrencesvømmer
+        MembershipActivityStatus membership = askForMembershipType(); // Spørger efter aktiv eller passiv
+        Activity activity = null; // Motionist eller konkurrencesvømmer
 
-        if (membershipType == MembershipActivityStatus.ACTIVE) {
-            activityType = askForActivityType();
-            if (activityType instanceof ActivityType.Competitive(
+        if (membership == MembershipActivityStatus.ACTIVE) {
+            activity = askForActivityType();
+            if (activity instanceof Activity.Competitive(
                     Map<Discipline, TrainingResult> disciplines,
                     _)) {
                 for (var discipline : askForDisciplines()) {
@@ -225,11 +225,11 @@ public class UserInterface {
         }
 
         try {
-            var realMembershipType = switch (membershipType) {
-                case ACTIVE -> new MembershipType.Active(activityType);
-                case PASSIVE -> new MembershipType.Passive();
+            var realMembership = switch (membership) {
+                case ACTIVE -> new Membership.Active(activity);
+                case PASSIVE -> new Membership.Passive();
             };
-            var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembershipType);
+            var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembership);
             controller.saveAll();
             terminal.println();
             var registeredName = member.getName();
@@ -521,7 +521,7 @@ public class UserInterface {
         }
     }
 
-    private ActivityType askForActivityType() {
+    private Activity askForActivityType() {
         while (true) {
             terminal.println();
             terminal.println(Style.statusLineTwo("Aktivitetsform:", "Trin 3 af 4"));
@@ -531,10 +531,10 @@ public class UserInterface {
             int choice = readInt("Vælg: ");
             switch (choice) {
                 case 1 -> {
-                    return new ActivityType.Recreational();
+                    return new Activity.Recreational();
                 }
                 case 2 -> {
-                    return new ActivityType.Competitive(new HashMap<>(), new HashMap<>());
+                    return new Activity.Competitive(new HashMap<>(), new HashMap<>());
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }

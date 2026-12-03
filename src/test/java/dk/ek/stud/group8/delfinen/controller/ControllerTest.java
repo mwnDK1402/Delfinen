@@ -23,7 +23,7 @@ class ControllerTest {
     final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     final LocalDate now = LocalDate.of(2026, 1, 1);
     final String VALID_NAME = "TestName";
-    final MembershipType PASSIVE = new MembershipType.Passive();
+    final Membership PASSIVE = new Membership.Passive();
     @TempDir
     private Path dataDir;
 
@@ -46,13 +46,13 @@ class ControllerTest {
 
             for (int i = 0; i < 100; i++) {
 
-                MembershipType membershipType;
+                Membership membershipType;
 
                 if (i < 50) {
                     membershipType = PASSIVE;
                 } else {
-                    membershipType = new MembershipType.Active(
-                            new ActivityType.Recreational());
+                    membershipType = new Membership.Active(
+                            new Activity.Recreational());
                 }
                 Member member = memberRegistry.register(
                         now,

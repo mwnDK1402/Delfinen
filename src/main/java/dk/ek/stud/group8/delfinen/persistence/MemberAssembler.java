@@ -12,19 +12,19 @@ import java.util.stream.Stream;
 
 final class MemberAssembler {
     static MemberRow toMemberRow(Member member) {
-        ActivityTypeCell type = switch (member.getMembershipType()) {
-            case MembershipType.Active(var activity) -> switch (activity) {
-                case ActivityType.Competitive _ -> ActivityTypeCell.COMPETITIVE;
-                case ActivityType.Recreational _ -> ActivityTypeCell.RECREATIONAL;
+        ActivityCell type = switch (member.getMembership()) {
+            case Membership.Active(var activity) -> switch (activity) {
+                case Activity.Competitive _ -> ActivityCell.COMPETITIVE;
+                case Activity.Recreational _ -> ActivityCell.RECREATIONAL;
             };
-            case MembershipType.Passive _ -> ActivityTypeCell.PASSIVE;
+            case Membership.Passive _ -> ActivityCell.PASSIVE;
         };
-        Set<Discipline> disciplines = switch (member.getMembershipType()) {
-            case MembershipType.Active active -> switch (active.type()) {
-                case ActivityType.Competitive competitive -> competitive.activeDisciplines();
-                case ActivityType.Recreational _ -> Set.of();
+        Set<Discipline> disciplines = switch (member.getMembership()) {
+            case Membership.Active active -> switch (active.activity()) {
+                case Activity.Competitive competitive -> competitive.activeDisciplines();
+                case Activity.Recreational _ -> Set.of();
             };
-            case MembershipType.Passive _ -> Set.of();
+            case Membership.Passive _ -> Set.of();
         };
         return new MemberRow(
                 member.getMemberId(),
@@ -37,7 +37,7 @@ final class MemberAssembler {
     }
 
     static Stream<TrainingResultRow> toResultRows(Member member) {
-        if (member.getMembershipType() instanceof MembershipType.Active(ActivityType.Competitive type)) {
+        if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
             return type.bestTrainingResultByDiscipline().entrySet().stream()
                     .map(e -> new TrainingResultRow(
                             member.getMemberId(), e.getKey(), e.getValue()));
@@ -57,27 +57,27 @@ final class MemberAssembler {
 
     static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) throws
             Member.BlankNameException, Member.FutureBirthDateException,
-            Member.NoActivityTypeException, Member.NoDisciplineException {
+            Member.NoActivityException, Member.NoDisciplineException {
         return switch (row.type()) {
             case PASSIVE -> new Member(
                     now,
                     row.memberId(),
                     row.name(),
                     row.birthDate(),
-                    new MembershipType.Passive(),
+                    new Membership.Passive(),
                     row.joinDate());
             case RECREATIONAL -> {
-                var type = new ActivityType.Recreational();
+                var type = new Activity.Recreational();
                 yield new Member(
                         now,
                         row.memberId(),
                         row.name(),
                         row.birthDate(),
-                        new MembershipType.Active(type),
+                        new Membership.Active(type),
                         row.joinDate());
             }
             case COMPETITIVE -> {
-                var type = new ActivityType.Competitive(
+                var type = new Activity.Competitive(
                         results != null ? results : new HashMap<>(),
                         new HashMap<>());
                 yield new Member(
@@ -85,7 +85,7 @@ final class MemberAssembler {
                         row.memberId(),
                         row.name(),
                         row.birthDate(),
-                        new MembershipType.Active(type),
+                        new Membership.Active(type),
                         row.joinDate());
             }
         };

@@ -1,7 +1,6 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -10,18 +9,25 @@ public final class Member {
     private final String name;
     private final LocalDate birthDate;
     private final LocalDate joinDate;
-    private MembershipType membershipType;
+    private Membership membership;
     private MembershipFee membershipFee;
 
+    /**
+     * @throws BlankNameException       when name is blank
+     * @throws FutureBirthDateException when birthdate is in the future
+     * @throws NoActivityException      when member is active but activity is null
+     * @throws NoDisciplineException    when member is competitive but has no active disciplines
+     * @throws FutureJoinDateException  when join date is in the future
+     */
     public Member(
             LocalDate now,
             MemberId memberId,
             String name,
             LocalDate birthDate,
-            MembershipType membershipType,
+            Membership membership,
             LocalDate joinDate) throws
             BlankNameException, FutureBirthDateException,
-            NoActivityTypeException, NoDisciplineException {
+            NoActivityException, NoDisciplineException, FutureJoinDateException {
         if (name.isBlank()) {
             throw new BlankNameException(name);
         }
@@ -34,15 +40,11 @@ public final class Member {
             throw new FutureJoinDateException(now, joinDate);
         }
 
-        if (membershipType instanceof MembershipType.Active(ActivityType type)) {
-            if (type == null) {
-                throw new NoActivityTypeException();
+        if (membership instanceof Membership.Active(Activity activity)) {
+            if (activity == null) {
+                throw new NoActivityException();
             }
-            if (type instanceof ActivityType.Competitive(
-                    Map<Discipline, TrainingResult> bestByDiscipline,
-                    _
-            )
-                    && bestByDiscipline.isEmpty()) {
+            if (activity instanceof Activity.Competitive comp && comp.activeDisciplines().isEmpty()) {
                 throw new NoDisciplineException();
             }
         }
@@ -50,7 +52,7 @@ public final class Member {
         this.memberId = Objects.requireNonNull(memberId);
         this.name = Objects.requireNonNull(name);
         this.birthDate = Objects.requireNonNull(birthDate);
-        this.membershipType = Objects.requireNonNull(membershipType);
+        this.membership = Objects.requireNonNull(membership);
         this.joinDate = Objects.requireNonNull(joinDate);
         this.membershipFee = new MembershipFee(now, this);
     }
@@ -62,13 +64,13 @@ public final class Member {
         return Objects.equals(memberId, member.memberId)
                 && Objects.equals(name, member.name)
                 && Objects.equals(birthDate, member.birthDate)
-                && Objects.equals(membershipType, member.membershipType)
+                && Objects.equals(membership, member.membership)
                 && Objects.equals(joinDate, member.joinDate);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId, name, birthDate, membershipType, joinDate);
+        return Objects.hash(memberId, name, birthDate, membership, joinDate);
     }
 
     @Override
@@ -96,7 +98,7 @@ public final class Member {
     }
 
     public boolean isPassive() {
-        return membershipType instanceof MembershipType.Passive;
+        return membership instanceof Membership.Passive;
     }
 
     public Seniority getSeniority(LocalDate now) {
@@ -105,12 +107,12 @@ public final class Member {
                 : Seniority.JUNIOR;
     }
 
-    public MembershipType getMembershipType() {
-        return membershipType;
+    public Membership getMembership() {
+        return membership;
     }
 
-    public void setMembershipType(MembershipType membershipType) {
-        this.membershipType = Objects.requireNonNull(membershipType);
+    public void setMembership(Membership membership) {
+        this.membership = Objects.requireNonNull(membership);
     }
 
     public MembershipFee getMembershipFee() {
@@ -121,37 +123,24 @@ public final class Member {
         return joinDate;
     }
 
-    public void registerTrainingResult(Discipline discipline, TrainingResult result) {
-        if (membershipType instanceof MembershipType.Active(var type)
-                && type instanceof ActivityType.Competitive(
-                        var bestByDiscipline,
-                        _)) {
-            bestByDiscipline.put(
-                    Objects.requireNonNull(discipline),
-                    Objects.requireNonNull(result));
-        } else {
-            throw new UnsupportedOperationException("registerTrainingResult cannot be called on members that are not Competitive");
-        }
-    }
-
     public Set<Discipline> getDisciplines() {
-        if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive comp) {
+        if (membership instanceof Membership.Active(Activity activity)
+                && activity instanceof Activity.Competitive comp) {
             return comp.activeDisciplines();
         }
         return Set.of();
     }
 
     public boolean isCompetitive() {
-        return membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive;
+        return membership instanceof Membership.Active(Activity activity)
+                && activity instanceof Activity.Competitive;
     }
 
     public static sealed abstract class MemberException extends RuntimeException permits
             Member.BlankNameException,
             Member.FutureBirthDateException,
             Member.FutureJoinDateException,
-            Member.NoActivityTypeException,
+            Member.NoActivityException,
             Member.NoDisciplineException,
             Member.ResultInInactiveDisciplineException {
         public MemberException(String message) {
@@ -188,9 +177,9 @@ public final class Member {
         }
     }
 
-    public static final class NoActivityTypeException extends MemberException {
-        public NoActivityTypeException() {
-            super("An active member must have an activity type");
+    public static final class NoActivityException extends MemberException {
+        public NoActivityException() {
+            super("An active member must have an activity activity");
         }
     }
 

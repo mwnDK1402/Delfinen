@@ -14,7 +14,7 @@ final class TestMembers {
     static Member passive(int id, String name) {
         return new Member(NOW, new MemberId(id), name,
                 LocalDate.of(2002, 5, 6),
-                new MembershipType.Passive(), NOW);
+                new Membership.Passive(), NOW);
     }
 
     static Member competitive(int id, String name, Set<Discipline> activeDisciplines) {
@@ -23,8 +23,8 @@ final class TestMembers {
                 new MemberId(id),
                 name,
                 LocalDate.of(1999, 2, 14),
-                new MembershipType.Active(
-                        new ActivityType.Competitive(
+                new Membership.Active(
+                        new Activity.Competitive(
                                 activeDisciplines.stream().collect(Collectors.toMap(
                                         Function.identity(),
                                         _ -> TrainingResult.NONE

@@ -24,7 +24,7 @@ public final class MemberRegistry {
                     LocalDate.now(),
                     "Tobias",
                     LocalDate.of(2000, 5, 5),
-                    new MembershipType.Passive());
+                    new Membership.Passive());
             System.out.printf("%04d%n", member.getMemberId().value());
         }
     }
@@ -40,14 +40,14 @@ public final class MemberRegistry {
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
-            MembershipType membershipType) {
+            Membership membership) {
         var id = nextId();
         Member member = new Member(
                 now,
                 id,
                 name,
                 birthDate,
-                membershipType,
+                membership,
                 joinDate);
         membersById.put(id, member);
         return member;

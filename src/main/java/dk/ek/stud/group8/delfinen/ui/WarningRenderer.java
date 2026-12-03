@@ -47,7 +47,7 @@ public final class WarningRenderer {
                 case Member.FutureBirthDateException e -> b.append("må ikke have en fødselsdag i fremtiden (er ")
                         .append(e.birthDate.format(Style.DATE_FORMAT))
                         .append(")");
-                case Member.NoActivityTypeException _ -> b.append("skal have en aktivitetsform som aktivt medlem");
+                case Member.NoActivityException _ -> b.append("skal have en aktivitetsform som aktivt medlem");
                 case Member.NoDisciplineException _ -> b.append("skal have mindst én disciplin som konkurrencesvømmer");
                 case Member.FutureJoinDateException futureJoinDateException ->
                         b.append("må ikke have en registreringsdato i fremtiden (er ")

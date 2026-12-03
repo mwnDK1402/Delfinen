@@ -16,7 +16,7 @@ final class MemberRowCodecTest {
             new MemberId(5),
             "Mathias",
             LocalDate.of(1999, 2, 14),
-            ActivityTypeCell.PASSIVE,
+            ActivityCell.PASSIVE,
             Set.of(),
             LocalDate.of(2025, 1, 1));
 

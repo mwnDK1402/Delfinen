@@ -34,8 +34,8 @@ public class Controller {
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
-            MembershipType membershipType) {
-        return memberRegistry.register(now, joinDate, name, birthDate, membershipType);
+            Membership membership) {
+        return memberRegistry.register(now, joinDate, name, birthDate, membership);
     }
 
     public List<Member> getMembers() {
