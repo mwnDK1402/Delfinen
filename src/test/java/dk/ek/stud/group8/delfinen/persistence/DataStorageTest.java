@@ -124,6 +124,23 @@ final class DataStorageTest {
             assertEquals(1, memberRowWarnings.size(), "Only line 6 should fail");
         }
 
+        @DisplayName("Når alle medlemsrække er korrupte")
+        @Test
+        void shouldReturnNoMembers_whenAllMembersAreCorrupt() throws IOException {
+            // Act
+            var result = loadFiles(TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.Results.SAMPLE);
+            var loadWarnings = result.warnings.orElseThrow();
+            var memberRowWarnings = loadWarnings.memberRows();
+            var resultRowWarnings = loadWarnings.resultRows();
+            var memberAssemblyWarnings = loadWarnings.members();
+
+            // Assert
+            //assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
+            assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+            assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
+            assertEquals(10, memberRowWarnings.size(), "All 10 lines should fail");
+        }
+
         @DisplayName("Når ét medlem har en registreringsdato i fremtiden")
         @Test
         void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
