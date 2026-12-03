@@ -141,7 +141,8 @@ public final class Member {
             Member.FutureBirthDateException,
             Member.FutureJoinDateException,
             Member.NoActivityTypeException,
-            Member.NoDisciplineException {
+            Member.NoDisciplineException,
+            Member.ResultInInactiveDisciplineException {
         public MemberException(String message) {
             super(message);
         }
@@ -185,6 +186,12 @@ public final class Member {
     public static final class NoDisciplineException extends MemberException {
         public NoDisciplineException() {
             super("A competitive member must have at least one discipline");
+        }
+    }
+
+    public static final class ResultInInactiveDisciplineException extends MemberException {
+        public ResultInInactiveDisciplineException() {
+            super("You cannot add a result for a member in a discipline they're not active in");
         }
     }
 }

@@ -57,10 +57,14 @@ public final class DataStorage {
                         Collectors.toMap(Function.identity(), _ -> TrainingResult.NONE)
                 );
 
-                // Insert results and override the NONE values
+                // Insert results and throw on inactive disciplines
                 if (resultsByMemberId.containsKey(id)) {
-                    // NOTE: This allows the results file to add disciplines that don't show up in the members file
-                    results.putAll(resultsByMemberId.get(id));
+                    for (var entry : resultsByMemberId.get(id).entrySet()) {
+                        if (!results.containsKey(entry.getKey())) {
+                            throw new Member.ResultInInactiveDisciplineException();
+                        }
+                        results.put(entry.getKey(), entry.getValue());
+                    }
                 }
 
                 members.add(MemberAssembler.assembly(now, memberRow, results));

@@ -112,5 +112,19 @@ public final class TestFiles {
                 3188\tBACKCRAWL\t\t
                 3188\tBREASTSTROKE\t\t
                 """;
+
+        public static final String ROW_THREE_INACTIVE_DISCIPLINE = """
+                memberId\tdiscipline\tbestResultDate\tbestResultTime
+                274\tBUTTERFLY\t\t
+                274\tCRAWL\t\t
+                274\tBREASTSTROKE\t2021-02-22\t10000
+                1042\tBACKCRAWL\t\t
+                2019\tCRAWL\t\t
+                2019\tBREASTSTROKE\t\t
+                3188\tBUTTERFLY\t\t
+                3188\tCRAWL\t\t
+                3188\tBACKCRAWL\t\t
+                3188\tBREASTSTROKE\t\t
+                """;
     }
 }

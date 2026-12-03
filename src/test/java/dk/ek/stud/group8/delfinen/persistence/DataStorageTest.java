@@ -159,6 +159,26 @@ final class DataStorageTest {
             assertEquals(1, memberAssemblyWarnings.size(), "Only member 1567 should fail");
         }
 
+        @DisplayName("Når ét medlem har et resultat i en disciplin de ikke er aktive i")
+        @Test
+        void shouldReportWarning_whenSingleMemberHasResultInInactiveDiscipline() throws IOException {
+            // Act
+            var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_THREE_INACTIVE_DISCIPLINE);
+            var loadWarnings = result.warnings.orElseThrow();
+            var memberRowWarnings = loadWarnings.memberRows();
+            var resultRowWarnings = loadWarnings.resultRows();
+            var memberAssemblyWarnings = loadWarnings.members();
+            UnloadableMember warning = memberAssemblyWarnings.getFirst();
+
+            // Assert
+            assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
+            assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+            //assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
+            assertEquals(Member.ResultInInactiveDisciplineException.class, warning.exception().getClass());
+            assertEquals(new MemberId(274), warning.memberId(), "Member 274 did not fail");
+            assertEquals(1, memberAssemblyWarnings.size(), "Only member 274 should fail");
+        }
+
         @DisplayName("Når ét resultat har en ugyldig disciplin")
         @Test
         void shouldReportWarning_whenSingleResultHasInvalidDiscipline() throws IOException {
