@@ -30,14 +30,14 @@ public final class Style {
 
     private static final String BG_ACCENT = CSI + "48;5;24m";   // dyb blå
 
-    private static final DateTimeFormatter DATE_FORMAT =
+    public static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("EEEE d. MMMM yyyy", Locale.forLanguageTag("da-DK"));
 
     public static final String ENABLE_ALT_SCREEN_BUF = CSI + "?1049h";
     public static final String DISABLE_ALT_SCREEN_BUF = CSI + "?1049l";
 
     private static String paint(String code, String text) {
-        return USE_COLOR ? code + text + RESET : text;
+        return USE_COLOR ? code + text + WHITE + RESET : text;
     }
 
     public static String white(String text) { return paint(WHITE, text); }

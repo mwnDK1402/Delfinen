@@ -1,34 +1,80 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.*;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.SequencedCollection;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class DataStorage {
     private final MemberRegistry memberRegistry;
     private final MemberFileHandler memberHandler;
     private final PaymentFileHandler paymentHandler;
-    private final ResultsFileHandler resultHandler;
+    private final TrainingResultsFileHandler resultsHandler;
     private final Path dataDirectory;
-    private String warnings = "";
+    private final Path memberFilePath;
+    private final Path paymentFilePath;
+    private final Path resultFilePath;
+    private LoadWarnings loadWarnings;
 
     public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
-        this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberFileHandler(dataDirectory.resolve("medlemmer.tsv"));
-        this.paymentHandler = new PaymentFileHandler(dataDirectory.resolve("betalinger.tsv"));
-        this.resultHandler = new ResultsFileHandler(dataDirectory.resolve("resultater.tsv"));
         this.dataDirectory = dataDirectory;
+        memberFilePath = dataDirectory.resolve("medlemmer.tsv");
+        paymentFilePath = dataDirectory.resolve("betalinger.tsv");
+        resultFilePath = dataDirectory.resolve("resultater.tsv");
+
+        this.memberRegistry = memberRegistry;
+        this.memberHandler = new MemberFileHandler(memberFilePath);
+        this.paymentHandler = new PaymentFileHandler(paymentFilePath);
+        this.resultsHandler = new TrainingResultsFileHandler(resultFilePath);
     }
 
-    public void loadAll() throws IOException {
-        warnings = "";
+    public void loadAll(LocalDate now) throws IOException {
+        loadWarnings = null;
         Files.createDirectories(dataDirectory);
-        List<Member> members = memberHandler.load();
+        List<TrainingResultRow> resultRows = resultsHandler.load(now);
+        List<MemberRow> memberRows = memberHandler.load();
+        var resultsByMemberId = MemberAssembler.groupResults(resultRows);
+        var members = new ArrayList<Member>();
+        var corruptMembers = new ArrayList<UnloadableMember>();
+        memberRows.forEach(memberRow -> {
+            MemberId id = memberRow.memberId();
+            try {
+                // Start with a map that has all active disciplines, but no results
+                var results = memberRow.activeDisciplines().stream().collect(
+                        Collectors.toMap(Function.identity(), _ -> TrainingResult.NONE)
+                );
+
+                // Insert results and throw on inactive disciplines
+                if (resultsByMemberId.containsKey(id)) {
+                    for (var entry : resultsByMemberId.get(id).entrySet()) {
+                        Discipline discipline = entry.getKey();
+                        if (!results.containsKey(discipline)) {
+                            throw new Member.ResultInInactiveDisciplineException(discipline);
+                        }
+                        results.put(discipline, entry.getValue());
+                    }
+                }
+
+                members.add(MemberAssembler.assembly(now, memberRow, results));
+            } catch (Member.MemberException e) {
+                corruptMembers.add(new UnloadableMember(id, e));
+            }
+        });
         memberRegistry.load(members);
+
+        SequencedCollection<CorruptRow> memberWarnings = List.copyOf(memberHandler.getWarnings());
+        SequencedCollection<CorruptRow> resultWarnings = List.copyOf(resultsHandler.getWarnings());
+        loadWarnings = !memberWarnings.isEmpty() || !resultWarnings.isEmpty() || !corruptMembers.isEmpty()
+                ? new LoadWarnings(memberWarnings, resultWarnings, corruptMembers)
+                : null;
 
         // TODO(#5): Load MembershipFees
         /*
@@ -46,52 +92,31 @@ public final class DataStorage {
             }
         }
         */
-
-        // TODO(#8): Load training results
-        /*
-        ArrayList<Result> results = resultHandler.load();
-        for (Result result : results) {
-            Member member = register.findMember(result.getMemberId());
-            if (member == null) {
-                warnings += "Resultat sprunget over: medlem " + result.getMemberId() + " findes ikke\n";
-                continue;
-            }
-            try {
-                member.addResult(result);
-            } catch (IllegalArgumentException e) {
-                warnings += "Resultatet for medlem " + result.getMemberId() + " sprunget over: " + e.getMessage() + "\n";
-            }
-        }
-        */
-
-        warnings = memberHandler.getWarnings() + warnings;
-                /*
-                + paymentHandler.getWarnings()
-                + resultHandler.getWarnings()
-                */
     }
 
     public void saveAll() throws IOException {
         List<Member> members = memberRegistry.getMembers();
-        memberHandler.save(members);
+        var memberRows = members.stream().map(MemberAssembler::toMemberRow).toList();
+        var resultRows = members.stream().flatMap(MemberAssembler::toResultRows).toList();
+        resultsHandler.save(resultRows);
+        memberHandler.save(memberRows);
+
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
-        // TODO(#8): Save training results
-        //resultHandler.save(registry.getAllResults());
-        warnings = String.join(System.lineSeparator(),
-                memberHandler.getWarnings()
-                /*
-                paymentHandler.getWarnings(),
-                resultHandler.getWarnings()
-                */
-        );
     }
 
-    public boolean hasWarnings() {
-        return memberHandler.getSkippedLineCount() > 0;
+    /**
+     * @return true if all succeeded
+     */
+    public boolean backUp() {
+        return DataBackup.backUpFiles(memberFilePath, resultFilePath);
     }
 
-    public String getWarnings() {
-        return warnings;
+    public void resetWarnings() {
+        loadWarnings = null;
+    }
+
+    public Optional<LoadWarnings> getLoadWarnings() {
+        return Optional.ofNullable(loadWarnings);
     }
 }

@@ -4,11 +4,13 @@ import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.domain.MembershipType;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
+import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Controller {
     private final MemberRegistry memberRegistry;
@@ -19,8 +21,8 @@ public class Controller {
         this.storage = Objects.requireNonNull(storage);
     }
 
-    public void loadAll() throws IOException {
-        storage.loadAll();
+    public void loadAll(LocalDate now) throws IOException {
+        storage.loadAll(now);
     }
 
     public void saveAll() throws IOException {
@@ -40,11 +42,18 @@ public class Controller {
         return memberRegistry.getMembers();
     }
 
-    public boolean hasStorageWarnings() {
-        return storage.hasWarnings();
+    public Optional<LoadWarnings> getStorageWarnings() {
+        return storage.getLoadWarnings();
     }
 
-    public String getStorageWarnings() {
-        return storage.getWarnings();
+    /**
+     * @return true if all succeeded
+     */
+    public boolean backUp() {
+        return storage.backUp();
+    }
+
+    public void resetStorageWarnings() {
+        storage.resetWarnings();
     }
 }

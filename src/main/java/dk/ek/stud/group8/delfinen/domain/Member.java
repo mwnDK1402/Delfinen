@@ -1,7 +1,7 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -18,7 +18,9 @@ public final class Member {
             String name,
             LocalDate birthDate,
             MembershipType membershipType,
-            LocalDate joinDate) {
+            LocalDate joinDate) throws
+            BlankNameException, FutureBirthDateException,
+            NoActivityTypeException, NoDisciplineException {
         if (name.isBlank()) {
             throw new BlankNameException(name);
         }
@@ -27,10 +29,18 @@ public final class Member {
             throw new FutureBirthDateException(now, birthDate);
         }
 
-        if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Set<Discipline> disciplines)
-                && disciplines.isEmpty()) {
-            throw new IllegalArgumentException("Konkurrencesvømmer skal have mindst én disciplin");
+        if (joinDate.isAfter(now)) {
+            throw new FutureJoinDateException(now, joinDate);
+        }
+
+        if (membershipType instanceof MembershipType.Active(ActivityType type)) {
+            if (type == null) {
+                throw new NoActivityTypeException();
+            }
+            if (type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestByDiscipline)
+                    && bestByDiscipline.isEmpty()) {
+                throw new NoDisciplineException();
+            }
         }
 
         this.memberId = Objects.requireNonNull(memberId);
@@ -102,10 +112,21 @@ public final class Member {
         return joinDate;
     }
 
+    public void registerTrainingResult(Discipline discipline, TrainingResult result) {
+        if (membershipType instanceof MembershipType.Active(var type)
+                && type instanceof ActivityType.Competitive(var bestByDiscipline)) {
+            bestByDiscipline.put(
+                    Objects.requireNonNull(discipline),
+                    Objects.requireNonNull(result));
+        } else {
+            throw new UnsupportedOperationException("registerTrainingResult cannot be called on members that are not Competitive");
+        }
+    }
+
     public Set<Discipline> getDisciplines() {
         if (membershipType instanceof MembershipType.Active(ActivityType type)
-                && type instanceof ActivityType.Competitive(Set<Discipline> disciplines)) {
-            return disciplines;
+                && type instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> bestResultByDiscipline)) {
+            return bestResultByDiscipline.keySet();
         }
         return Set.of();
     }
@@ -115,14 +136,26 @@ public final class Member {
                 && type instanceof ActivityType.Competitive;
     }
 
+    public static sealed abstract class MemberException extends RuntimeException permits
+            Member.BlankNameException,
+            Member.FutureBirthDateException,
+            Member.FutureJoinDateException,
+            Member.NoActivityTypeException,
+            Member.NoDisciplineException,
+            Member.ResultInInactiveDisciplineException {
+        public MemberException(String message) {
+            super(message);
+        }
+    }
+
     // Should we move this into a Name class instead, wrapping the name attribute?
-    public static final class BlankNameException extends RuntimeException {
+    public static final class BlankNameException extends MemberException {
         public BlankNameException(String name) {
             super("The given name was blank: " + name);
         }
     }
 
-    public static final class FutureBirthDateException extends RuntimeException {
+    public static final class FutureBirthDateException extends MemberException {
         public final LocalDate now;
         public final LocalDate birthDate;
 
@@ -130,6 +163,38 @@ public final class Member {
             super("The given birth date was in the future: " + birthDate);
             this.now = now;
             this.birthDate = birthDate;
+        }
+    }
+
+    public static final class FutureJoinDateException extends MemberException {
+        public final LocalDate now;
+        public final LocalDate joinDate;
+
+        public FutureJoinDateException(LocalDate now, LocalDate joinDate) {
+            super("The given join date was in the future: " + joinDate);
+            this.now = now;
+            this.joinDate = joinDate;
+        }
+    }
+
+    public static final class NoActivityTypeException extends MemberException {
+        public NoActivityTypeException() {
+            super("An active member must have an activity type");
+        }
+    }
+
+    public static final class NoDisciplineException extends MemberException {
+        public NoDisciplineException() {
+            super("A competitive member must have at least one discipline");
+        }
+    }
+
+    public static final class ResultInInactiveDisciplineException extends MemberException {
+        public final Discipline discipline;
+
+        public ResultInInactiveDisciplineException(Discipline discipline) {
+            super("You cannot add a result for a member in a discipline they're not active in");
+            this.discipline = discipline;
         }
     }
 }
