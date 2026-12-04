@@ -190,7 +190,7 @@ public class UserInterface {
 
             int choice = readInt("> Valg: ");
             switch (choice) {
-                case 1 -> terminal.println("Tilføj en metode, der viser medlemmer i restance"); // TODO(#6)
+                case 1 -> showOutstandingPayments();
                 case 2 -> markAsPaid();
                 case 3 -> showPaymentOverview();
                 case 0 -> running = false;
@@ -307,21 +307,21 @@ public class UserInterface {
         terminal.println(Style.heading("Kasserer" + Style.getBreadcrumbChevron() + "Betalingsoversigt"));
 
         if (members.isEmpty()) {
-            terminal.println("Der er ingen medlemmer i klubben.");
+            terminal.println(Style.error("Der er ingen medlemmer i klubben."));
         } else {
-            terminal.println(" "
-                    + Style.padding("Nr", 4) + " "
-                    + Style.padding("Navn", 18) + " "
-                    + Style.padding("Kontingent", 12) + " "
+            terminal.println("  "
+                    + Style.padding("Nr", 4) + "  "
+                    + Style.padding("Navn", 18) + "  "
+                    + Style.padding("Kontingent", 12) + "  "
                     + "Betalingsstatus");
             terminal.println(Style.divider());
 
             for (Member member : members) {
-                terminal.println(" "
-                        + Style.memberId(member.getMemberId()) + " "
-                        + Style.padding(member.getName(), 18) + " "
-                        + Style.padding(Style.money(member.getMembershipFee().getAmount()), 12) + " "
-                        + (member.getMembershipFee().getPaid() ? "Betalt" : "I restance"));
+                terminal.println("  "
+                        + Style.memberId(member.getMemberId()) + "  "
+                        + Style.padding(member.getName(), 18) + "  "
+                        + Style.padding(Style.money(member.getMembershipFee().getAmount()), 12) + "  "
+                        + (member.getMembershipFee().getPaid() ? Style.success("Betalt") : Style.error("I restance")));
             }
         }
     }
@@ -341,6 +341,50 @@ public class UserInterface {
             terminal.println("Medlemmet blev ikke fundet.");
         } catch (IllegalStateException e) {
             terminal.println("Kontingentet er allerede betalt.");
+        }
+    }
+
+    private void showOutstandingPayments() {
+        List<Member> members = controller.getMembers();
+        terminal.println(Style.heading("Kasserer" + Style.getBreadcrumbChevron() + "Medlemmer i restance"));
+
+        if (members.isEmpty()) {
+            terminal.println(Style.error("Der er ingen medlemmer i klubben."));
+        } else {
+            boolean hasOutstanding = false;
+
+            for (Member member : members) {
+                if (!member.getMembershipFee().getPaid()) {
+                    hasOutstanding = true;
+                    break;
+                }
+            }
+            if (!hasOutstanding) {
+                terminal.println(Style.success("Ingen medlemmer er i restance."));
+            } else {
+                terminal.println("  "
+                        + Style.padding("Nr", 4) + "  "
+                        + Style.padding("Navn", 18) + "  "
+                        + "Skyldigt beløb");
+                    terminal.println(Style.divider());
+
+                    int totalOutstanding = 0;
+
+                    for (Member member : members) {
+                        if (!member.getMembershipFee().getPaid()) {
+                            int amount = member.getMembershipFee().getAmount();
+                            totalOutstanding += amount;
+
+                            terminal.println("  "
+                                    + Style.memberId(member.getMemberId()) + "  "
+                                    + Style.padding(member.getName(), 18) + "  "
+                                    + Style.padding(Style.money(amount), 12));
+                        }
+                    }
+                    terminal.println(Style.divider());
+                    terminal.println(" " + Style.dim("Samlet udestående: ")
+                            + Style.money(totalOutstanding));
+            }
         }
     }
 
