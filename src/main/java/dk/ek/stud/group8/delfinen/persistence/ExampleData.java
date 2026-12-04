@@ -35,7 +35,7 @@ public final class ExampleData {
     }
 
     private void seed() throws IOException {
-        for (Path path : List.of(paths.members(), paths.trainingResults())) {
+        for (Path path : paths.all()) {
             var fileName = path.getFileName().toString();
             try (InputStream in = ExampleData.class.getResourceAsStream("/seed/" + fileName)) {
                 if (in == null) {
