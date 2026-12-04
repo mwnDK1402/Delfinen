@@ -1,8 +1,6 @@
 package dk.ek.stud.group8.delfinen.controller;
 
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
-import dk.ek.stud.group8.delfinen.domain.MembershipType;
+import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
 
@@ -15,10 +13,12 @@ import java.util.Optional;
 public class Controller {
     private final MemberRegistry memberRegistry;
     private final DataStorage storage;
+    private final TreasurerRules treasurerRules;
 
-    public Controller(MemberRegistry memberRegistry, DataStorage storage) {
+    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
         this.storage = Objects.requireNonNull(storage);
+        this.treasurerRules = Objects.requireNonNull(treasurerRules);
     }
 
     public void loadAll(LocalDate now) throws IOException {
@@ -55,5 +55,31 @@ public class Controller {
 
     public void resetStorageWarnings() {
         storage.resetWarnings();
+    }
+
+    public int getTotalExpectedIncome() {
+        return treasurerRules.calculateTotalExpectedIncome();
+    }
+
+    public int getTotalPaidIncome() {
+        return treasurerRules.calculateTotalPaidIncome();
+    }
+
+    public int getTotalOutstandingIncome() {
+        return treasurerRules.calculateTotalOutstandingIncome();
+    }
+
+    public double getPaidPercentage() {
+        return treasurerRules.calculatePaidPercentage();
+    }
+
+    public void markAsPaid(MemberId id) {
+        Member member = memberRegistry.findMemberById(id);
+
+        if(member == null) {
+            throw new IllegalArgumentException("Member not found.");
+        }
+
+        member.getMembershipFee().markAsPaid();
     }
 }

@@ -18,7 +18,7 @@ public class MembershipFee {
 
         if (member.isPassive()) {
             amount = 500;
-        } else if (member.getSeniority(now) == Seniority.Junior) {
+        } else if (member.getSeniority(now) == Seniority.JUNIOR) {
             amount = 1000;
         } else if (member.getAgeInYears(now) >= 60) {
             amount = 1200;
@@ -44,6 +44,9 @@ public class MembershipFee {
     }
 
     public void markAsPaid() {
+        if (this.paid) {
+            throw new IllegalStateException("Membership fee is already paid.");
+        }
         this.paid = true;
     }
 }

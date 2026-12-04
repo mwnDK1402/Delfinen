@@ -92,8 +92,8 @@ class MemberTest {
             // Act + Assert
             assertEquals(17, m.getAgeInYears(before18));
             assertEquals(18, m.getAgeInYears(after18));
-            assertEquals(Seniority.Junior, m.getSeniority(before18));
-            assertEquals(Seniority.Senior, m.getSeniority(after18));
+            assertEquals(Seniority.JUNIOR, m.getSeniority(before18));
+            assertEquals(Seniority.SENIOR, m.getSeniority(after18));
         }
 
         @DisplayName("Medlemmet gemmer navn, fødselsdato og medlemskab, som de blev indtastet")
@@ -156,10 +156,10 @@ class MemberTest {
         @DisplayName("Junior/senior ud fra fødselsdato")
         @ParameterizedTest(name = "Født {0}, dags dato {1} giver {2}")
         @CsvSource({
-                "2008-01-02, 2026-01-01, Junior",   // 17 år, dagen før 18-års fødselsdagen
-                "2008-01-01, 2026-01-01, Senior",   // præcis 18 år
-                "2020-06-15, 2026-01-01, Junior",   // barn
-                "1960-03-02, 2026-01-01, Senior"    // voksen
+                "2008-01-02, 2026-01-01, JUNIOR",   // 17 år, dagen før 18-års fødselsdagen
+                "2008-01-01, 2026-01-01, SENIOR",   // præcis 18 år
+                "2020-06-15, 2026-01-01, JUNIOR",   // barn
+                "1960-03-02, 2026-01-01, SENIOR"    // voksen
         })
         void seniority_isDerivedFromBirthDate(LocalDate birth, LocalDate today, Seniority expected) {
             // Arrange
