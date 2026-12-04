@@ -401,6 +401,31 @@ final class DataStoreTest {
                 assertLineNoWarning(lineNo, warnings);
             }
 
+            @DisplayName("Ugyldigt medlemsnummer")
+            @ParameterizedTest(name = "Medlemsnummer {0} afvises")
+            @ValueSource(strings = {
+                    "",
+                    "   ",
+                    "abc",
+                    "\t",
+                    "0",
+                    "-1"
+            })
+            void shouldReportWarning_givenInvalidMemberId(String memberId) throws IOException {
+                // Arrange
+                final int lineNo = 2;
+                var tournamentFile = TestFiles.replaceLine(
+                        TestFiles.TournamentResults.SAMPLE, lineNo, memberId + "	CRAWL	2024-03-16	3412	Københavns Forårsstævne	3"
+                );
+
+                // Act
+                var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
+                List<CorruptRow> warnings = load.warnings().tournamentRows();
+
+                // Assert
+                assertLineNoWarning(lineNo, warnings);
+            }
+
             private static void assertLineNoWarning(int lineNo, List<CorruptRow> warnings) {
                 CorruptRow warning = warnings.getFirst();
                 assertEquals(lineNo, warning.lineNo());
