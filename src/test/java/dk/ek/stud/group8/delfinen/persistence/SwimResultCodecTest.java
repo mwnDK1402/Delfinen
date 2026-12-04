@@ -17,16 +17,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.stream.Stream;
 
+import static dk.ek.stud.group8.delfinen.persistence.TestDates.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("US7 + US10 + US14 - Extra TSV-rækker for konkurrencesvømmere")
 final class SwimResultCodecTest {
-    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
-    private static final LocalDate YEAR_AGO = LocalDate.of(2025, 12, 4);
-    private static final LocalDate TWENTY_YEARS_AGO = LocalDate.of(2006, 12, 4);
-    private static final LocalDate NEXT_YEAR = LocalDate.of(2027, 12, 4);
-
     @DisplayName("Træningsresultater")
     @Nested
     class TrainingResultTest {

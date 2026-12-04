@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.*;
 
+import static dk.ek.stud.group8.delfinen.persistence.TestDates.YEAR_AGO;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US14 - Filhåndtering af medlemmer")
@@ -317,6 +318,35 @@ final class DataStoreTest {
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
                 assertEquals(lineNo, warningLineNo, "Line " + lineNo + " did not fail");
                 assertEquals(1, trainingRowWarnings.size(), "Only lines " + lineNo + " should fail");
+            }
+        }
+    }
+
+    @DisplayName("Stævneresultater")
+    @Nested
+    class TournamentResults {
+        @DisplayName("Givet at jeg har registreret et stævneresultat, " +
+                "når jeg lukker (eller det crasher) og genstarter programmet, " +
+                "så er stævnenavn, dato, disciplin, placering og tid der stadig.")
+        @Nested
+        class US10bCriterion1 {
+            @DisplayName("Gem og indlæs med stævneresultater")
+            @Test
+            void shouldLoadUnchanged_givenCompetitiveMemberAndTwoTournamentResults() throws IOException {
+                // Arrange
+                var members = List.of(
+                        TestMembers.competitive(1, "Mathias", List.of(
+                                TestTournamentResults.of(YEAR_AGO, 89_12, Discipline.CRAWL, TestTournamentResults.TOURNAMENT_1, 1),
+                                TestTournamentResults.of(YEAR_AGO, 98_54, Discipline.BREASTSTROKE, TestTournamentResults.TOURNAMENT_1, 2),
+                                TestTournamentResults.of(NOW, 94_85, Discipline.CRAWL, TestTournamentResults.TOURNAMENT_2, 4)
+                        ))
+                );
+
+                // Act
+                var load = saveAndLoadMembersWithWarning(members);
+
+                // Assert
+                assertEquals(members, load.members());
             }
         }
     }
