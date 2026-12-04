@@ -1,5 +1,6 @@
 package dk.ek.stud.group8.delfinen.persistence.stores;
 
+import dk.ek.stud.group8.delfinen.domain.Placement;
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultCodec;
 import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultRow;
@@ -27,7 +28,7 @@ public final class TournamentResultStore extends FileStore<TournamentResultRow> 
     protected void decode(LocalDate now, LoadResult<TournamentResultRow> result, int rowNo, String row) {
         try {
             result.rows().add(TournamentResultCodec.decode(now, row));
-        } catch (IllegalArgumentException | DateTimeParseException _) {
+        } catch (IllegalArgumentException | DateTimeParseException | Placement.InvalidPlacementException _) {
             result.corrupt().add(new CorruptRow(rowNo));
         }
     }

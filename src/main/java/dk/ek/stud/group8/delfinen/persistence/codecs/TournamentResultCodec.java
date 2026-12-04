@@ -1,6 +1,9 @@
 package dk.ek.stud.group8.delfinen.persistence.codecs;
 
-import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Discipline;
+import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.domain.Placement;
+import dk.ek.stud.group8.delfinen.domain.TournamentResult;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -38,11 +41,13 @@ public final class TournamentResultCodec {
     }
 
     /**
-     * @throws IllegalArgumentException when any cell is invalid
-     * @throws DateTimeParseException   when a {@link LocalDate} cell is invalid
+     * @throws IllegalArgumentException            when any cell is invalid
+     * @throws DateTimeParseException              when a {@link LocalDate} cell is invalid
+     * @throws Placement.InvalidPlacementException when placement cell is invalid
      */
     public static TournamentResultRow decode(LocalDate now, String row) throws
-            IllegalArgumentException, DateTimeParseException {
+            IllegalArgumentException, DateTimeParseException,
+            Placement.InvalidPlacementException {
         var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
         if (cells.length != HEADER_COLUMNS.size()) {
             throw new IllegalArgumentException("Wrong number of columns in row: " + row);

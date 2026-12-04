@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
 import org.junit.jupiter.api.Disabled;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -348,6 +350,38 @@ final class DataStoreTest {
 
                 // Assert
                 assertEquals(members, load.members());
+            }
+        }
+
+        @DisplayName("Givet at en række i filen er beskadiget (f.eks. placering abc eller manglende kolonne), " +
+                "når programmet indlæser, så springes rækken over, programmet går ikke ned, og brugeren får at vide, " +
+                "hvor mange rækker der blev sprunget over.")
+        @Nested
+        class US10bCriterion2 {
+            @DisplayName("Manglende kolonne")
+            @ParameterizedTest(name = "Placement {0}")
+            @ValueSource(strings = {
+                    "abc",
+                    "0"
+            })
+            void shouldReportWarning_givenInvalidPlacement(String placement) throws IOException {
+                // Arrange
+                final int lineNo = 2;
+                var tournamentFile = TestFiles.replaceLine(
+                        TestFiles.TournamentResults.SAMPLE, lineNo, "274	CRAWL	2024-03-16	3412	Københavns Forårsstævne	" + placement);
+
+                // Act
+                var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
+                List<CorruptRow> warnings = load.warnings().tournamentRows();
+
+                // Assert
+                assertLineNoWarning(lineNo, warnings);
+            }
+
+            private static void assertLineNoWarning(int lineNo, List<CorruptRow> warnings) {
+                CorruptRow warning = warnings.getFirst();
+                assertEquals(lineNo, warning.lineNo());
+                assertEquals(1, warnings.size());
             }
         }
     }
