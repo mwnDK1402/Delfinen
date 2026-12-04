@@ -33,13 +33,14 @@ public final class TournamentResult extends SwimResult {
 
     @Override
     public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         TournamentResult that = (TournamentResult) o;
-        return Objects.equals(tournamentName, that.tournamentName) && Objects.equals(placement, that.placement);
+        return discipline == that.discipline && Objects.equals(tournamentName, that.tournamentName) && Objects.equals(placement, that.placement);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), tournamentName, placement);
+        return Objects.hash(super.hashCode(), discipline, tournamentName, placement);
     }
 }
