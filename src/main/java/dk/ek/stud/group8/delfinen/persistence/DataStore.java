@@ -6,43 +6,43 @@ import dk.ek.stud.group8.delfinen.persistence.assembly.MemberAssembler;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
 import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
-import dk.ek.stud.group8.delfinen.persistence.stores.MemberFileHandler;
-import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultsFileHandler;
+import dk.ek.stud.group8.delfinen.persistence.stores.FileStore.LoadResult;
+import dk.ek.stud.group8.delfinen.persistence.stores.MemberStore;
+import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultStore;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.SequencedCollection;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public final class DataStorage {
+public final class DataStore {
     private final MemberRegistry memberRegistry;
-    private final MemberFileHandler memberHandler;
-    private final TrainingResultsFileHandler resultsHandler;
-    private LoadWarnings loadWarnings;
+    private final MemberStore memberHandler;
+    private final TrainingResultStore resultsHandler;
 
-    public DataStorage(MemberRegistry memberRegistry, Path dataDirectory) {
+    public DataStore(MemberRegistry memberRegistry, Path dataDirectory) {
         this(memberRegistry, DataPaths.inDirectory(dataDirectory));
     }
 
-    public DataStorage(MemberRegistry memberRegistry, DataPaths paths) {
+    public DataStore(MemberRegistry memberRegistry, DataPaths paths) {
         this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberFileHandler(paths.members());
-        this.resultsHandler = new TrainingResultsFileHandler(paths.trainingResults());
+        this.memberHandler = new MemberStore(paths.members());
+        this.resultsHandler = new TrainingResultStore(paths.trainingResults());
     }
 
-    public void loadAll(LocalDate now) throws IOException {
-        loadWarnings = null;
-        List<TrainingResultRow> resultRows = resultsHandler.load(now);
-        List<MemberRow> memberRows = memberHandler.load();
-        var resultsByMemberId = MemberAssembler.groupResults(resultRows);
+    public LoadWarnings loadAll(LocalDate now) throws IOException {
+        LoadResult<TrainingResultRow> trainingLoad = resultsHandler.load(now);
+        var resultsByMemberId = MemberAssembler.groupResults(trainingLoad.rows());
+
+        LoadResult<MemberRow> memberLoad = memberHandler.load(now);
+
         var members = new ArrayList<Member>();
         var corruptMembers = new ArrayList<UnloadableMember>();
-        memberRows.forEach(memberRow -> {
+        memberLoad.rows().forEach(memberRow -> {
             MemberId id = memberRow.memberId();
             try {
                 // Start with a map that has all active disciplines, but no results
@@ -68,11 +68,10 @@ public final class DataStorage {
         });
         memberRegistry.load(members);
 
-        SequencedCollection<CorruptRow> memberWarnings = List.copyOf(memberHandler.getWarnings());
-        SequencedCollection<CorruptRow> resultWarnings = List.copyOf(resultsHandler.getWarnings());
-        loadWarnings = !memberWarnings.isEmpty() || !resultWarnings.isEmpty() || !corruptMembers.isEmpty()
-                ? new LoadWarnings(memberWarnings, resultWarnings, corruptMembers)
-                : null;
+        List<CorruptRow> memberWarnings = List.copyOf(memberLoad.corrupt());
+        List<CorruptRow> resultWarnings = List.copyOf(trainingLoad.corrupt());
+
+        return new LoadWarnings(memberWarnings, resultWarnings, corruptMembers);
 
         // TODO(#5): Load MembershipFees
         /*
@@ -103,17 +102,12 @@ public final class DataStorage {
         //paymentHandler.save(registry.getAllPayments());
     }
 
-    public void resetWarnings() {
-        loadWarnings = null;
-    }
-
-    public Optional<LoadWarnings> getLoadWarnings() {
-        return Optional.ofNullable(loadWarnings);
-    }
-
     public record LoadWarnings(
             SequencedCollection<CorruptRow> memberRows,
             SequencedCollection<CorruptRow> resultRows,
             SequencedCollection<UnloadableMember> members) {
+        public boolean isEmpty() {
+            return memberRows.isEmpty() && resultRows.isEmpty() && members.isEmpty();
+        }
     }
 }

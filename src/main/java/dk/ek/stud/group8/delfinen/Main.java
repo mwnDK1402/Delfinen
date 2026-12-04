@@ -4,7 +4,7 @@ import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.domain.TreasurerRules;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import dk.ek.stud.group8.delfinen.persistence.ExampleData;
 import dk.ek.stud.group8.delfinen.ui.*;
 
@@ -23,9 +23,9 @@ public class Main {
         }
         MemberRegistry memberRegistry = new MemberRegistry(new Random());
         DataPaths paths = DataPaths.inDirectory(DATA_DIR);
-        DataStorage dataStorage = new DataStorage(memberRegistry, paths);
+        DataStore dataStore = new DataStore(memberRegistry, paths);
         TreasurerRules treasurerRules = new TreasurerRules(memberRegistry);
-        Controller controller = new Controller(memberRegistry, paths, dataStorage, treasurerRules);
+        Controller controller = new Controller(memberRegistry, paths, dataStore, treasurerRules);
         Terminal terminal = new SystemTerminal(System.in, System.out);
         UserInterface ui = new UserInterface(terminal, controller);
         ui.start();

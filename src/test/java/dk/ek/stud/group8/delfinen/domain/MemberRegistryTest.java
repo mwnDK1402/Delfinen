@@ -2,7 +2,7 @@ package dk.ek.stud.group8.delfinen.domain;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import dk.ek.stud.group8.delfinen.persistence.TestFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -79,9 +79,9 @@ class MemberRegistryTest {
             var paths = DataPaths.inDirectory(dataDir);
             Files.writeString(paths.members(), TestFiles.Members.SAMPLE);
 
-            DataStorage storage = new DataStorage(registry, paths);
+            DataStore store = new DataStore(registry, paths);
             TreasurerRules treasurerRules = new TreasurerRules(registry);
-            controller = new Controller(registry, paths, storage, treasurerRules);
+            controller = new Controller(registry, paths, store, treasurerRules);
             controller.loadAll(NOW);
         }
 

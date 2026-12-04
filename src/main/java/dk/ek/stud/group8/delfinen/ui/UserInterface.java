@@ -2,7 +2,6 @@ package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -54,35 +53,24 @@ public class UserInterface {
      */
     private boolean loadStorage() throws InterruptedException {
         try {
-            controller.loadAll(LocalDate.now());
+            var warnings = controller.loadAll(LocalDate.now());
+
+            if (warnings.isEmpty()) return true;
+
+            WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
+                    terminal.println(Style.warning("Advarsel: ") + memberRows));
+            WarningRenderer.renderResultRowWarnings(warnings).ifPresent(resultRows ->
+                    terminal.println(Style.warning("Advarsel: ") + resultRows));
+            WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
+                    terminal.println(Style.warning("Advarsel: ") + members));
+
+            makeBackup();
+            return askContinue();
         } catch (IOException e) {
             terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
             makeBackup();
-            if (askQuit()) return false;
+            return askContinue();
         }
-
-        try {
-            Optional<LoadWarnings> storageWarnings = controller.getStorageWarnings();
-            if (storageWarnings.isPresent()) {
-                var warnings = storageWarnings.get();
-
-                WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
-                        terminal.println(Style.warning("Advarsel: ") + memberRows));
-
-                WarningRenderer.renderResultRowWarnings(warnings).ifPresent(resultRows ->
-                        terminal.println(Style.warning("Advarsel: ") + resultRows));
-
-                WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
-                        terminal.println(Style.warning("Advarsel: ") + members));
-
-                makeBackup();
-                if (askQuit()) return false;
-            }
-        } finally {
-            controller.resetStorageWarnings();
-        }
-
-        return true;
     }
 
     private void makeBackup() {
@@ -94,16 +82,14 @@ public class UserInterface {
     }
 
     /**
-     * @return true to quit
+     * @return true to continue
      */
-    private boolean askQuit() throws InterruptedException {
+    private boolean askContinue() throws InterruptedException {
         terminal.println("Er du sikker på, du vil fortsætte?");
         var cont = readBoolean("> Fortsæt: ");
-        if (!cont) {
-            terminal.println("Programmet lukkes");
-            Thread.sleep(3000);
-            return true;
-        }
+        if (cont) return true;
+        terminal.println("Programmet lukkes");
+        Thread.sleep(3000);
         return false;
     }
 

@@ -4,7 +4,7 @@ import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.Member;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
 import org.junit.jupiter.api.Disabled;
@@ -22,7 +22,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US14 - Filhåndtering af medlemmer")
-final class DataStorageTest {
+final class DataStoreTest {
     private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
 
     @TempDir
@@ -34,10 +34,10 @@ final class DataStorageTest {
         if (results != null) Files.writeString(paths.trainingResults(), results);
 
         var loadRegistry = new MemberRegistry(new Random());
-        DataStorage storage = storageFor(loadRegistry);
-        storage.loadAll(NOW);
+        DataStore store = storageFor(loadRegistry);
+        var warnings = store.loadAll(NOW);
 
-        return new LoadResult(loadRegistry.getMembers(), storage.getLoadWarnings());
+        return new LoadResult(loadRegistry.getMembers(), warnings);
     }
 
     private LoadResult saveAndLoadMembersWithWarning(List<Member> members) throws IOException {
@@ -46,17 +46,17 @@ final class DataStorageTest {
         storageFor(saveRegistry).saveAll();
 
         var loadRegistry = new MemberRegistry(new Random());
-        DataStorage storage = storageFor(loadRegistry);
-        storage.loadAll(NOW);
+        DataStore storage = storageFor(loadRegistry);
+        var warnings = storage.loadAll(NOW);
 
-        return new LoadResult(loadRegistry.getMembers(), storage.getLoadWarnings());
+        return new LoadResult(loadRegistry.getMembers(), warnings);
     }
 
-    private DataStorage storageFor(MemberRegistry registry) {
-        return new DataStorage(registry, dataDir);
+    private DataStore storageFor(MemberRegistry registry) {
+        return new DataStore(registry, dataDir);
     }
 
-    private record LoadResult(Collection<Member> members, Optional<LoadWarnings> warnings) {
+    private record LoadResult(Collection<Member> members, LoadWarnings warnings) {
     }
 
     @DisplayName("Gyldig")
@@ -67,7 +67,7 @@ final class DataStorageTest {
         void givenNoExistingFiles_whenLaunching_thenNothingIsThrownAndRegistryIsEmpty() {
             // Arrange
             MemberRegistry memberRegistry = new MemberRegistry(new Random());
-            var storage = new DataStorage(memberRegistry, dataDir);
+            var storage = new DataStore(memberRegistry, dataDir);
 
             // Act + Assert
             assertDoesNotThrow(() -> storage.loadAll(NOW));
@@ -100,9 +100,7 @@ final class DataStorageTest {
                 var result = saveAndLoadMembersWithWarning(members);
 
                 // Assert
-                String memberWarnings = result.warnings
-                        .flatMap(WarningRenderer::renderMemberWarnings)
-                        .orElse("");
+                String memberWarnings = WarningRenderer.renderMemberWarnings(result.warnings()).orElse("");
                 assertEquals(new HashSet<>(members), new HashSet<>(result.members), memberWarnings);
                 assertEquals(members.size(), result.members.size());
             }
@@ -133,7 +131,7 @@ final class DataStorageTest {
         void shouldReturnNoMembers_whenAllMembersAreCorrupt() throws IOException {
             // Act
             var result = loadFiles(TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.Results.SAMPLE);
-            var loadWarnings = result.warnings.orElseThrow();
+            var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
             var resultRowWarnings = loadWarnings.resultRows();
             var memberAssemblyWarnings = loadWarnings.members();
@@ -150,7 +148,7 @@ final class DataStorageTest {
         void givenAResultInAnInactiveDiscipline_whenTheFileIsLoaded_thenTheMemberFailsToLoad() throws IOException {
             // Act
             var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_THREE_INACTIVE_DISCIPLINE);
-            var loadWarnings = result.warnings.orElseThrow();
+            var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
             var resultRowWarnings = loadWarnings.resultRows();
             var memberAssemblyWarnings = loadWarnings.members();
@@ -175,7 +173,7 @@ final class DataStorageTest {
             void shouldReportWarning_whenSingleMemberHasExtraColumn() throws IOException {
                 // Act
                 var result = loadFiles(TestFiles.Members.ROW_SIX_EXTRA_TAB, TestFiles.Results.SAMPLE);
-                var loadWarnings = result.warnings.orElseThrow();
+                var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
                 var resultRowWarnings = loadWarnings.resultRows();
                 var memberAssemblyWarnings = loadWarnings.members();
@@ -193,7 +191,7 @@ final class DataStorageTest {
             void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
                 // Act
                 var result = loadFiles(TestFiles.Members.ROW_SIX_FUTURE_JOIN_DATE, TestFiles.Results.SAMPLE);
-                var loadWarnings = result.warnings.orElseThrow();
+                var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
                 var resultRowWarnings = loadWarnings.resultRows();
                 var memberAssemblyWarnings = loadWarnings.members();
@@ -211,7 +209,7 @@ final class DataStorageTest {
             void shouldReportWarning_whenSingleResultHasInvalidDiscipline() throws IOException {
                 // Act
                 var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_TWO_INVALID_DISCIPLINE);
-                var loadWarnings = result.warnings.orElseThrow();
+                var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
                 var resultRowWarnings = loadWarnings.resultRows();
                 var memberAssemblyWarnings = loadWarnings.members();
@@ -230,7 +228,7 @@ final class DataStorageTest {
             void shouldReportWarning_whenSingleResultIsDuplicated() throws IOException {
                 // Act
                 var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_THREE_DUPE);
-                var loadWarnings = result.warnings.orElseThrow();
+                var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
                 var resultRowWarnings = loadWarnings.resultRows();
                 var memberAssemblyWarnings = loadWarnings.members();
@@ -248,7 +246,7 @@ final class DataStorageTest {
             void shouldReportWarning_whenSingleResultIsIncomplete() throws IOException {
                 // Act
                 var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_FOUR_INCOMPLETE_RESULT);
-                var loadWarnings = result.warnings.orElseThrow();
+                var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
                 var resultRowWarnings = loadWarnings.resultRows();
                 var memberAssemblyWarnings = loadWarnings.members();
