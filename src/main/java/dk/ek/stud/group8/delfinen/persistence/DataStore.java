@@ -102,7 +102,7 @@ public final class DataStore {
             List<CorruptRow> tournamentRows,
             List<UnloadableMember> members) {
         public boolean isEmpty() {
-            return memberRows.isEmpty() && trainingRows.isEmpty() && tournamentRows().isEmpty() && members.isEmpty();
+            return memberRows.isEmpty() && trainingRows.isEmpty() && tournamentRows.isEmpty() && members.isEmpty();
         }
     }
 }

@@ -88,6 +88,7 @@ final class DataStoreTest {
 
                 // Assert
                 assertEquals(10, result.members.size());
+                assertTrue(result.warnings().isEmpty());
             }
 
             @DisplayName("Gemte medlemmer bliver indlæst")
