@@ -19,12 +19,12 @@ public final class WarningRenderer {
         };
     }
 
-    public static Optional<String> renderResultRowWarnings(LoadWarnings warnings) {
-        var resultWarnings = warnings.trainingRows();
-        int corruptRowCount = resultWarnings.size();
+    public static Optional<String> renderTrainingRowWarnings(LoadWarnings warnings) {
+        var trainingWarnings = warnings.trainingRows();
+        int corruptRowCount = trainingWarnings.size();
         return switch (corruptRowCount) {
             case 0 -> Optional.empty();
-            case 1 -> Optional.of("Én resultatsrække var korrupt og kunne ikke indlæses");
+            case 1 -> Optional.of("Én træningsresultatsrække var korrupt og kunne ikke indlæses");
             default -> Optional.of("Data for " + corruptRowCount + " resultater var korrupt og kunne ikke indlæses");
         };
     }

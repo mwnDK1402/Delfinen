@@ -59,7 +59,7 @@ public class UserInterface {
 
             WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
                     terminal.println(Style.warning("Advarsel: ") + memberRows));
-            WarningRenderer.renderResultRowWarnings(warnings).ifPresent(resultRows ->
+            WarningRenderer.renderTrainingRowWarnings(warnings).ifPresent(resultRows ->
                     terminal.println(Style.warning("Advarsel: ") + resultRows));
             WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
                     terminal.println(Style.warning("Advarsel: ") + members));

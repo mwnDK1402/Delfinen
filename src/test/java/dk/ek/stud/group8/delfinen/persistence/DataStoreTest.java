@@ -9,6 +9,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -80,9 +82,8 @@ final class DataStoreTest {
             void givenExampleData_whenLoading_theNumberOfMembersMatches() throws IOException {
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.SAMPLE,
-                        TestFiles.Results.SAMPLE,
-                        TestFiles.TournamentResults.SAMPLE);
+                        TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, TestFiles.TournamentResults.SAMPLE
+                );
 
                 // Assert
                 assertEquals(10, result.members.size());
@@ -131,40 +132,47 @@ final class DataStoreTest {
         @Test
         void shouldReturnNoMembers_whenAllMembersAreCorrupt() throws IOException {
             // Act
-            var result = loadFiles(TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.Results.SAMPLE, TestFiles.TournamentResults.SAMPLE);
+            var result = loadFiles(
+                    TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.TrainingResults.SAMPLE, TestFiles.TournamentResults.SAMPLE
+            );
             var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
-            var resultRowWarnings = loadWarnings.trainingRows();
+            var trainingRowWarnings = loadWarnings.trainingRows();
             var memberAssemblyWarnings = loadWarnings.members();
 
             // Assert
             //assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-            assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+            assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
             assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-            assertEquals(10, memberRowWarnings.size(), "All 10 lines should fail");
+            assertEquals(10, memberRowWarnings.size(), "All 10 rows should fail");
         }
 
         @DisplayName("Givet at et resultat hører til en disciplin, svømmeren ikke er aktiv i, når filen indlæses, så afvises rækken som beskadiget.")
         @Test
         void givenAResultInAnInactiveDiscipline_whenTheFileIsLoaded_thenTheMemberFailsToLoad() throws IOException {
+            // Arrange
+            final int memberId = 274;
+            var trainingFile = TestFiles.replaceLine(
+                    TestFiles.TrainingResults.SAMPLE, 4, "274\tBREASTSTROKE\t2026-10-05\t3231"
+            );
+
             // Act
             var result = loadFiles(
-                    TestFiles.Members.SAMPLE,
-                    TestFiles.Results.LINE_FOUR_INACTIVE_DISCIPLINE,
-                    TestFiles.TournamentResults.SAMPLE);
+                    TestFiles.Members.SAMPLE, trainingFile, TestFiles.TournamentResults.SAMPLE
+            );
             var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
-            var resultRowWarnings = loadWarnings.trainingRows();
+            var trainingRowWarnings = loadWarnings.trainingRows();
             var memberAssemblyWarnings = loadWarnings.members();
             UnloadableMember warning = memberAssemblyWarnings.getFirst();
 
             // Assert
             assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-            assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+            assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
             //assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
             assertEquals(Activity.Competitive.ResultInInactiveDisciplineException.class, warning.exception().getClass());
-            assertEquals(new MemberId(274), warning.memberId(), "Member 274 did not fail");
-            assertEquals(1, memberAssemblyWarnings.size(), "Only member 274 should fail");
+            assertEquals(new MemberId(memberId), warning.memberId(), "Member " + memberId + " did not fail");
+            assertEquals(1, memberAssemblyWarnings.size(), "Only member " + memberId + " should fail");
         }
 
         @DisplayName("Givet at en række i filen er beskadiget, når programmet indlæser, " +
@@ -175,108 +183,140 @@ final class DataStoreTest {
             @DisplayName("Når én medlemsrække har en ekstra kolonne")
             @Test
             void shouldReportWarning_whenSingleMemberHasExtraColumn() throws IOException {
+                // Arrange
+                final int lineNo = 6;
+                var memberFile = TestFiles.replaceLine(
+                        TestFiles.Members.SAMPLE, lineNo, "1567\tSofie Larsen\t1979-09-12\tPASSIVE\t\t2009-01-15\t"
+                );
+
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.ROW_SIX_EXTRA_TAB,
-                        TestFiles.Results.SAMPLE,
-                        TestFiles.TournamentResults.SAMPLE);
+                        memberFile, TestFiles.TrainingResults.SAMPLE, TestFiles.TournamentResults.SAMPLE
+                );
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.trainingRows();
+                var trainingRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
+                int warningLineNo = memberRowWarnings.getFirst().lineNo();
 
                 // Assert
                 //assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-                assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+                assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(6, memberRowWarnings.getFirst().lineNo(), "Line 6 did not fail");
-                assertEquals(1, memberRowWarnings.size(), "Only line 6 should fail");
+                assertEquals(lineNo, warningLineNo, "Line " + lineNo + " did not fail");
+                assertEquals(1, memberRowWarnings.size(), "Only line " + lineNo + " should fail");
             }
 
             @DisplayName("Når ét medlem har en registreringsdato i fremtiden")
             @Test
             void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
+                // Arrange
+                int memberId = 1567;
+                var memberFile = TestFiles.replaceLine(
+                        TestFiles.Members.SAMPLE, 6, "1567\tSofie Larsen\t1979-09-12\tPASSIVE\t\t2029-01-15"
+                );
+
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.ROW_SIX_FUTURE_JOIN_DATE,
-                        TestFiles.Results.SAMPLE,
-                        TestFiles.TournamentResults.SAMPLE);
+                        memberFile, TestFiles.TrainingResults.SAMPLE, TestFiles.TournamentResults.SAMPLE
+                );
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.trainingRows();
+                var trainingRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
+                MemberId warningMemberId = memberAssemblyWarnings.getFirst().memberId();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-                assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+                assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
                 //assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(new MemberId(1567), memberAssemblyWarnings.getFirst().memberId(), "Member 1567 did not fail");
-                assertEquals(1, memberAssemblyWarnings.size(), "Only member 1567 should fail");
+                assertEquals(new MemberId(memberId), warningMemberId, "Member " + memberId + " did not fail");
+                assertEquals(1, memberAssemblyWarnings.size(), "Only member " + memberId + " should fail");
             }
 
             @DisplayName("Når ét resultat har en ugyldig disciplin")
             @Test
             void shouldReportWarning_whenSingleResultHasInvalidDiscipline() throws IOException {
+                // Arrange
+                final int lineNo = 3;
+                var trainingFile = TestFiles.replaceLine(
+                        TestFiles.TrainingResults.SAMPLE, lineNo, "274\tCRAUL\t2026-10-05\t3231"
+                );
+
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.SAMPLE,
-                        TestFiles.Results.LINE_THREE_INVALID_DISCIPLINE,
-                        TestFiles.TournamentResults.SAMPLE);
+                        TestFiles.Members.SAMPLE, trainingFile, TestFiles.TournamentResults.SAMPLE
+                );
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.trainingRows();
+                var trainingRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
+                int warningLineNo = trainingRowWarnings.getFirst().lineNo();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-                //assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+                //assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(3, resultRowWarnings.getFirst().lineNo(), "Line 3 did not fail");
-                assertEquals(1, resultRowWarnings.size(), "Only line 2 should fail");
+                assertEquals(lineNo, warningLineNo, "Line " + lineNo + " did not fail");
+                assertEquals(1, trainingRowWarnings.size(), "Only line " + lineNo + " should fail");
             }
 
             @Disabled(value = "Vi understøtter ikke at identificere dubletter endnu")
             @DisplayName("Når ét resultat er duplikeret")
             @Test
             void shouldReportWarning_whenSingleResultIsDuplicated() throws IOException {
+                // Arrange
+                final int lineNo = 4;
+                var trainingFile = TestFiles.replaceLine(
+                        TestFiles.TrainingResults.SAMPLE, lineNo, """
+                                1042\tBACKCRAWL\t2026-11-02\t2834
+                                1042\tBACKCRAWL\t2026-11-02\t2834"""
+                );
+
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.SAMPLE,
-                        TestFiles.Results.LINE_FOUR_DUPE,
-                        TestFiles.TournamentResults.SAMPLE);
+                        TestFiles.Members.SAMPLE, trainingFile, TestFiles.TournamentResults.SAMPLE
+                );
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.trainingRows();
+                var trainingRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
+                int warningLineNo = trainingRowWarnings.getFirst().lineNo();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-                //assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+                //assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(3, resultRowWarnings.getFirst().lineNo(), "Line 3 did not fail");
-                assertEquals(1, resultRowWarnings.size(), "Only line 3 should fail");
+                assertEquals(lineNo, warningLineNo, "Line " + lineNo + " did not fail");
+                assertEquals(1, trainingRowWarnings.size(), "Only line " + lineNo + " should fail");
             }
 
             @DisplayName("Når ét resultat er ufuldstændig")
-            @Test
-            void shouldReportWarning_whenSingleResultIsIncomplete() throws IOException {
+            @ParameterizedTest(name = "Row {0} - {1}")
+            @CsvSource(value = {
+                    "5,2019\tCRAWL\t\t3377",
+                    "6,2019\tBREASTSTROKE\t2026-09-28\t"
+            })
+            void shouldReportWarning_whenSingleResultIsIncomplete(int lineNo, String newLine) throws IOException {
+                // Arrange
+                var trainingFile = TestFiles.replaceLine(TestFiles.TrainingResults.SAMPLE, lineNo, newLine);
+
                 // Act
                 var result = loadFiles(
-                        TestFiles.Members.SAMPLE,
-                        TestFiles.Results.LINE_FIVE_AND_SIX_INCOMPLETE_RESULT,
-                        TestFiles.TournamentResults.SAMPLE);
+                        TestFiles.Members.SAMPLE, trainingFile, TestFiles.TournamentResults.SAMPLE
+                );
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.trainingRows();
+                var trainingRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
+                var warningLineNo = trainingRowWarnings.getFirst().lineNo();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-                //assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
+                //assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(5, resultRowWarnings.get(0).lineNo(), "Line 5 did not fail");
-                assertEquals(6, resultRowWarnings.get(1).lineNo(), "Line 6 did not fail");
-                assertEquals(2, resultRowWarnings.size(), "Only lines 5 and 6 should fail");
+                assertEquals(lineNo, warningLineNo, "Line " + lineNo + " did not fail");
+                assertEquals(1, trainingRowWarnings.size(), "Only lines " + lineNo + " should fail");
             }
         }
     }
