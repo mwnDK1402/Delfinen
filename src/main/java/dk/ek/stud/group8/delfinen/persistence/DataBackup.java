@@ -5,6 +5,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
+/**
+ * When rows are corrupt, they aren't added to the domain object graph, and they aren't written to the file when saving.
+ * Without a backup, corrupt rows are irrevocably lost when saving.
+ * <p>
+ * The backup file is never used by our system, but a technical user can recover the data manually.
+ */
 public final class DataBackup {
     private static final String EXTENSION = ".bak";
 
