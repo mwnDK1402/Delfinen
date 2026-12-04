@@ -426,6 +426,31 @@ final class DataStoreTest {
                 assertLineNoWarning(lineNo, warnings);
             }
 
+            @DisplayName("Ugyldig dato")
+            @ParameterizedTest(name = "Dato {0} afvises")
+            @ValueSource(strings = {
+                    "",
+                    "   ",
+                    "abc",
+                    "\t",
+                    "2126-01-01",
+                    "01-01-2024"
+            })
+            void shouldReportWarning_givenInvalidDate(String date) throws IOException {
+                // Arrange
+                final int lineNo = 2;
+                var tournamentFile = TestFiles.replaceLine(
+                        TestFiles.TournamentResults.SAMPLE, lineNo, "274	CRAWL	" + date + "	3412	Københavns Forårsstævne	3"
+                );
+
+                // Act
+                var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
+                List<CorruptRow> warnings = load.warnings().tournamentRows();
+
+                // Assert
+                assertLineNoWarning(lineNo, warnings);
+            }
+
             private static void assertLineNoWarning(int lineNo, List<CorruptRow> warnings) {
                 CorruptRow warning = warnings.getFirst();
                 assertEquals(lineNo, warning.lineNo());
