@@ -25,7 +25,17 @@ public final class WarningRenderer {
         return switch (corruptRowCount) {
             case 0 -> Optional.empty();
             case 1 -> Optional.of("Én træningsresultatsrække var korrupt og kunne ikke indlæses");
-            default -> Optional.of("Data for " + corruptRowCount + " resultater var korrupt og kunne ikke indlæses");
+            default -> Optional.of("Data for " + corruptRowCount + " træningsresultater var korrupt og kunne ikke indlæses");
+        };
+    }
+
+    public static Optional<String> renderTournamentRowWarnings(LoadWarnings warnings) {
+        var tournamentWarnings = warnings.tournamentRows();
+        int corruptRowCount = tournamentWarnings.size();
+        return switch (corruptRowCount) {
+            case 0 -> Optional.empty();
+            case 1 -> Optional.of("Én stævneresultatsrække var korrupt og kunne ikke indlæses");
+            default -> Optional.of("Data for " + corruptRowCount + " stævneresultater var korrupt og kunne ikke indlæses");
         };
     }
 
