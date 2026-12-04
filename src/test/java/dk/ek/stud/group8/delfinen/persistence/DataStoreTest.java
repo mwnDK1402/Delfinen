@@ -359,7 +359,7 @@ final class DataStoreTest {
         @Nested
         class US10bCriterion2 {
             @DisplayName("Manglende kolonne")
-            @ParameterizedTest(name = "Placement {0}")
+            @ParameterizedTest(name = "Placement {0} afvises")
             @ValueSource(strings = {
                     "abc",
                     "0"
@@ -368,7 +368,30 @@ final class DataStoreTest {
                 // Arrange
                 final int lineNo = 2;
                 var tournamentFile = TestFiles.replaceLine(
-                        TestFiles.TournamentResults.SAMPLE, lineNo, "274	CRAWL	2024-03-16	3412	Københavns Forårsstævne	" + placement);
+                        TestFiles.TournamentResults.SAMPLE, lineNo, "274	CRAWL	2024-03-16	3412	Københavns Forårsstævne	" + placement
+                );
+
+                // Act
+                var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
+                List<CorruptRow> warnings = load.warnings().tournamentRows();
+
+                // Assert
+                assertLineNoWarning(lineNo, warnings);
+            }
+
+            @DisplayName("Ugyldig disciplin")
+            @ParameterizedTest(name = "Disciplin {0} afvises")
+            @ValueSource(strings = {
+                    "",
+                    "CRAUL",
+                    " BREASTSTROKE"
+            })
+            void shouldReportWarning_givenInvalidDiscipline(String discipline) throws IOException {
+                // Arrange
+                final int lineNo = 2;
+                var tournamentFile = TestFiles.replaceLine(
+                        TestFiles.TournamentResults.SAMPLE, lineNo, "274	" + discipline + "	2024-03-16	3412	Københavns Forårsstævne	3"
+                );
 
                 // Act
                 var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
