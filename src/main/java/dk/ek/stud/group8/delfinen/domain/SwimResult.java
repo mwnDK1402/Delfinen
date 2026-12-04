@@ -9,11 +9,6 @@ public abstract sealed class SwimResult permits
     private final LocalDate date;
     private final Duration time;
 
-    protected SwimResult() {
-        date = null;
-        time = null;
-    }
-
     protected SwimResult(LocalDate now, LocalDate date, Duration time) {
         this.date = Objects.requireNonNull(date);
         this.time = Objects.requireNonNull(time);

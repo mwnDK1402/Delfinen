@@ -8,13 +8,19 @@ import java.util.Objects;
  * (Danish: <i>Stævneresultat</i>)
  */
 public final class TournamentResult extends SwimResult {
+    private final Discipline discipline;
     private final String tournamentName;
     private final Placement placement;
 
-    public TournamentResult(LocalDate now, LocalDate date, Duration time, String tournamentName, Placement placement) {
+    public TournamentResult(LocalDate now, LocalDate date, Duration time, Discipline discipline, String tournamentName, Placement placement) {
         super(now, date, time);
+        this.discipline = Objects.requireNonNull(discipline);
         this.tournamentName = Objects.requireNonNull(tournamentName);
         this.placement = Objects.requireNonNull(placement);
+    }
+
+    public Discipline discipline() {
+        return discipline;
     }
 
     public String tournamentName() {

@@ -1,9 +1,9 @@
 package dk.ek.stud.group8.delfinen.persistence.assembly;
 
-
 import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
 import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultRow;
 import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
 
 import java.time.LocalDate;
@@ -36,7 +36,7 @@ public final class MemberAssembler {
         );
     }
 
-    public static Stream<TrainingResultRow> toResultRows(Member member) {
+    public static Stream<TrainingResultRow> toTrainingRows(Member member) {
         if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
             return type.bestTrainingResultByDiscipline().entrySet().stream()
                     .map(e -> new TrainingResultRow(
@@ -46,7 +46,16 @@ public final class MemberAssembler {
         return Stream.of();
     }
 
-    public static Map<MemberId, Map<Discipline, TrainingResult>> groupResults(List<TrainingResultRow> rows) {
+    public static Stream<TournamentResultRow> toTournamentRows(Member member) {
+        if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
+            return type.tournamentResults().stream()
+                    .map(e -> new TournamentResultRow(member.getMemberId(), e));
+        }
+
+        return Stream.of();
+    }
+
+    public static Map<MemberId, Map<Discipline, TrainingResult>> groupTrainingResults(List<TrainingResultRow> rows) {
         var resultsByMemberId = new HashMap<MemberId, Map<Discipline, TrainingResult>>();
         for (var row : rows) {
             var results = resultsByMemberId.computeIfAbsent(row.memberId(), _ -> new EnumMap<>(Discipline.class));
@@ -55,9 +64,22 @@ public final class MemberAssembler {
         return resultsByMemberId;
     }
 
-    public static Member assembly(LocalDate now, MemberRow row, Map<Discipline, TrainingResult> results) throws
+    public static Map<MemberId, List<TournamentResult>> groupTournamentResults(List<TournamentResultRow> rows) {
+        var map = new HashMap<MemberId, List<TournamentResult>>();
+        for (var row : rows) {
+            map.computeIfAbsent(row.memberId(), _ -> new ArrayList<>()).add(row.result());
+        }
+        return map;
+    }
+
+    public static Member assembly(
+            LocalDate now,
+            MemberRow row,
+            Set<Discipline> activeDisciplines,
+            Map<Discipline, TrainingResult> trainingResults,
+            List<TournamentResult> tournamentResults) throws
             Member.BlankNameException, Member.FutureBirthDateException,
-            Member.NoActivityException, Member.NoDisciplineException {
+            Membership.Active.NoActivityException, Activity.Competitive.NoDisciplineException {
         return switch (row.type()) {
             case PASSIVE -> new Member(
                     now,
@@ -77,9 +99,7 @@ public final class MemberAssembler {
                         row.joinDate());
             }
             case COMPETITIVE -> {
-                var type = new Activity.Competitive(
-                        results != null ? results : new HashMap<>(),
-                        new HashMap<>());
+                var type = new Activity.Competitive(activeDisciplines, trainingResults, tournamentResults);
                 yield new Member(
                         now,
                         row.memberId(),

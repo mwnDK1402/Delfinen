@@ -8,8 +8,8 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-public final class TournamentResultsStore extends FileStore<TournamentResultRow> {
-    public TournamentResultsStore(Path filePath) {
+public final class TournamentResultStore extends FileStore<TournamentResultRow> {
+    public TournamentResultStore(Path filePath) {
         super(filePath);
     }
 

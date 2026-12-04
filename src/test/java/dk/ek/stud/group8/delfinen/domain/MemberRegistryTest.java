@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Instantiér domæneklasser")
 class MemberRegistryTest {
-    private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
+    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
     private static final LocalDate ADULT_BIRTH_DATE = LocalDate.of(2002, 5, 6);
     private static final Membership PASSIVE = new Membership.Passive();
     private static final Membership RECREATIONAL =

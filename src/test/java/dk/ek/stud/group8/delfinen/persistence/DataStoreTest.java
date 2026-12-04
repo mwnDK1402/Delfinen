@@ -1,9 +1,6 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Discipline;
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberId;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
@@ -23,15 +20,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US14 - Filhåndtering af medlemmer")
 final class DataStoreTest {
-    private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
+    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
 
     @TempDir
     private Path dataDir;
 
-    private LoadResult loadFiles(String members, String results) throws IOException {
+    private LoadResult loadFiles(String members, String trainingResults, String tournamentResults) throws IOException {
         var paths = DataPaths.inDirectory(dataDir);
         if (members != null) Files.writeString(paths.members(), members);
-        if (results != null) Files.writeString(paths.trainingResults(), results);
+        if (trainingResults != null) Files.writeString(paths.trainingResults(), trainingResults);
+        if (tournamentResults != null) Files.writeString(paths.tournamentResults(), tournamentResults);
 
         var loadRegistry = new MemberRegistry(new Random());
         DataStore store = storageFor(loadRegistry);
@@ -81,7 +79,10 @@ final class DataStoreTest {
             @Test
             void givenExampleData_whenLoading_theNumberOfMembersMatches() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.SAMPLE);
+                var result = loadFiles(
+                        TestFiles.Members.SAMPLE,
+                        TestFiles.Results.SAMPLE,
+                        TestFiles.TournamentResults.SAMPLE);
 
                 // Assert
                 assertEquals(10, result.members.size());
@@ -130,10 +131,10 @@ final class DataStoreTest {
         @Test
         void shouldReturnNoMembers_whenAllMembersAreCorrupt() throws IOException {
             // Act
-            var result = loadFiles(TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.Results.SAMPLE);
+            var result = loadFiles(TestFiles.Members.ALL_ROWS_CORRUPTED, TestFiles.Results.SAMPLE, TestFiles.TournamentResults.SAMPLE);
             var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
-            var resultRowWarnings = loadWarnings.resultRows();
+            var resultRowWarnings = loadWarnings.trainingRows();
             var memberAssemblyWarnings = loadWarnings.members();
 
             // Assert
@@ -147,10 +148,13 @@ final class DataStoreTest {
         @Test
         void givenAResultInAnInactiveDiscipline_whenTheFileIsLoaded_thenTheMemberFailsToLoad() throws IOException {
             // Act
-            var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_THREE_INACTIVE_DISCIPLINE);
+            var result = loadFiles(
+                    TestFiles.Members.SAMPLE,
+                    TestFiles.Results.LINE_FOUR_INACTIVE_DISCIPLINE,
+                    TestFiles.TournamentResults.SAMPLE);
             var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
-            var resultRowWarnings = loadWarnings.resultRows();
+            var resultRowWarnings = loadWarnings.trainingRows();
             var memberAssemblyWarnings = loadWarnings.members();
             UnloadableMember warning = memberAssemblyWarnings.getFirst();
 
@@ -158,7 +162,7 @@ final class DataStoreTest {
             assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
             assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
             //assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-            assertEquals(Member.ResultInInactiveDisciplineException.class, warning.exception().getClass());
+            assertEquals(Activity.Competitive.ResultInInactiveDisciplineException.class, warning.exception().getClass());
             assertEquals(new MemberId(274), warning.memberId(), "Member 274 did not fail");
             assertEquals(1, memberAssemblyWarnings.size(), "Only member 274 should fail");
         }
@@ -172,10 +176,13 @@ final class DataStoreTest {
             @Test
             void shouldReportWarning_whenSingleMemberHasExtraColumn() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.ROW_SIX_EXTRA_TAB, TestFiles.Results.SAMPLE);
+                var result = loadFiles(
+                        TestFiles.Members.ROW_SIX_EXTRA_TAB,
+                        TestFiles.Results.SAMPLE,
+                        TestFiles.TournamentResults.SAMPLE);
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.resultRows();
+                var resultRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
 
                 // Assert
@@ -190,10 +197,13 @@ final class DataStoreTest {
             @Test
             void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.ROW_SIX_FUTURE_JOIN_DATE, TestFiles.Results.SAMPLE);
+                var result = loadFiles(
+                        TestFiles.Members.ROW_SIX_FUTURE_JOIN_DATE,
+                        TestFiles.Results.SAMPLE,
+                        TestFiles.TournamentResults.SAMPLE);
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.resultRows();
+                var resultRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
 
                 // Assert
@@ -208,17 +218,20 @@ final class DataStoreTest {
             @Test
             void shouldReportWarning_whenSingleResultHasInvalidDiscipline() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_TWO_INVALID_DISCIPLINE);
+                var result = loadFiles(
+                        TestFiles.Members.SAMPLE,
+                        TestFiles.Results.LINE_THREE_INVALID_DISCIPLINE,
+                        TestFiles.TournamentResults.SAMPLE);
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.resultRows();
+                var resultRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
                 //assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(2, resultRowWarnings.getFirst().lineNo(), "Line 2 did not fail");
+                assertEquals(3, resultRowWarnings.getFirst().lineNo(), "Line 3 did not fail");
                 assertEquals(1, resultRowWarnings.size(), "Only line 2 should fail");
             }
 
@@ -227,10 +240,13 @@ final class DataStoreTest {
             @Test
             void shouldReportWarning_whenSingleResultIsDuplicated() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_THREE_DUPE);
+                var result = loadFiles(
+                        TestFiles.Members.SAMPLE,
+                        TestFiles.Results.LINE_FOUR_DUPE,
+                        TestFiles.TournamentResults.SAMPLE);
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.resultRows();
+                var resultRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
 
                 // Assert
@@ -245,18 +261,22 @@ final class DataStoreTest {
             @Test
             void shouldReportWarning_whenSingleResultIsIncomplete() throws IOException {
                 // Act
-                var result = loadFiles(TestFiles.Members.SAMPLE, TestFiles.Results.ROW_FOUR_INCOMPLETE_RESULT);
+                var result = loadFiles(
+                        TestFiles.Members.SAMPLE,
+                        TestFiles.Results.LINE_FIVE_AND_SIX_INCOMPLETE_RESULT,
+                        TestFiles.TournamentResults.SAMPLE);
                 var loadWarnings = result.warnings;
                 var memberRowWarnings = loadWarnings.memberRows();
-                var resultRowWarnings = loadWarnings.resultRows();
+                var resultRowWarnings = loadWarnings.trainingRows();
                 var memberAssemblyWarnings = loadWarnings.members();
 
                 // Assert
                 assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
                 //assertTrue(resultRowWarnings.isEmpty(), () -> WarningRenderer.renderResultRowWarnings(loadWarnings).orElse(""));
                 assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-                assertEquals(4, resultRowWarnings.getFirst().lineNo(), "Line 4 did not fail");
-                assertEquals(1, resultRowWarnings.size(), "Only line 4 should fail");
+                assertEquals(5, resultRowWarnings.get(0).lineNo(), "Line 5 did not fail");
+                assertEquals(6, resultRowWarnings.get(1).lineNo(), "Line 6 did not fail");
+                assertEquals(2, resultRowWarnings.size(), "Only lines 5 and 6 should fail");
             }
         }
     }

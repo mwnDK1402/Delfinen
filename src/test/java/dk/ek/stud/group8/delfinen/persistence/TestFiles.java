@@ -62,69 +62,91 @@ public final class TestFiles {
     public static final class Results {
         public static final String SAMPLE = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
-                274\tBUTTERFLY\t\t
-                274\tCRAWL\t\t
-                1042\tBACKCRAWL\t\t
-                2019\tCRAWL\t\t
-                2019\tBREASTSTROKE\t\t
-                3188\tBUTTERFLY\t\t
-                3188\tCRAWL\t\t
-                3188\tBACKCRAWL\t\t
-                3188\tBREASTSTROKE\t\t
+                274\tBUTTERFLY\t2026-09-14\t3598
+                274\tCRAWL\t2026-10-05\t3231
+                1042\tBACKCRAWL\t2026-11-02\t2834
+                2019\tCRAWL\t2026-10-19\t3377
+                2019\tBREASTSTROKE\t2026-09-28\t4056
+                3188\tBUTTERFLY\t2026-10-12\t2941
+                3188\tCRAWL\t2026-11-09\t2578
+                3188\tBACKCRAWL\t2026-08-31\t2965
+                3188\tBREASTSTROKE\t2026-11-16\t3442
                 """;
 
-        public static final String ROW_TWO_INVALID_DISCIPLINE = """
+        public static final String LINE_THREE_INVALID_DISCIPLINE = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
-                274\tBUTERFLY\t\t
-                274\tCRAWL\t\t
-                1042\tBACKCRAWL\t\t
-                2019\tCRAWL\t\t
-                2019\tBREASTSTROKE\t\t
-                3188\tBUTTERFLY\t\t
-                3188\tCRAWL\t\t
-                3188\tBACKCRAWL\t\t
-                3188\tBREASTSTROKE\t\t
+                274\tBUTTERFLY\t2026-09-14\t3598
+                274\tCRAUL\t2026-10-05\t3231
+                1042\tBACKCRAWL\t2026-11-02\t2834
+                2019\tCRAWL\t2026-10-19\t3377
+                2019\tBREASTSTROKE\t2026-09-28\t4056
+                3188\tBUTTERFLY\t2026-10-12\t2941
+                3188\tCRAWL\t2026-11-09\t2578
+                3188\tBACKCRAWL\t2026-08-31\t2965
+                3188\tBREASTSTROKE\t2026-11-16\t3442
                 """;
 
-        public static final String ROW_THREE_DUPE = """
+        public static final String LINE_FOUR_DUPE = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
-                274\tBUTTERFLY\t\t
-                274\tCRAWL\t\t
-                274\tCRAWL\t\t
-                1042\tBACKCRAWL\t\t
-                2019\tCRAWL\t\t
-                2019\tBREASTSTROKE\t\t
-                3188\tBUTTERFLY\t\t
-                3188\tCRAWL\t\t
-                3188\tBACKCRAWL\t\t
-                3188\tBREASTSTROKE\t\t
+                274\tBUTTERFLY\t2026-09-14\t3598
+                274\tCRAWL\t2026-10-05\t3231
+                274\tCRAWL\t2026-10-05\t3231
+                1042\tBACKCRAWL\t2026-11-02\t2834
+                2019\tCRAWL\t2026-10-19\t3377
+                2019\tBREASTSTROKE\t2026-09-28\t4056
+                3188\tBUTTERFLY\t2026-10-12\t2941
+                3188\tCRAWL\t2026-11-09\t2578
+                3188\tBACKCRAWL\t2026-08-31\t2965
+                3188\tBREASTSTROKE\t2026-11-16\t3442
                 """;
 
-        public static final String ROW_FOUR_INCOMPLETE_RESULT = """
+        public static final String LINE_FIVE_AND_SIX_INCOMPLETE_RESULT = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
-                274\tBUTTERFLY\t\t
-                274\tCRAWL\t\t
-                1042\tBACKCRAWL\t2019-01-01\t
-                2019\tCRAWL\t\t
-                2019\tBREASTSTROKE\t\t
-                3188\tBUTTERFLY\t\t
-                3188\tCRAWL\t\t
-                3188\tBACKCRAWL\t\t
-                3188\tBREASTSTROKE\t\t
+                274\tBUTTERFLY\t2026-09-14\t3598
+                274\tCRAWL\t2026-10-05\t3231
+                1042\tBACKCRAWL\t2026-11-02\t2834
+                2019\tCRAWL\t2026-10-19\t
+                2019\tBREASTSTROKE\t\t4056
+                3188\tBUTTERFLY\t2026-10-12\t2941
+                3188\tCRAWL\t2026-11-09\t2578
+                3188\tBACKCRAWL\t2026-08-31\t2965
+                3188\tBREASTSTROKE\t2026-11-16\t3442
                 """;
 
-        public static final String ROW_THREE_INACTIVE_DISCIPLINE = """
+        public static final String LINE_FOUR_INACTIVE_DISCIPLINE = """
                 memberId\tdiscipline\tbestResultDate\tbestResultTime
-                274\tBUTTERFLY\t\t
-                274\tCRAWL\t\t
-                274\tBREASTSTROKE\t2021-02-22\t10000
-                1042\tBACKCRAWL\t\t
-                2019\tCRAWL\t\t
-                2019\tBREASTSTROKE\t\t
-                3188\tBUTTERFLY\t\t
-                3188\tCRAWL\t\t
-                3188\tBACKCRAWL\t\t
-                3188\tBREASTSTROKE\t\t
+                274\tBUTTERFLY\t2026-09-14\t3598
+                274\tCRAWL\t2026-10-05\t3231
+                274\tBREASTSTROKE\t2026-10-05\t3231
+                1042\tBACKCRAWL\t2026-11-02\t2834
+                2019\tCRAWL\t2026-10-19\t3377
+                2019\tBREASTSTROKE\t2026-09-28\t4056
+                3188\tBUTTERFLY\t2026-10-12\t2941
+                3188\tCRAWL\t2026-11-09\t2578
+                3188\tBACKCRAWL\t2026-08-31\t2965
+                3188\tBREASTSTROKE\t2026-11-16\t3442
+                """;
+    }
+
+    public static final class TournamentResults {
+        public static final String SAMPLE = """
+                memberId	discipline	date	time	tournamentName	placement
+                274	CRAWL	2024-03-16	3412	Københavns Forårsstævne	3
+                274	CRAWL	2025-11-08	3287	Amager Open	2
+                274	BUTTERFLY	2025-11-08	3741	Amager Open	4
+                274	BUTTERFLY	2026-05-23	3655	Sjællandsmesterskaberne	5
+                1042	BACKCRAWL	2022-10-15	3098	Tårnby Efterårsstævne	6
+                1042	BACKCRAWL	2024-03-16	2954	Københavns Forårsstævne	3
+                1042	BACKCRAWL	2026-05-23	2871	Sjællandsmesterskaberne	2
+                2019	CRAWL	2025-03-15	3560	Københavns Forårsstævne	7
+                2019	BREASTSTROKE	2025-11-08	4123	Amager Open	5
+                2019	CRAWL	2026-05-23	3402	Sjællandsmesterskaberne	4
+                3188	BUTTERFLY	2023-03-18	3105	Københavns Forårsstævne	4
+                3188	CRAWL	2023-03-18	2689	Københavns Forårsstævne	2
+                3188	BACKCRAWL	2024-10-12	3011	Tårnby Efterårsstævne	3
+                3188	BREASTSTROKE	2025-11-08	3498	Amager Open	1
+                3188	CRAWL	2025-11-08	2612	Amager Open	1
+                3188	BUTTERFLY	2026-05-23	2987	Sjællandsmesterskaberne	2
                 """;
     }
 }

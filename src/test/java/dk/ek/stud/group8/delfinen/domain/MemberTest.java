@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
-import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MemberTest {
     private static final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     private static final MemberId VALID_ID = new MemberId(1);
-    private static final LocalDate now = LocalDate.of(2026, 1, 1);
+    private static final LocalDate now = LocalDate.of(2026, 12, 4);
     private static final String VALID_NAME = "TestName";
     private static final Membership PASSIVE = new Membership.Passive();
 
@@ -74,9 +74,8 @@ class MemberTest {
         @Test
         void competitiveSwimmerWithDisciplineIsAccepted() {
             // Arrange
-            Map<Discipline, TrainingResult> bestByDiscipline = Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE));
             var type = new Membership.Active(new Activity.Competitive(
-                    bestByDiscipline, new EnumMap<>(Discipline.class)));
+                    Set.of(Discipline.CRAWL), Map.of(), List.of()));
 
             // Act + Assert
             assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
@@ -103,7 +102,7 @@ class MemberTest {
         void memberKeepsEnteredValues() {
             // Arrange
             var type = new Membership.Active(new Activity.Competitive(
-                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE)), new EnumMap<>(Discipline.class)));
+                    Set.of(Discipline.CRAWL), Map.of(), List.of()));
             LocalDate birth = LocalDate.of(2005, 3, 14);
             Member m = create("Anna Hansen", birth, type);
 
@@ -118,16 +117,21 @@ class MemberTest {
         void competitiveSwimmerKeepsChosenDisciplines() {
             // Arrange
             var type = new Membership.Active(
-                    new Activity.Competitive(Map.ofEntries(
-                            Map.entry(Discipline.CRAWL, TrainingResult.NONE),
-                            Map.entry(Discipline.BUTTERFLY, TrainingResult.NONE)),
-                            new EnumMap<>(Discipline.class)));
+                    new Activity.Competitive(
+                            Set.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                            Map.of(),
+                            List.of()
+                    )
+            );
 
             // Act
             Member m = create("Anna Hansen", VALID_DATE, type);
+            var disciplines = m.getMembership() instanceof Membership.Active(
+                    Activity.Competitive(Set<Discipline> d, _, _)
+            ) ? d : Set.of();
 
             // Assert
-            assertEquals(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY), m.getDisciplines());
+            assertEquals(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY), disciplines);
         }
 
         @DisplayName("Passiv og motionist bevares som indtastet")
@@ -249,23 +253,8 @@ class MemberTest {
         @DisplayName("Konkurrencesvømmer uden disciplin afvises")
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
-            // Arrange
-            var type = new Membership.Active(new Activity.Competitive());
-
-            // Assert
-            assertThrows(Member.NoDisciplineException.class, () -> create("Flemming", VALID_DATE, type));
-        }
-
-        @DisplayName("Passive/motionister får ingen discipliner")
-        @Test
-        void passiveAndRecreationalHaveNoDisciplines() {
-            // Arrange
-            Member passive = create("Flemming", VALID_DATE, new Membership.Passive());
-            Member recreational = create("Flemming", VALID_DATE, new Membership.Active(new Activity.Recreational()));
-
             // Act + Assert
-            assertTrue(passive.getDisciplines().isEmpty());
-            assertTrue(recreational.getDisciplines().isEmpty());
+            assertThrows(Activity.Competitive.NoDisciplineException.class, () -> new Activity.Competitive(Set.of()));
         }
     }
 

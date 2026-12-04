@@ -23,9 +23,8 @@ public final class TrainingResultCodec {
     public static String encode(TrainingResultRow row) {
         var idCell = String.valueOf(row.memberId().value());
         var disciplineCell = row.discipline().name();
-        var noResult = row.bestResult() == TrainingResult.NONE;
-        var bestResultDateCell = !noResult ? DateCodec.encode(row.bestResult().date()) : "";
-        var bestResultTimeCell = !noResult ? DurationCodec.encode(row.bestResult().time()) : "";
+        var bestResultDateCell = DateCodec.encode(row.bestResult().date());
+        var bestResultTimeCell = DurationCodec.encode(row.bestResult().time());
 
         return String.join(DsvConfig.COLUMN_DELIMITER,
                 idCell,
@@ -52,15 +51,9 @@ public final class TrainingResultCodec {
 
         var id = new MemberId(Integer.parseInt(idCell));
         var discipline = Discipline.valueOf(disciplineCell);
-        var bestResultDate = !bestResultDateCell.isBlank() ? DateCodec.decode(bestResultDateCell) : null;
-        var bestResultTime = !bestResultTimeCell.isBlank() ? DurationCodec.decode(bestResultTimeCell) : null;
+        var bestResultDate = DateCodec.decode(bestResultDateCell);
+        var bestResultTime = DurationCodec.decode(bestResultTimeCell);
 
-        if (bestResultDate != null && bestResultTime != null) {
-            return new TrainingResultRow(id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
-        } else if (bestResultDate == null && bestResultTime == null) {
-            return new TrainingResultRow(id, discipline, TrainingResult.NONE);
-        } else {
-            throw new IllegalArgumentException("Training result with only one null field is invalid");
-        }
+        return new TrainingResultRow(id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
     }
 }

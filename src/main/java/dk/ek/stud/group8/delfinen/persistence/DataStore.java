@@ -1,28 +1,28 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Discipline;
+import dk.ek.stud.group8.delfinen.domain.Member;
+import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.persistence.assembly.MemberAssembler;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
-import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
-import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
-import dk.ek.stud.group8.delfinen.persistence.stores.FileStore.LoadResult;
 import dk.ek.stud.group8.delfinen.persistence.stores.MemberStore;
+import dk.ek.stud.group8.delfinen.persistence.stores.TournamentResultStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultStore;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.SequencedCollection;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public final class DataStore {
     private final MemberRegistry memberRegistry;
-    private final MemberStore memberHandler;
-    private final TrainingResultStore resultsHandler;
+    private final MemberStore memberStore;
+    private final TrainingResultStore trainingStore;
+    private final TournamentResultStore tournamentStore;
 
     public DataStore(MemberRegistry memberRegistry, Path dataDirectory) {
         this(memberRegistry, DataPaths.inDirectory(dataDirectory));
@@ -30,38 +30,29 @@ public final class DataStore {
 
     public DataStore(MemberRegistry memberRegistry, DataPaths paths) {
         this.memberRegistry = memberRegistry;
-        this.memberHandler = new MemberStore(paths.members());
-        this.resultsHandler = new TrainingResultStore(paths.trainingResults());
+        this.memberStore = new MemberStore(paths.members());
+        this.trainingStore = new TrainingResultStore(paths.trainingResults());
+        this.tournamentStore = new TournamentResultStore(paths.tournamentResults());
     }
 
     public LoadWarnings loadAll(LocalDate now) throws IOException {
-        LoadResult<TrainingResultRow> trainingLoad = resultsHandler.load(now);
-        var resultsByMemberId = MemberAssembler.groupResults(trainingLoad.rows());
+        var trainingLoad = trainingStore.load(now);
+        var trainingByMemberId = MemberAssembler.groupTrainingResults(trainingLoad.rows());
 
-        LoadResult<MemberRow> memberLoad = memberHandler.load(now);
+        var tournamentLoad = tournamentStore.load(now);
+        var tournamentByMemberId = MemberAssembler.groupTournamentResults(tournamentLoad.rows());
 
+        var memberLoad = memberStore.load(now);
+
+        // Assemble members
         var members = new ArrayList<Member>();
         var corruptMembers = new ArrayList<UnloadableMember>();
         memberLoad.rows().forEach(memberRow -> {
             MemberId id = memberRow.memberId();
             try {
-                // Start with a map that has all active disciplines, but no results
-                var results = memberRow.activeDisciplines().stream().collect(
-                        Collectors.toMap(Function.identity(), _ -> TrainingResult.NONE)
-                );
-
-                // Insert results and throw on inactive disciplines
-                if (resultsByMemberId.containsKey(id)) {
-                    for (var entry : resultsByMemberId.get(id).entrySet()) {
-                        Discipline discipline = entry.getKey();
-                        if (!results.containsKey(discipline)) {
-                            throw new Member.ResultInInactiveDisciplineException(discipline);
-                        }
-                        results.put(discipline, entry.getValue());
-                    }
-                }
-
-                members.add(MemberAssembler.assembly(now, memberRow, results));
+                var trainingResults = trainingByMemberId.getOrDefault(id, new EnumMap<>(Discipline.class));
+                var tournamentResults = tournamentByMemberId.getOrDefault(id, new ArrayList<>());
+                members.add(MemberAssembler.assembly(now, memberRow, memberRow.activeDisciplines(), trainingResults, tournamentResults));
             } catch (Member.MemberException e) {
                 corruptMembers.add(new UnloadableMember(id, e));
             }
@@ -69,9 +60,10 @@ public final class DataStore {
         memberRegistry.load(members);
 
         List<CorruptRow> memberWarnings = List.copyOf(memberLoad.corrupt());
-        List<CorruptRow> resultWarnings = List.copyOf(trainingLoad.corrupt());
+        List<CorruptRow> trainingWarnings = List.copyOf(trainingLoad.corrupt());
+        List<CorruptRow> tournamentWarnings = List.copyOf(tournamentLoad.corrupt());
 
-        return new LoadWarnings(memberWarnings, resultWarnings, corruptMembers);
+        return new LoadWarnings(memberWarnings, trainingWarnings, tournamentWarnings, corruptMembers);
 
         // TODO(#5): Load MembershipFees
         /*
@@ -94,20 +86,23 @@ public final class DataStore {
     public void saveAll() throws IOException {
         List<Member> members = memberRegistry.getMembers();
         var memberRows = members.stream().map(MemberAssembler::toMemberRow).toList();
-        var resultRows = members.stream().flatMap(MemberAssembler::toResultRows).toList();
-        resultsHandler.save(resultRows);
-        memberHandler.save(memberRows);
+        var trainingRows = members.stream().flatMap(MemberAssembler::toTrainingRows).toList();
+        var tournamentRows = members.stream().flatMap(MemberAssembler::toTournamentRows).toList();
+        tournamentStore.save(tournamentRows);
+        trainingStore.save(trainingRows);
+        memberStore.save(memberRows);
 
         // TODO(#5): Save MembershipFees
         //paymentHandler.save(registry.getAllPayments());
     }
 
     public record LoadWarnings(
-            SequencedCollection<CorruptRow> memberRows,
-            SequencedCollection<CorruptRow> resultRows,
-            SequencedCollection<UnloadableMember> members) {
+            List<CorruptRow> memberRows,
+            List<CorruptRow> trainingRows,
+            List<CorruptRow> tournamentRows,
+            List<UnloadableMember> members) {
         public boolean isEmpty() {
-            return memberRows.isEmpty() && resultRows.isEmpty() && members.isEmpty();
+            return memberRows.isEmpty() && trainingRows.isEmpty() && tournamentRows().isEmpty() && members.isEmpty();
         }
     }
 }

@@ -200,14 +200,11 @@ public class UserInterface {
         Activity activity = null; // Motionist eller konkurrencesvømmer
 
         if (membership == MembershipActivityStatus.ACTIVE) {
-            activity = askForActivityType();
-            if (activity instanceof Activity.Competitive(
-                    Map<Discipline, TrainingResult> disciplines,
-                    _)) {
-                for (var discipline : askForDisciplines()) {
-                    disciplines.put(discipline, TrainingResult.NONE);
-                }
-            }
+            var activityType = askForActivityType();
+            activity = switch (activityType) {
+                case RECREATIONAL -> new Activity.Recreational();
+                case COMPETITIVE -> new Activity.Competitive(askForDisciplines());
+            };
         }
 
         try {
@@ -283,11 +280,15 @@ public class UserInterface {
     }
 
     private String disciplineLabel(Member m) {
-        String text = "";
-        for (Discipline d : m.getDisciplines()) {
-            text += (text.isEmpty() ? "" : ", ") + d.getDisplayName();   // eller getDisplayName()
+        if (m.getMembership() instanceof Membership.Active(Activity.Competitive(Set<Discipline> activeDisciplines, _, _))) {
+            StringBuilder text = new StringBuilder();
+            for (Discipline d : activeDisciplines) {
+                text.append((text.isEmpty()) ? "" : ", ").append(d.getDisplayName());
+            }
+            return text.toString();
+        } else {
+            return "";
         }
-        return text;
     }
 
     private void showPaymentOverview() {
@@ -443,8 +444,8 @@ public class UserInterface {
         }
     }
 
-    private ArrayList<Discipline> askForDisciplines() {
-        ArrayList<Discipline> chosen = new ArrayList<>();
+    private Set<Discipline> askForDisciplines() {
+        Set<Discipline> chosen = new HashSet<>();
         Discipline[] all = Discipline.values();
 
         while (true) {
@@ -507,7 +508,7 @@ public class UserInterface {
         }
     }
 
-    private Activity askForActivityType() {
+    private ActiveMembershipType askForActivityType() {
         while (true) {
             terminal.println();
             terminal.println(Style.statusLineTwo("Aktivitetsform:", "Trin 3 af 4"));
@@ -517,10 +518,10 @@ public class UserInterface {
             int choice = readInt("Vælg: ");
             switch (choice) {
                 case 1 -> {
-                    return new Activity.Recreational();
+                    return ActiveMembershipType.RECREATIONAL;
                 }
                 case 2 -> {
-                    return new Activity.Competitive();
+                    return ActiveMembershipType.COMPETITIVE;
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }
@@ -530,5 +531,10 @@ public class UserInterface {
     enum MembershipActivityStatus {
         ACTIVE,
         PASSIVE
+    }
+
+    enum ActiveMembershipType {
+        RECREATIONAL,
+        COMPETITIVE
     }
 }

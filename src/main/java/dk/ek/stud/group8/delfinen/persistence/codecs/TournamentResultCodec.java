@@ -22,7 +22,7 @@ public final class TournamentResultCodec {
 
     public static String encode(TournamentResultRow row) {
         var idCell = String.valueOf(row.memberId().value());
-        var disciplineCell = row.discipline().name();
+        var disciplineCell = row.result().discipline().name();
         var dateCell = DateCodec.encode(row.result().date());
         var timeCell = DurationCodec.encode(row.result().time());
         var tournamentNameCell = row.result().tournamentName();
@@ -61,7 +61,7 @@ public final class TournamentResultCodec {
         var time = DurationCodec.decode(timeCell);
         var placement = PlacementCodec.decode(placementCell);
 
-        return new TournamentResultRow(id, discipline, new TournamentResult(now, date, time, tournamentName, placement));
+        return new TournamentResultRow(id, new TournamentResult(now, date, time, discipline, tournamentName, placement));
     }
 }
 

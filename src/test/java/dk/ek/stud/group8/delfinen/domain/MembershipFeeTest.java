@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Kontingent")
 class MembershipFeeTest {
-    private static final LocalDate now = LocalDate.of(2026, 1, 1);
+    private static final LocalDate now = LocalDate.of(2026, 12, 4);
 
     @Test
     @DisplayName("Passivt medlemskab koster 500 kr.")

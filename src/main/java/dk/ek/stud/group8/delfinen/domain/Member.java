@@ -2,7 +2,6 @@ package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
 import java.util.Objects;
-import java.util.Set;
 
 public final class Member {
     private final MemberId memberId;
@@ -15,8 +14,6 @@ public final class Member {
     /**
      * @throws BlankNameException       when name is blank
      * @throws FutureBirthDateException when birthdate is in the future
-     * @throws NoActivityException      when member is active but activity is null
-     * @throws NoDisciplineException    when member is competitive but has no active disciplines
      * @throws FutureJoinDateException  when join date is in the future
      */
     public Member(
@@ -26,8 +23,7 @@ public final class Member {
             LocalDate birthDate,
             Membership membership,
             LocalDate joinDate) throws
-            BlankNameException, FutureBirthDateException,
-            NoActivityException, NoDisciplineException, FutureJoinDateException {
+            BlankNameException, FutureBirthDateException, FutureJoinDateException {
         if (name.isBlank()) {
             throw new BlankNameException(name);
         }
@@ -38,15 +34,6 @@ public final class Member {
 
         if (joinDate.isAfter(now)) {
             throw new FutureJoinDateException(now, joinDate);
-        }
-
-        if (membership instanceof Membership.Active(Activity activity)) {
-            if (activity == null) {
-                throw new NoActivityException();
-            }
-            if (activity instanceof Activity.Competitive comp && comp.activeDisciplines().isEmpty()) {
-                throw new NoDisciplineException();
-            }
         }
 
         this.memberId = Objects.requireNonNull(memberId);
@@ -123,26 +110,18 @@ public final class Member {
         return joinDate;
     }
 
-    public Set<Discipline> getDisciplines() {
-        if (membership instanceof Membership.Active(Activity activity)
-                && activity instanceof Activity.Competitive comp) {
-            return comp.activeDisciplines();
-        }
-        return Set.of();
-    }
-
     public boolean isCompetitive() {
         return membership instanceof Membership.Active(Activity activity)
                 && activity instanceof Activity.Competitive;
     }
 
     public static sealed abstract class MemberException extends RuntimeException permits
-            Member.BlankNameException,
-            Member.FutureBirthDateException,
-            Member.FutureJoinDateException,
-            Member.NoActivityException,
-            Member.NoDisciplineException,
-            Member.ResultInInactiveDisciplineException {
+            BlankNameException,
+            FutureBirthDateException,
+            FutureJoinDateException,
+            Membership.Active.NoActivityException,
+            Activity.Competitive.NoDisciplineException,
+            Activity.Competitive.ResultInInactiveDisciplineException {
         public MemberException(String message) {
             super(message);
         }
@@ -174,27 +153,6 @@ public final class Member {
             super("The given join date was in the future: " + joinDate);
             this.now = now;
             this.joinDate = joinDate;
-        }
-    }
-
-    public static final class NoActivityException extends MemberException {
-        public NoActivityException() {
-            super("An active member must have an activity activity");
-        }
-    }
-
-    public static final class NoDisciplineException extends MemberException {
-        public NoDisciplineException() {
-            super("A competitive member must have at least one discipline");
-        }
-    }
-
-    public static final class ResultInInactiveDisciplineException extends MemberException {
-        public final Discipline discipline;
-
-        public ResultInInactiveDisciplineException(Discipline discipline) {
-            super("You cannot add a result for a member in a discipline they're not active in");
-            this.discipline = discipline;
         }
     }
 }

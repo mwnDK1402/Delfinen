@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("US7 + US10 + US14 - Extra TSV-rækker for konkurrencesvømmere")
 final class SwimResultCodecTest {
-    private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
-    private static final LocalDate YEAR_AGO = LocalDate.of(2025, 1, 1);
-    private static final LocalDate TWENTY_YEARS_AGO = LocalDate.of(2006, 1, 1);
-    private static final LocalDate NEXT_YEAR = LocalDate.of(2027, 1, 1);
+    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
+    private static final LocalDate YEAR_AGO = LocalDate.of(2025, 12, 4);
+    private static final LocalDate TWENTY_YEARS_AGO = LocalDate.of(2006, 12, 4);
+    private static final LocalDate NEXT_YEAR = LocalDate.of(2027, 12, 4);
 
     @DisplayName("Træningsresultater")
     @Nested
@@ -75,19 +76,6 @@ final class SwimResultCodecTest {
                 // Assert
                 assertEquals(testRow, member);
             }
-
-            @DisplayName("Række uden træningsresultat accepteres")
-            @Test
-            void shouldReturnMember_whenResultIsNull() {
-                // Arrange
-                var row = "1\tBREASTSTROKE\t\t";
-
-                // Act
-                var decoded = TrainingResultCodec.decode(NOW, row);
-
-                // Assert
-                assertEquals(TrainingResult.NONE, decoded.bestResult());
-            }
         }
 
         @DisplayName("Ugyldige")
@@ -130,7 +118,17 @@ final class SwimResultCodecTest {
                 var row = "1\tBREASTSTROKE\t\t1278";
 
                 // Act + Assert
-                assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, row));
+            }
+
+            @DisplayName("Række uden træningsresultat afvises")
+            @Test
+            void shouldThrow_whenResultIsNull() {
+                // Arrange
+                var row = "1\tBREASTSTROKE\t\t";
+
+                // Act + Assert
+                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, row));
             }
         }
     }
@@ -150,11 +148,11 @@ final class SwimResultCodecTest {
                 int placement) {
             return new TournamentResultRow(
                     new MemberId(id),
-                    discipline,
                     new TournamentResult(
                             NOW,
                             date,
                             Duration.ofMillis(timeInCentiseconds * 10L),
+                            discipline,
                             tournamentName,
                             new Placement(placement))
             );
