@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.codecs;
 
 import java.time.Duration;
 

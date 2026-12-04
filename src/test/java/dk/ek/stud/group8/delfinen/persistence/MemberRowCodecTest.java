@@ -1,6 +1,9 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRowCodec;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,7 +19,7 @@ final class MemberRowCodecTest {
             new MemberId(5),
             "Mathias",
             LocalDate.of(1999, 2, 14),
-            ActivityTypeCell.PASSIVE,
+            ActivityCell.PASSIVE,
             Set.of(),
             LocalDate.of(2025, 1, 1));
 

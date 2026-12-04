@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.persistence.codecs;
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
@@ -8,7 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
 
-final class MemberRowCodec {
+public final class MemberRowCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
             "memberId",
             "name",
@@ -18,27 +18,27 @@ final class MemberRowCodec {
             "joinDate"      // YYYY-MM-DD
     );
 
-    static String header() {
+    public static String header() {
         return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
     }
 
-    static String encode(MemberRow memberRow) {
+    public static String encode(MemberRow memberRow) {
         return String.join(DsvConfig.COLUMN_DELIMITER,
                 String.valueOf(memberRow.memberId().value()),
                 memberRow.name(),
                 DateCodec.encode(memberRow.birthDate()),
-                ActivityTypeCodec.encode(memberRow.type()),
+                ActivityCodec.encode(memberRow.type()),
                 ActiveDisciplinesCodec.encode(memberRow.activeDisciplines()),
                 DateCodec.encode(memberRow.joinDate())
         );
     }
 
     /**
-     * @throws IllegalArgumentException on incorrect number of columns or invalid {@link ActivityTypeCell} or {@link Discipline}
+     * @throws IllegalArgumentException on incorrect number of columns or invalid {@link ActivityCell} or {@link Discipline}
      * @throws NumberFormatException    when ID is not a number
      * @throws DateTimeParseException   when any date is invalid
      */
-    static MemberRow decode(String row) throws
+    public static MemberRow decode(String row) throws
             IllegalArgumentException,
             DateTimeParseException {
         String[] cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
@@ -50,7 +50,7 @@ final class MemberRowCodec {
         int memberId = Integer.parseInt(cells[0]);
         String name = cells[1];
         LocalDate birthdayDate = DateCodec.decode(cells[2]);
-        ActivityTypeCell activityType = ActivityTypeCodec.decode(cells[3]);
+        ActivityCell activity = ActivityCodec.decode(cells[3]);
         Set<Discipline> activeDisciplines = ActiveDisciplinesCodec.decode(cells[4]);
         LocalDate joinDate = DateCodec.decode(cells[5]);
 
@@ -58,17 +58,9 @@ final class MemberRowCodec {
                 new MemberId(memberId),
                 name,
                 birthdayDate,
-                activityType,
+                activity,
                 activeDisciplines,
                 joinDate);
     }
 }
 
-record MemberRow(
-        MemberId memberId,
-        String name,
-        LocalDate birthDate,
-        ActivityTypeCell type,
-        Set<Discipline> activeDisciplines,
-        LocalDate joinDate) {
-}

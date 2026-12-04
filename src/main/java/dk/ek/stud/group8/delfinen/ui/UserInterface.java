@@ -2,7 +2,6 @@ package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -54,35 +53,26 @@ public class UserInterface {
      */
     private boolean loadStorage() throws InterruptedException {
         try {
-            controller.loadAll(LocalDate.now());
+            var warnings = controller.loadAll(LocalDate.now());
+
+            if (warnings.isEmpty()) return true;
+
+            WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
+                    terminal.println(Style.warning("Advarsel: ") + memberRows));
+            WarningRenderer.renderTrainingRowWarnings(warnings).ifPresent(trainingRows ->
+                    terminal.println(Style.warning("Advarsel: ") + trainingRows));
+            WarningRenderer.renderTournamentRowWarnings(warnings).ifPresent(tournamentRows ->
+                    terminal.println(Style.warning("Advarsel: ") + tournamentRows));
+            WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
+                    terminal.println(Style.warning("Advarsel: ") + members));
+
+            makeBackup();
+            return askContinue();
         } catch (IOException e) {
             terminal.println("Din gemte data kunne ikke indlæses: " + e.getMessage());
             makeBackup();
-            if (askQuit()) return false;
+            return askContinue();
         }
-
-        try {
-            Optional<LoadWarnings> storageWarnings = controller.getStorageWarnings();
-            if (storageWarnings.isPresent()) {
-                var warnings = storageWarnings.get();
-
-                WarningRenderer.renderMemberRowWarnings(warnings).ifPresent(memberRows ->
-                        terminal.println(Style.warning("Advarsel: ") + memberRows));
-
-                WarningRenderer.renderResultRowWarnings(warnings).ifPresent(resultRows ->
-                        terminal.println(Style.warning("Advarsel: ") + resultRows));
-
-                WarningRenderer.renderMemberWarnings(warnings).ifPresent(members ->
-                        terminal.println(Style.warning("Advarsel: ") + members));
-
-                makeBackup();
-                if (askQuit()) return false;
-            }
-        } finally {
-            controller.resetStorageWarnings();
-        }
-
-        return true;
     }
 
     private void makeBackup() {
@@ -94,16 +84,14 @@ public class UserInterface {
     }
 
     /**
-     * @return true to quit
+     * @return true to continue
      */
-    private boolean askQuit() throws InterruptedException {
+    private boolean askContinue() throws InterruptedException {
         terminal.println("Er du sikker på, du vil fortsætte?");
         var cont = readBoolean("> Fortsæt: ");
-        if (!cont) {
-            terminal.println("Programmet lukkes");
-            Thread.sleep(3000);
-            return true;
-        }
+        if (cont) return true;
+        terminal.println("Programmet lukkes");
+        Thread.sleep(3000);
         return false;
     }
 
@@ -210,24 +198,23 @@ public class UserInterface {
         terminal.println(Style.helperTextForm("Skriv f.eks. 12-06-2012 (dd-MM-yyyy)"));
         LocalDate birthDate = readBirthDate("Fødselsdato: ");
         terminal.println();
-        MembershipActivityStatus membershipType = askForMembershipType(); // Spørger efter aktiv eller passiv
-        ActivityType activityType = null; // Motionist eller konkurrencesvømmer
+        MembershipActivityStatus membership = askForMembershipType(); // Spørger efter aktiv eller passiv
+        Activity activity = null; // Motionist eller konkurrencesvømmer
 
-        if (membershipType == MembershipActivityStatus.ACTIVE) {
-            activityType = askForActivityType();
-            if (activityType instanceof ActivityType.Competitive(Map<Discipline, TrainingResult> disciplines)) {
-                for (var discipline : askForDisciplines()) {
-                    disciplines.put(discipline, TrainingResult.NONE);
-                }
-            }
+        if (membership == MembershipActivityStatus.ACTIVE) {
+            var activityType = askForActivityType();
+            activity = switch (activityType) {
+                case RECREATIONAL -> new Activity.Recreational();
+                case COMPETITIVE -> new Activity.Competitive(askForDisciplines());
+            };
         }
 
         try {
-            var realMembershipType = switch (membershipType) {
-                case ACTIVE -> new MembershipType.Active(activityType);
-                case PASSIVE -> new MembershipType.Passive();
+            var realMembership = switch (membership) {
+                case ACTIVE -> new Membership.Active(activity);
+                case PASSIVE -> new Membership.Passive();
             };
-            var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembershipType);
+            var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembership);
             controller.saveAll();
             terminal.println();
             var registeredName = member.getName();
@@ -295,11 +282,15 @@ public class UserInterface {
     }
 
     private String disciplineLabel(Member m) {
-        String text = "";
-        for (Discipline d : m.getDisciplines()) {
-            text += (text.isEmpty() ? "" : ", ") + d.getDisplayName();   // eller getDisplayName()
+        if (m.getMembership() instanceof Membership.Active(Activity.Competitive(Set<Discipline> activeDisciplines, _, _))) {
+            StringBuilder text = new StringBuilder();
+            for (Discipline d : activeDisciplines) {
+                text.append((text.isEmpty()) ? "" : ", ").append(d.getDisplayName());
+            }
+            return text.toString();
+        } else {
+            return "";
         }
-        return text;
     }
 
     private void showPaymentOverview() {
@@ -455,8 +446,8 @@ public class UserInterface {
         }
     }
 
-    private ArrayList<Discipline> askForDisciplines() {
-        ArrayList<Discipline> chosen = new ArrayList<>();
+    private Set<Discipline> askForDisciplines() {
+        Set<Discipline> chosen = new HashSet<>();
         Discipline[] all = Discipline.values();
 
         while (true) {
@@ -519,7 +510,7 @@ public class UserInterface {
         }
     }
 
-    private ActivityType askForActivityType() {
+    private ActiveMembershipType askForActivityType() {
         while (true) {
             terminal.println();
             terminal.println(Style.statusLineTwo("Aktivitetsform:", "Trin 3 af 4"));
@@ -529,10 +520,10 @@ public class UserInterface {
             int choice = readInt("Vælg: ");
             switch (choice) {
                 case 1 -> {
-                    return new ActivityType.Recreational();
+                    return ActiveMembershipType.RECREATIONAL;
                 }
                 case 2 -> {
-                    return new ActivityType.Competitive(new HashMap<>());
+                    return ActiveMembershipType.COMPETITIVE;
                 }
                 default -> terminal.println("Ugyldigt valg.\n");
             }
@@ -542,5 +533,10 @@ public class UserInterface {
     enum MembershipActivityStatus {
         ACTIVE,
         PASSIVE
+    }
+
+    enum ActiveMembershipType {
+        RECREATIONAL,
+        COMPETITIVE
     }
 }

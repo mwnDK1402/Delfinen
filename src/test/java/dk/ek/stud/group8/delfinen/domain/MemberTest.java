@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,11 +19,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class MemberTest {
     private static final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     private static final MemberId VALID_ID = new MemberId(1);
-    private static final LocalDate now = LocalDate.of(2026, 1, 1);
+    private static final LocalDate now = LocalDate.of(2026, 12, 4);
     private static final String VALID_NAME = "TestName";
-    private static final MembershipType PASSIVE = new MembershipType.Passive();
+    private static final Membership PASSIVE = new Membership.Passive();
 
-    private Member create(String name, LocalDate birth, MembershipType type) {
+    private Member create(String name, LocalDate birth, Membership type) {
         return new Member(now, new MemberId(1001), name, birth, type, VALID_DATE);
     }
 
@@ -73,8 +74,8 @@ class MemberTest {
         @Test
         void competitiveSwimmerWithDisciplineIsAccepted() {
             // Arrange
-            Map<Discipline, TrainingResult> bestByDiscipline = Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE));
-            var type = new MembershipType.Active(new ActivityType.Competitive(bestByDiscipline));
+            var type = new Membership.Active(new Activity.Competitive(
+                    Set.of(Discipline.CRAWL), Map.of(), List.of()));
 
             // Act + Assert
             assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
@@ -85,7 +86,7 @@ class MemberTest {
         void seniorityChangesOnEighteenBirthday() {
             // Arrange
             LocalDate birth = LocalDate.of(2008, 11, 27);
-            Member m = create("Torben", birth, new MembershipType.Passive());
+            Member m = create("Torben", birth, new Membership.Passive());
             LocalDate before18 = LocalDate.of(2026, 11, 26);
             LocalDate after18 = LocalDate.of(2026, 11, 27);
 
@@ -100,31 +101,37 @@ class MemberTest {
         @Test
         void memberKeepsEnteredValues() {
             // Arrange
-            var type = new MembershipType.Active(new ActivityType.Competitive(
-                    Map.ofEntries(Map.entry(Discipline.CRAWL, TrainingResult.NONE))));
+            var type = new Membership.Active(new Activity.Competitive(
+                    Set.of(Discipline.CRAWL), Map.of(), List.of()));
             LocalDate birth = LocalDate.of(2005, 3, 14);
             Member m = create("Anna Hansen", birth, type);
 
             // Act + Assert
             assertEquals("Anna Hansen", m.getName());
             assertEquals(birth, m.getBirthDate());
-            assertEquals(type, m.getMembershipType());
+            assertEquals(type, m.getMembership());
         }
 
         @DisplayName("Konkurrencesvømmerens discipliner er dem, der blev valgt")
         @Test
         void competitiveSwimmerKeepsChosenDisciplines() {
             // Arrange
-            var type = new MembershipType.Active(
-                    new ActivityType.Competitive(Map.ofEntries(
-                            Map.entry(Discipline.CRAWL, TrainingResult.NONE),
-                            Map.entry(Discipline.BUTTERFLY, TrainingResult.NONE))));
+            var type = new Membership.Active(
+                    new Activity.Competitive(
+                            Set.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                            Map.of(),
+                            List.of()
+                    )
+            );
 
             // Act
             Member m = create("Anna Hansen", VALID_DATE, type);
+            var disciplines = m.getMembership() instanceof Membership.Active(
+                    Activity.Competitive(Set<Discipline> d, _, _)
+            ) ? d : Set.of();
 
             // Assert
-            assertEquals(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY), m.getDisciplines());
+            assertEquals(Set.of(Discipline.CRAWL, Discipline.BUTTERFLY), disciplines);
         }
 
         @DisplayName("Passiv og motionist bevares som indtastet")
@@ -132,21 +139,21 @@ class MemberTest {
         @ValueSource(strings = {"PASSIVE", "RECREATIONAL"})
         void passiveAndRecreationalAreKept(String kind) {
             // Arrange
-            MembershipType type = kind.equals("PASSIVE")
-                    ? new MembershipType.Passive()
-                    : new MembershipType.Active(new ActivityType.Recreational());
+            Membership type = kind.equals("PASSIVE")
+                    ? new Membership.Passive()
+                    : new Membership.Active(new Activity.Recreational());
 
             // Act + Assert
-            assertEquals(type, create("Flemming", VALID_DATE, type).getMembershipType());
+            assertEquals(type, create("Flemming", VALID_DATE, type).getMembership());
         }
 
         @DisplayName("Passivt medlem er passivt, aktivt medlem er ikke")
         @Test
         void isPassive_matchesMembershipType() {
             // Arrange
-            Member passive = create("Flemming", VALID_DATE, new MembershipType.Passive());
+            Member passive = create("Flemming", VALID_DATE, new Membership.Passive());
             Member active = create("Flemming", VALID_DATE,
-                    new MembershipType.Active(new ActivityType.Recreational()));
+                    new Membership.Active(new Activity.Recreational()));
 
             // Act + Assert
             assertTrue(passive.isPassive());
@@ -163,7 +170,7 @@ class MemberTest {
         })
         void seniority_isDerivedFromBirthDate(LocalDate birth, LocalDate today, Seniority expected) {
             // Arrange
-            Member m = create("Torben", birth, new MembershipType.Passive());
+            Member m = create("Torben", birth, new Membership.Passive());
 
             // Act + Assert
             assertEquals(expected, m.getSeniority(today));
@@ -246,23 +253,8 @@ class MemberTest {
         @DisplayName("Konkurrencesvømmer uden disciplin afvises")
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
-            // Arrange
-            var type = new MembershipType.Active(new ActivityType.Competitive(Map.of()));
-
-            // Assert
-            assertThrows(Member.NoDisciplineException.class, () -> create("Flemming", VALID_DATE, type));
-        }
-
-        @DisplayName("Passive/motionister får ingen discipliner")
-        @Test
-        void passiveAndRecreationalHaveNoDisciplines() {
-            // Arrange
-            Member passive = create("Flemming", VALID_DATE, new MembershipType.Passive());
-            Member recreational = create("Flemming", VALID_DATE, new MembershipType.Active(new ActivityType.Recreational()));
-
             // Act + Assert
-            assertTrue(passive.getDisciplines().isEmpty());
-            assertTrue(recreational.getDisciplines().isEmpty());
+            assertThrows(Activity.Competitive.NoDisciplineException.class, () -> new Activity.Competitive(Set.of()));
         }
     }
 

@@ -1,7 +1,8 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,16 +24,17 @@ class ControllerTest {
     final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     final LocalDate now = LocalDate.of(2026, 1, 1);
     final String VALID_NAME = "TestName";
-    final MembershipType PASSIVE = new MembershipType.Passive();
+    final Membership PASSIVE = new Membership.Passive();
     @TempDir
     private Path dataDir;
 
     @BeforeEach
     void setUp() {
         memberRegistry = new MemberRegistry(new Random());
+        var dataPaths = DataPaths.inDirectory(dataDir);
+        DataStore storage = new DataStore(memberRegistry, dataDir);
         treasurerRules = new TreasurerRules(memberRegistry);
-        DataStorage storage = new DataStorage(memberRegistry, dataDir);
-        controller = new Controller(memberRegistry, storage, treasurerRules);
+        controller = new Controller(memberRegistry, dataPaths, storage, treasurerRules);
     }
 
     @Nested
@@ -46,13 +48,13 @@ class ControllerTest {
 
             for (int i = 0; i < 100; i++) {
 
-                MembershipType membershipType;
+                Membership membershipType;
 
                 if (i < 50) {
                     membershipType = PASSIVE;
                 } else {
-                    membershipType = new MembershipType.Active(
-                            new ActivityType.Recreational());
+                    membershipType = new Membership.Active(
+                            new Activity.Recreational());
                 }
                 Member member = memberRegistry.register(
                         now,

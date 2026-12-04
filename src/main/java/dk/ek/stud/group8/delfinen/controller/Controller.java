@@ -1,32 +1,35 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
+import dk.ek.stud.group8.delfinen.persistence.DataBackup;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
+import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 public class Controller {
     private final MemberRegistry memberRegistry;
-    private final DataStorage storage;
+    private final DataPaths paths;
+    private final DataStore store;
     private final TreasurerRules treasurerRules;
 
-    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules) {
+    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
-        this.storage = Objects.requireNonNull(storage);
+        this.paths = Objects.requireNonNull(paths);
+        this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
     }
 
-    public void loadAll(LocalDate now) throws IOException {
-        storage.loadAll(now);
+    public LoadWarnings loadAll(LocalDate now) throws IOException {
+        return store.loadAll(now);
     }
 
     public void saveAll() throws IOException {
-        storage.saveAll();
+        store.saveAll();
     }
 
     public Member addMember(
@@ -34,27 +37,19 @@ public class Controller {
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
-            MembershipType membershipType) {
-        return memberRegistry.register(now, joinDate, name, birthDate, membershipType);
+            Membership membership) {
+        return memberRegistry.register(now, joinDate, name, birthDate, membership);
     }
 
     public List<Member> getMembers() {
         return memberRegistry.getMembers();
     }
 
-    public Optional<LoadWarnings> getStorageWarnings() {
-        return storage.getLoadWarnings();
-    }
-
     /**
      * @return true if all succeeded
      */
     public boolean backUp() {
-        return storage.backUp();
-    }
-
-    public void resetStorageWarnings() {
-        storage.resetWarnings();
+        return DataBackup.backUpFiles(paths.members(), paths.trainingResults());
     }
 
     public int getTotalExpectedIncome() {
@@ -76,7 +71,7 @@ public class Controller {
     public void markAsPaid(MemberId id) {
         Member member = memberRegistry.findMemberById(id);
 
-        if(member == null) {
+        if (member == null) {
             throw new IllegalArgumentException("Member not found.");
         }
 
