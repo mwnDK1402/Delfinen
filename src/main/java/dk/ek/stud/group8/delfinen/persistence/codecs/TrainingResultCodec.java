@@ -37,7 +37,7 @@ public final class TrainingResultCodec {
      * @throws IllegalArgumentException when any cell is invalid
      * @throws DateTimeParseException   when a {@link LocalDate} cell is invalid
      */
-    public static TrainingResultRow decode(LocalDate now, String row) throws
+    public static TrainingResultRow decode(LocalDate now, int lineNo, String row) throws
             IllegalArgumentException, DateTimeParseException {
         var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
         if (cells.length != HEADER_COLUMNS.size()) {
@@ -54,6 +54,6 @@ public final class TrainingResultCodec {
         var bestResultDate = DateCodec.decode(bestResultDateCell);
         var bestResultTime = DurationCodec.decode(bestResultTimeCell);
 
-        return new TrainingResultRow(id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
+        return new TrainingResultRow(lineNo, id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
     }
 }

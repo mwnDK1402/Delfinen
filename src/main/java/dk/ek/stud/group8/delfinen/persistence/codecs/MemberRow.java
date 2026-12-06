@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 public record MemberRow(
+        int lineNo,
         MemberId memberId,
         String name,
         LocalDate birthDate,

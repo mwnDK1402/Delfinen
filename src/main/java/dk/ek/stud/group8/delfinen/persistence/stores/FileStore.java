@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.persistence.stores;
 
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.DsvConfig;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -11,7 +12,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 public abstract class FileStore<R> {
@@ -35,12 +35,12 @@ public abstract class FileStore<R> {
     public LoadResult<R> load(LocalDate now) throws IOException {
         var result = new LoadResult<R>(new ArrayList<>(), new ArrayList<>());
 
-        AtomicInteger rowNumber = new AtomicInteger(1);
-        try (Stream<String> rows = Files.lines(filePath).skip(1)) {
-            rows.forEach(row -> {
-                int rowNo = rowNumber.incrementAndGet();
-                decode(now, result, rowNo, row);
-            });
+        try (Stream<String> file = Files.lines(filePath).skip(1)) {
+            var rows = file.toList();
+            var lineNo = DsvConfig.FIRST_ROW_LINE;
+            for (var row : rows) {
+                decode(now, result, lineNo++, row);
+            }
         } catch (NoSuchFileException _) {
             // Simply start with no members when no file exists
         }
@@ -52,7 +52,7 @@ public abstract class FileStore<R> {
 
     protected abstract String encode(R row);
 
-    protected abstract void decode(LocalDate now, LoadResult<R> result, int rowNo, String row);
+    protected abstract void decode(LocalDate now, LoadResult<R> result, int lineNo, String row);
 
     public record LoadResult<R>(List<R> rows, List<CorruptRow> corrupt) {
     }

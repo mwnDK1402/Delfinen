@@ -1,17 +1,14 @@
 package dk.ek.stud.group8.delfinen.persistence.assembly;
 
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
-import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
-import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultRow;
-import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.*;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
 public final class MemberAssembler {
-    public static MemberRow toMemberRow(Member member) {
+    public static MemberRow toMemberRow(int lineNo, Member member) {
         ActivityCell type = switch (member.getMembership()) {
             case Membership.Active(var activity) -> switch (activity) {
                 case Activity.Competitive _ -> ActivityCell.COMPETITIVE;
@@ -27,6 +24,7 @@ public final class MemberAssembler {
             case Membership.Passive _ -> Set.of();
         };
         return new MemberRow(
+                lineNo,
                 member.getMemberId(),
                 member.getName(),
                 member.getBirthDate(),
@@ -36,20 +34,27 @@ public final class MemberAssembler {
         );
     }
 
-    public static Stream<TrainingResultRow> toTrainingRows(Member member) {
-        if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
-            return type.bestTrainingResultByDiscipline().entrySet().stream()
-                    .map(e -> new TrainingResultRow(
-                            member.getMemberId(), e.getKey(), e.getValue()));
+public static Stream<TrainingResultRow> toTrainingRows(Member member) {
+    if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
+        var rows = new ArrayList<TrainingResultRow>(4);
+        var lineNo = DsvConfig.FIRST_ROW_LINE;
+        for (var entry : type.bestTrainingResultByDiscipline().entrySet()) {
+            rows.add(new TrainingResultRow(lineNo++, member.getMemberId(), entry.getKey(), entry.getValue()));
         }
-
-        return Stream.of();
+        return rows.stream();
     }
+
+    return Stream.of();
+}
 
     public static Stream<TournamentResultRow> toTournamentRows(Member member) {
         if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
-            return type.tournamentResults().stream()
-                    .map(e -> new TournamentResultRow(member.getMemberId(), e));
+            var rows = new ArrayList<TournamentResultRow>(4);
+            var lineNo = DsvConfig.FIRST_ROW_LINE;
+            for (var result : type.tournamentResults()) {
+                rows.add(new TournamentResultRow(lineNo++, member.getMemberId(), result));
+            }
+            return rows.stream();
         }
 
         return Stream.of();

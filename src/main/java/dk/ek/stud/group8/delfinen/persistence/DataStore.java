@@ -1,12 +1,13 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
-import dk.ek.stud.group8.delfinen.domain.Discipline;
-import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.domain.MemberId;
-import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.persistence.assembly.MemberAssembler;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
+import dk.ek.stud.group8.delfinen.persistence.stores.FileStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.MemberStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.TournamentResultStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultStore;
@@ -14,9 +15,9 @@ import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultStore;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public final class DataStore {
     private final MemberRegistry memberRegistry;
@@ -36,13 +37,29 @@ public final class DataStore {
     }
 
     public LoadWarnings loadAll(LocalDate now) throws IOException {
+        var memberLoad = memberStore.load(now);
+        var activeDisciplinesByMember = memberLoad.rows().stream()
+                .collect(Collectors.toMap(MemberRow::memberId, MemberRow::activeDisciplines));
+
         var trainingLoad = trainingStore.load(now);
+        trainingLoad.rows().removeIf(row -> {
+            // Remove if member doesn't exist OR if discipline is not active on member
+            var remove = !activeDisciplinesByMember.containsKey(row.memberId())
+                    || !activeDisciplinesByMember.get(row.memberId()).contains(row.discipline());
+            if (remove) trainingLoad.corrupt().add(new CorruptRow(row.lineNo()));
+            return remove;
+        });
         var trainingByMemberId = MemberAssembler.groupTrainingResults(trainingLoad.rows());
 
         var tournamentLoad = tournamentStore.load(now);
+        tournamentLoad.rows().removeIf(row -> {
+            // Remove if member doesn't exist OR if discipline is not active on member
+            var remove = !activeDisciplinesByMember.containsKey(row.memberId())
+                    || !activeDisciplinesByMember.get(row.memberId()).contains(row.result().discipline());
+            if (remove) tournamentLoad.corrupt().add(new CorruptRow(row.lineNo()));
+            return remove;
+        });
         var tournamentByMemberId = MemberAssembler.groupTournamentResults(tournamentLoad.rows());
-
-        var memberLoad = memberStore.load(now);
 
         // Assemble members
         var members = new ArrayList<Member>();
@@ -85,7 +102,10 @@ public final class DataStore {
 
     public void saveAll() throws IOException {
         List<Member> members = memberRegistry.getMembers();
-        var memberRows = members.stream().map(MemberAssembler::toMemberRow).toList();
+        var memberRows = IntStream.range(0, members.size()).mapToObj(i -> {
+            int lineNo = i + 2; // Header is lineNo = 1, so first row is 2
+            return MemberAssembler.toMemberRow(lineNo, members.get(i));
+        }).toList();
         var trainingRows = members.stream().flatMap(MemberAssembler::toTrainingRows).toList();
         var tournamentRows = members.stream().flatMap(MemberAssembler::toTournamentRows).toList();
         tournamentStore.save(tournamentRows);

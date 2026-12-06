@@ -27,6 +27,7 @@ final class SwimResultCodecTest {
     @Nested
     class TrainingResultTest {
         private static final TrainingResultRow testRow = new TrainingResultRow(
+                2,
                 new MemberId(1),
                 Discipline.BREASTSTROKE,
                 new TrainingResult(
@@ -67,7 +68,7 @@ final class SwimResultCodecTest {
                 var row = "1\tBREASTSTROKE\t2025-11-15\t12300";
 
                 // Act
-                var member = TrainingResultCodec.decode(NOW, row);
+                var member = TrainingResultCodec.decode(NOW, testRow.lineNo(), row);
 
                 // Assert
                 assertEquals(testRow, member);
@@ -84,7 +85,7 @@ final class SwimResultCodecTest {
                 var row = "\tBREASTSTROKE\t2025-11-15\t12300";
 
                 // Act + Assert
-                assertThrows(NumberFormatException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(NumberFormatException.class, () -> TrainingResultCodec.decode(NOW, 2, row));
             }
 
             @DisplayName("Række uden disciplin afvises")
@@ -94,7 +95,7 @@ final class SwimResultCodecTest {
                 var row = "1\t\t2025-11-15\t12300";
 
                 // Act + Assert
-                assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(IllegalArgumentException.class, () -> TrainingResultCodec.decode(NOW, 2, row));
             }
 
             @DisplayName("Række med registreringsdato i fremtiden afvises")
@@ -104,7 +105,7 @@ final class SwimResultCodecTest {
                 var row = "1\tBREASTSTROKE\t2027-01-01\t12300";
 
                 // Act + Assert
-                assertThrows(SwimResult.FutureDateException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(SwimResult.FutureDateException.class, () -> TrainingResultCodec.decode(NOW, 2, row));
             }
 
             @DisplayName("Række med ufuldstændigt træningsresultat afvises")
@@ -114,7 +115,7 @@ final class SwimResultCodecTest {
                 var row = "1\tBREASTSTROKE\t\t1278";
 
                 // Act + Assert
-                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, 2, row));
             }
 
             @DisplayName("Række uden træningsresultat afvises")
@@ -124,7 +125,7 @@ final class SwimResultCodecTest {
                 var row = "1\tBREASTSTROKE\t\t";
 
                 // Act + Assert
-                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, row));
+                assertThrows(DateTimeParseException.class, () -> TrainingResultCodec.decode(NOW, 2, row));
             }
         }
     }
@@ -136,6 +137,7 @@ final class SwimResultCodecTest {
         private static final String winterTournament = "Vinterstævne";
 
         private static TournamentResultRow makeRow(
+                int lineNo,
                 int id,
                 Discipline discipline,
                 LocalDate date,
@@ -143,6 +145,7 @@ final class SwimResultCodecTest {
                 String tournamentName,
                 int placement) {
             return new TournamentResultRow(
+                    lineNo,
                     new MemberId(id),
                     new TournamentResult(
                             NOW,
@@ -171,11 +174,12 @@ final class SwimResultCodecTest {
             @MethodSource("validRows")
             void shouldBeUnchanged_whenEncodingThenDecoding(int memberId, Discipline discipline, LocalDate date, long timeInCentiSeconds, String tournamentName, int placement) {
                 // Arrange
-                var row = makeRow(memberId, discipline, date, timeInCentiSeconds, tournamentName, placement);
+                final int lineNo = 2;
+                var row = makeRow(lineNo, memberId, discipline, date, timeInCentiSeconds, tournamentName, placement);
 
                 // Act
                 var encoded = TournamentResultCodec.encode(row);
-                var decoded = TournamentResultCodec.decode(NOW, encoded);
+                var decoded = TournamentResultCodec.decode(NOW, lineNo, encoded);
 
                 // Assert
                 assertEquals(row, decoded);

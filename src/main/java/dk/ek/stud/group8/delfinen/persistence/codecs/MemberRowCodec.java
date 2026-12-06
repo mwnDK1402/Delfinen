@@ -38,7 +38,7 @@ public final class MemberRowCodec {
      * @throws NumberFormatException    when ID is not a number
      * @throws DateTimeParseException   when any date is invalid
      */
-    public static MemberRow decode(String row) throws
+    public static MemberRow decode(int lineNo, String row) throws
             IllegalArgumentException,
             DateTimeParseException {
         String[] cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
@@ -55,6 +55,7 @@ public final class MemberRowCodec {
         LocalDate joinDate = DateCodec.decode(cells[5]);
 
         return new MemberRow(
+                lineNo,
                 new MemberId(memberId),
                 name,
                 birthdayDate,

@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("US14 - DSV-format for medlemmer")
 final class MemberRowCodecTest {
     private static final MemberRow testMember = new MemberRow(
+            6,
             new MemberId(5),
             "Mathias",
             LocalDate.of(1999, 2, 14),
@@ -56,7 +57,7 @@ final class MemberRowCodecTest {
             var row = "5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01";
 
             // Act
-            var member = MemberRowCodec.decode(row);
+            var member = MemberRowCodec.decode(testMember.lineNo(), row);
 
             // Assert
             assertEquals(testMember, member);

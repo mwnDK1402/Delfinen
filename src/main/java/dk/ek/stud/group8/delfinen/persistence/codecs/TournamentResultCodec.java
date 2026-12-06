@@ -45,7 +45,7 @@ public final class TournamentResultCodec {
      * @throws DateTimeParseException              when a {@link LocalDate} cell is invalid
      * @throws Placement.InvalidPlacementException when placement cell is invalid
      */
-    public static TournamentResultRow decode(LocalDate now, String row) throws
+    public static TournamentResultRow decode(LocalDate now, int lineNo, String row) throws
             IllegalArgumentException, DateTimeParseException,
             Placement.InvalidPlacementException {
         var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
@@ -66,7 +66,7 @@ public final class TournamentResultCodec {
         var time = DurationCodec.decode(timeCell);
         var placement = PlacementCodec.decode(placementCell);
 
-        return new TournamentResultRow(id, new TournamentResult(now, date, time, discipline, tournamentName, placement));
+        return new TournamentResultRow(lineNo, id, new TournamentResult(now, date, time, discipline, tournamentName, placement));
     }
 }
 

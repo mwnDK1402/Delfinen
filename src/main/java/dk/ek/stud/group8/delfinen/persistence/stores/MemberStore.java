@@ -24,11 +24,11 @@ public final class MemberStore extends FileStore<MemberRow> {
     }
 
     @Override
-    protected void decode(LocalDate now, LoadResult<MemberRow> result, int rowNo, String row) {
+    protected void decode(LocalDate now, LoadResult<MemberRow> result, int lineNo, String row) {
         try {
-            result.rows().add(MemberRowCodec.decode(row));
+            result.rows().add(MemberRowCodec.decode(lineNo, row));
         } catch (IllegalArgumentException | DateTimeParseException _) {
-            result.corrupt().add(new CorruptRow(rowNo));
+            result.corrupt().add(new CorruptRow(lineNo));
         }
     }
 }

@@ -30,6 +30,12 @@ final class DataStoreTest {
     @TempDir
     private Path dataDir;
 
+    private static void assertLineNoWarning(int lineNo, List<CorruptRow> warnings) {
+        CorruptRow warning = warnings.getFirst();
+        assertEquals(lineNo, warning.lineNo());
+        assertEquals(1, warnings.size());
+    }
+
     private LoadResult loadFiles(String members, String trainingResults, String tournamentResults) throws IOException {
         var paths = DataPaths.inDirectory(dataDir);
         if (members != null) Files.writeString(paths.members(), members);
@@ -142,41 +148,14 @@ final class DataStoreTest {
             var loadWarnings = result.warnings;
             var memberRowWarnings = loadWarnings.memberRows();
             var trainingRowWarnings = loadWarnings.trainingRows();
+            var tournamentRowWarnings = loadWarnings.tournamentRows();
             var memberAssemblyWarnings = loadWarnings.members();
 
             // Assert
-            //assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-            assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
-            assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
             assertEquals(10, memberRowWarnings.size(), "All 10 rows should fail");
-        }
-
-        @DisplayName("Givet at et resultat hører til en disciplin, svømmeren ikke er aktiv i, når filen indlæses, så afvises rækken som beskadiget.")
-        @Test
-        void givenAResultInAnInactiveDiscipline_whenTheFileIsLoaded_thenTheMemberFailsToLoad() throws IOException {
-            // Arrange
-            final int memberId = 274;
-            var trainingFile = TestFiles.replaceLine(
-                    TestFiles.TrainingResults.SAMPLE, 4, "274\tBREASTSTROKE\t2026-10-05\t3231"
-            );
-
-            // Act
-            var result = loadFiles(
-                    TestFiles.Members.SAMPLE, trainingFile, TestFiles.TournamentResults.SAMPLE
-            );
-            var loadWarnings = result.warnings;
-            var memberRowWarnings = loadWarnings.memberRows();
-            var trainingRowWarnings = loadWarnings.trainingRows();
-            var memberAssemblyWarnings = loadWarnings.members();
-            UnloadableMember warning = memberAssemblyWarnings.getFirst();
-
-            // Assert
-            assertTrue(memberRowWarnings.isEmpty(), () -> WarningRenderer.renderMemberRowWarnings(loadWarnings).orElse(""));
-            assertTrue(trainingRowWarnings.isEmpty(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
-            //assertTrue(memberAssemblyWarnings.isEmpty(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
-            assertEquals(Activity.Competitive.ResultInInactiveDisciplineException.class, warning.exception().getClass());
-            assertEquals(new MemberId(memberId), warning.memberId(), "Member " + memberId + " did not fail");
-            assertEquals(1, memberAssemblyWarnings.size(), "Only member " + memberId + " should fail");
+            assertEquals(9, trainingRowWarnings.size(), () -> WarningRenderer.renderTrainingRowWarnings(loadWarnings).orElse(""));
+            assertEquals(16, tournamentRowWarnings.size(), () -> WarningRenderer.renderTournamentRowWarnings(loadWarnings).orElse(""));
+            assertEquals(0, memberAssemblyWarnings.size(), () -> WarningRenderer.renderMemberWarnings(loadWarnings).orElse(""));
         }
 
         @DisplayName("Givet at en række i filen er beskadiget, når programmet indlæser, " +
@@ -450,11 +429,28 @@ final class DataStoreTest {
                 // Assert
                 assertLineNoWarning(lineNo, warnings);
             }
+        }
 
-            private static void assertLineNoWarning(int lineNo, List<CorruptRow> warnings) {
-                CorruptRow warning = warnings.getFirst();
-                assertEquals(lineNo, warning.lineNo());
-                assertEquals(1, warnings.size());
+        @DisplayName("Givet at et resultat hører til en disciplin, svømmeren ikke er aktiv i, eller til et medlem, der ikke findes, når filen indlæses, så afvises rækken som beskadiget.")
+        @Nested
+        class US10bCriterion4 {
+            @DisplayName("Inaktiv disciplin afvises")
+            @Test
+            void shouldReportWarning_givenInactiveDiscipline() throws IOException {
+                // Arrange
+                final int lineNo = 6;
+                var tournamentFile = TestFiles.replaceLine(
+                        TestFiles.TournamentResults.SAMPLE, lineNo - 1, """
+                                274	BUTTERFLY	2026-05-23	3655	Sjællandsmesterskaberne	5
+                                274	BACKCRAWL	2026-06-12	4803	Sjællandsmesterskaberne	5"""
+                );
+
+                // Act
+                var load = loadFiles(TestFiles.Members.SAMPLE, TestFiles.TrainingResults.SAMPLE, tournamentFile);
+                List<CorruptRow> warnings = load.warnings().tournamentRows();
+
+                // Assert
+                assertLineNoWarning(lineNo, warnings);
             }
         }
     }

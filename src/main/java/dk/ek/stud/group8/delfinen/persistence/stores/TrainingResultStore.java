@@ -24,11 +24,11 @@ public final class TrainingResultStore extends FileStore<TrainingResultRow> {
     }
 
     @Override
-    protected void decode(LocalDate now, LoadResult<TrainingResultRow> result, int rowNo, String row) {
+    protected void decode(LocalDate now, LoadResult<TrainingResultRow> result, int lineNo, String row) {
         try {
-            result.rows().add(TrainingResultCodec.decode(now, row));
+            result.rows().add(TrainingResultCodec.decode(now, lineNo, row));
         } catch (IllegalArgumentException | DateTimeParseException _) {
-            result.corrupt().add(new CorruptRow(rowNo));
+            result.corrupt().add(new CorruptRow(lineNo));
         }
     }
 }

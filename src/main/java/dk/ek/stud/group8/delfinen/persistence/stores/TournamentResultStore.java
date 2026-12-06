@@ -26,12 +26,12 @@ public final class TournamentResultStore extends FileStore<TournamentResultRow> 
     }
 
     @Override
-    protected void decode(LocalDate now, LoadResult<TournamentResultRow> result, int rowNo, String row) {
+    protected void decode(LocalDate now, LoadResult<TournamentResultRow> result, int lineNo, String row) {
         try {
-            result.rows().add(TournamentResultCodec.decode(now, row));
+            result.rows().add(TournamentResultCodec.decode(now, lineNo, row));
         } catch (IllegalArgumentException | DateTimeParseException
                  | Placement.InvalidPlacementException | SwimResult.FutureDateException _) {
-            result.corrupt().add(new CorruptRow(rowNo));
+            result.corrupt().add(new CorruptRow(lineNo));
         }
     }
 }
