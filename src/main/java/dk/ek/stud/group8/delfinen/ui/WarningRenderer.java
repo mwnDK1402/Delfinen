@@ -1,7 +1,10 @@
 package dk.ek.stud.group8.delfinen.ui;
 
+import dk.ek.stud.group8.delfinen.domain.Activity;
+import dk.ek.stud.group8.delfinen.domain.Discipline;
 import dk.ek.stud.group8.delfinen.domain.Member;
-import dk.ek.stud.group8.delfinen.persistence.LoadWarnings;
+import dk.ek.stud.group8.delfinen.domain.Membership;
+import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 
 import java.util.Optional;
 
@@ -16,13 +19,23 @@ public final class WarningRenderer {
         };
     }
 
-    public static Optional<String> renderResultRowWarnings(LoadWarnings warnings) {
-        var resultWarnings = warnings.resultRows();
-        int corruptRowCount = resultWarnings.size();
+    public static Optional<String> renderTrainingRowWarnings(LoadWarnings warnings) {
+        var trainingWarnings = warnings.trainingRows();
+        int corruptRowCount = trainingWarnings.size();
         return switch (corruptRowCount) {
             case 0 -> Optional.empty();
-            case 1 -> Optional.of("Én resultatsrække var korrupt og kunne ikke indlæses");
-            default -> Optional.of("Data for " + corruptRowCount + " resultater var korrupt og kunne ikke indlæses");
+            case 1 -> Optional.of("Én træningsresultatsrække var korrupt og kunne ikke indlæses");
+            default -> Optional.of("Data for " + corruptRowCount + " træningsresultater var korrupt og kunne ikke indlæses");
+        };
+    }
+
+    public static Optional<String> renderTournamentRowWarnings(LoadWarnings warnings) {
+        var tournamentWarnings = warnings.tournamentRows();
+        int corruptRowCount = tournamentWarnings.size();
+        return switch (corruptRowCount) {
+            case 0 -> Optional.empty();
+            case 1 -> Optional.of("Én stævneresultatsrække var korrupt og kunne ikke indlæses");
+            default -> Optional.of("Data for " + corruptRowCount + " stævneresultater var korrupt og kunne ikke indlæses");
         };
     }
 
@@ -47,15 +60,17 @@ public final class WarningRenderer {
                 case Member.FutureBirthDateException e -> b.append("må ikke have en fødselsdag i fremtiden (er ")
                         .append(e.birthDate.format(Style.DATE_FORMAT))
                         .append(")");
-                case Member.NoActivityTypeException _ -> b.append("skal have en aktivitetsform som aktivt medlem");
-                case Member.NoDisciplineException _ -> b.append("skal have mindst én disciplin som konkurrencesvømmer");
+                case Membership.Active.NoActivityException _ ->
+                        b.append("skal have en aktivitetsform som aktivt medlem");
+                case Activity.Competitive.NoDisciplineException _ ->
+                        b.append("skal have mindst én disciplin som konkurrencesvømmer");
                 case Member.FutureJoinDateException futureJoinDateException ->
                         b.append("må ikke have en registreringsdato i fremtiden (er ")
                                 .append(futureJoinDateException.joinDate.format(Style.DATE_FORMAT))
                                 .append(")");
-                case Member.ResultInInactiveDisciplineException e ->
+                case Activity.Competitive.ResultInInactiveDisciplineException e ->
                         b.append("må ikke have et resultat i en disciplin de ikke er aktiv i (")
-                                .append(e.discipline.getDisplayName())
+                                .append(String.join(", ", e.disciplines.stream().map(Discipline::getDisplayName).toList()))
                                 .append(")");
             }
             b.append(System.lineSeparator());

@@ -1,6 +1,9 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
+import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRowCodec;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -13,10 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("US14 - DSV-format for medlemmer")
 final class MemberRowCodecTest {
     private static final MemberRow testMember = new MemberRow(
+            6,
             new MemberId(5),
             "Mathias",
             LocalDate.of(1999, 2, 14),
-            ActivityTypeCell.PASSIVE,
+            ActivityCell.PASSIVE,
             Set.of(),
             LocalDate.of(2025, 1, 1));
 
@@ -53,7 +57,7 @@ final class MemberRowCodecTest {
             var row = "5\tMathias\t1999-02-14\tPASSIVE\t\t2025-01-01";
 
             // Act
-            var member = MemberRowCodec.decode(row);
+            var member = MemberRowCodec.decode(testMember.lineNo(), row);
 
             // Assert
             assertEquals(testMember, member);
