@@ -22,6 +22,7 @@ public final class Member {
             String name,
             LocalDate birthDate,
             Membership membership,
+            MembershipFee membershipFee,
             LocalDate joinDate) throws
             BlankNameException, FutureBirthDateException, FutureJoinDateException {
         if (name.isBlank()) {
@@ -41,7 +42,7 @@ public final class Member {
         this.birthDate = Objects.requireNonNull(birthDate);
         this.membership = Objects.requireNonNull(membership);
         this.joinDate = Objects.requireNonNull(joinDate);
-        this.membershipFee = new MembershipFee(now, this);
+        this.membershipFee = Objects.requireNonNull(membershipFee);
     }
 
     @Override
@@ -82,7 +83,7 @@ public final class Member {
     }
 
     public int getAgeInYears(LocalDate now) {
-        return birthDate.until(Objects.requireNonNull(now)).getYears();
+        return Age.inYears(now, birthDate);
     }
 
     public boolean isPassive() {
@@ -90,9 +91,7 @@ public final class Member {
     }
 
     public Seniority getSeniority(LocalDate now) {
-        return getAgeInYears(Objects.requireNonNull(now)) >= 18
-                ? Seniority.SENIOR
-                : Seniority.JUNIOR;
+        return Seniority.fromAge(getAgeInYears(now));
     }
 
     public Membership getMembership() {
@@ -157,3 +156,4 @@ public final class Member {
         }
     }
 }
+

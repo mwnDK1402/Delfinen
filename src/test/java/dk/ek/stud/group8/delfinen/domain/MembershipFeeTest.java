@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Kontingent")
-class MembershipFeeTest {
+final class MembershipFeeTest {
     private static final LocalDate now = LocalDate.of(2026, 12, 4);
 
     @Test
@@ -55,6 +55,8 @@ class MembershipFeeTest {
         String name = "TestName";
         var birthDate = now.minusYears(age);
         MemberId id = new MemberId(1);
-        return new Member(now, id, name, birthDate, membership, now);
+        int feeAmount = MembershipFee.calculateFee(now, birthDate, membership);
+        MembershipFee fee = new MembershipFee(now, feeAmount, false);
+        return new Member(now, id, name, birthDate, membership, fee, now);
     }
 }

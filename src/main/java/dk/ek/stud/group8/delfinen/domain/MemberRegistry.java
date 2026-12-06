@@ -42,12 +42,15 @@ public final class MemberRegistry {
             LocalDate birthDate,
             Membership membership) {
         var id = nextId();
+        int feeAmount = MembershipFee.calculateFee(now, birthDate, membership);
+        MembershipFee membershipFee = new MembershipFee(now, feeAmount, false);
         Member member = new Member(
                 now,
                 id,
                 name,
                 birthDate,
                 membership,
+                membershipFee,
                 joinDate);
         membersById.put(id, member);
         return member;

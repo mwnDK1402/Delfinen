@@ -312,7 +312,7 @@ public class UserInterface {
                         + Style.memberId(member.getMemberId()) + "  "
                         + Style.padding(member.getName(), 18) + "  "
                         + Style.padding(Style.money(member.getMembershipFee().getAmount()), 12) + "  "
-                        + (member.getMembershipFee().getPaid() ? Style.success("Betalt") : Style.error("I restance")));
+                        + (member.getMembershipFee().isPaid() ? Style.success("Betalt") : Style.error("I restance")));
             }
         }
     }
@@ -345,7 +345,7 @@ public class UserInterface {
             boolean hasOutstanding = false;
 
             for (Member member : members) {
-                if (!member.getMembershipFee().getPaid()) {
+                if (!member.getMembershipFee().isPaid()) {
                     hasOutstanding = true;
                     break;
                 }
@@ -362,7 +362,7 @@ public class UserInterface {
                     int totalOutstanding = 0;
 
                     for (Member member : members) {
-                        if (!member.getMembershipFee().getPaid()) {
+                        if (!member.getMembershipFee().isPaid()) {
                             int amount = member.getMembershipFee().getAmount();
                             totalOutstanding += amount;
 

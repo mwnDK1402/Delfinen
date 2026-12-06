@@ -23,6 +23,7 @@ public final class MemberAssembler {
             };
             case Membership.Passive _ -> Set.of();
         };
+        MembershipFeeCells fee = MembershipFeeCells.fromMemberFee(member.getMembershipFee());
         return new MemberRow(
                 lineNo,
                 member.getMemberId(),
@@ -30,7 +31,8 @@ public final class MemberAssembler {
                 member.getBirthDate(),
                 type,
                 disciplines,
-                member.getJoinDate()
+                member.getJoinDate(),
+                fee
         );
     }
 
@@ -85,6 +87,7 @@ public static Stream<TrainingResultRow> toTrainingRows(Member member) {
             List<TournamentResult> tournamentResults) throws
             Member.BlankNameException, Member.FutureBirthDateException,
             Membership.Active.NoActivityException, Activity.Competitive.NoDisciplineException {
+        final MembershipFee fee = MembershipFeeCells.toMemberFee(row.membershipFeeCells());
         return switch (row.type()) {
             case PASSIVE -> new Member(
                     now,
@@ -92,6 +95,7 @@ public static Stream<TrainingResultRow> toTrainingRows(Member member) {
                     row.name(),
                     row.birthDate(),
                     new Membership.Passive(),
+                    fee,
                     row.joinDate());
             case RECREATIONAL -> {
                 var type = new Activity.Recreational();
@@ -101,6 +105,7 @@ public static Stream<TrainingResultRow> toTrainingRows(Member member) {
                         row.name(),
                         row.birthDate(),
                         new Membership.Active(type),
+                        fee,
                         row.joinDate());
             }
             case COMPETITIVE -> {
@@ -111,6 +116,7 @@ public static Stream<TrainingResultRow> toTrainingRows(Member member) {
                         row.name(),
                         row.birthDate(),
                         new Membership.Active(type),
+                        fee,
                         row.joinDate());
             }
         };

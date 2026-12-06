@@ -10,12 +10,14 @@ import java.util.Set;
 
 public final class MemberRowCodec {
     private static final List<String> HEADER_COLUMNS = List.of(
-            "memberId",
-            "name",
-            "birthDate",    // YYYY-MM-DD
-            "activityType", // PASSIVE/RECREATIONAL/COMPETITIVE
-            "disciplines",  // BUTTERFLY,CRAWL,BACKCRAWL,BREASTSTROKE
-            "joinDate"      // YYYY-MM-DD
+            "memberId",       // >= 1
+            "name",           // (not blank)
+            "birthDate",      // YYYY-MM-DD
+            "activityType",   // PASSIVE/RECREATIONAL/COMPETITIVE
+            "disciplines",    // BUTTERFLY,CRAWL,BACKCRAWL,BREASTSTROKE
+            "joinDate",       // YYYY-MM-DD
+            "feeDate",        // YYYY-MM-DD
+            "feeSignedAmount" // -500/1000/-1600
     );
 
     public static String header() {
@@ -29,7 +31,8 @@ public final class MemberRowCodec {
                 DateCodec.encode(memberRow.birthDate()),
                 ActivityCodec.encode(memberRow.type()),
                 ActiveDisciplinesCodec.encode(memberRow.activeDisciplines()),
-                DateCodec.encode(memberRow.joinDate())
+                DateCodec.encode(memberRow.joinDate()),
+                MembershipFeeCodec.encode(memberRow.membershipFeeCells())
         );
     }
 
@@ -53,6 +56,7 @@ public final class MemberRowCodec {
         ActivityCell activity = ActivityCodec.decode(cells[3]);
         Set<Discipline> activeDisciplines = ActiveDisciplinesCodec.decode(cells[4]);
         LocalDate joinDate = DateCodec.decode(cells[5]);
+        MembershipFeeCells membershipFee = MembershipFeeCodec.decode(cells[6], cells[7]);
 
         return new MemberRow(
                 lineNo,
@@ -61,7 +65,9 @@ public final class MemberRowCodec {
                 birthdayDate,
                 activity,
                 activeDisciplines,
-                joinDate);
+                joinDate,
+                membershipFee
+        );
     }
 }
 

@@ -105,7 +105,7 @@ class ControllerTest {
             controller.markAsPaid(member.getMemberId());
 
             // Assert
-            assertTrue(member.getMembershipFee().getPaid());
+            assertTrue(member.getMembershipFee().isPaid());
         }
 
         @DisplayName("Forhindrer registrering af kontingent, der allerede er betalt")
