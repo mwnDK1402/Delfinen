@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Random;
@@ -92,7 +93,7 @@ class ControllerTest {
     class MembershipFeeStatus {
         @DisplayName("Markerer et medlems kontingent som betalt")
         @Test
-        void shouldMarkMembershipFeeAsPaid() {
+        void shouldMarkMembershipFeeAsPaid() throws IOException {
             // Arrange
             Member member = memberRegistry.register(
                     now,
@@ -110,7 +111,7 @@ class ControllerTest {
 
         @DisplayName("Forhindrer registrering af kontingent, der allerede er betalt")
         @Test
-        void shouldThrowException_whenMarkingAlreadyPaidMembershipFee() {
+        void shouldThrowException_whenMarkingAlreadyPaidMembershipFee() throws IOException {
             // Arrange
             Member member = memberRegistry.register(
                     now,

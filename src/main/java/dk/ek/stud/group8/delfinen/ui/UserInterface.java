@@ -215,7 +215,6 @@ public class UserInterface {
                 case PASSIVE -> new Membership.Passive();
             };
             var member = controller.addMember(LocalDate.now(), LocalDate.now(), name, birthDate, realMembership);
-            controller.saveAll();
             terminal.println();
             var registeredName = member.getName();
             var registeredId = member.getMemberId();
@@ -329,7 +328,6 @@ public class UserInterface {
         try {
             MemberId id = new MemberId(memberId);
             controller.markAsPaid(id);
-            controller.saveAll();
             terminal.println("Kontingentet er registreret som betalt.");
         } catch (IllegalArgumentException e) {
             terminal.println(Style.error("Medlemmet blev ikke fundet."));
