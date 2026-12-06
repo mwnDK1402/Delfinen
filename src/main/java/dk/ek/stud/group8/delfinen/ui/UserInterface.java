@@ -223,7 +223,7 @@ public class UserInterface {
         } catch (IllegalArgumentException e) {
             terminal.println(Style.error("Medlemmet kunne ikke oprettes: " + e.getMessage()));
         } catch (IOException e) {
-            terminal.println("Medlemmet blev oprettet, men filen kunne ikke blive gemt: " + e.getMessage());
+            terminal.println(Style.error("Medlemmet blev oprettet, men filen kunne ikke blive gemt: " + e.getMessage()));
         }
     }
 
@@ -282,7 +282,9 @@ public class UserInterface {
     }
 
     private String disciplineLabel(Member m) {
-        if (m.getMembership() instanceof Membership.Active(Activity.Competitive(Set<Discipline> activeDisciplines, _, _))) {
+        if (m.getMembership() instanceof Membership.Active(
+                Activity.Competitive(Set<Discipline> activeDisciplines, _, _)
+        )) {
             StringBuilder text = new StringBuilder();
             for (Discipline d : activeDisciplines) {
                 text.append((text.isEmpty()) ? "" : ", ").append(d.getDisplayName());
@@ -327,11 +329,14 @@ public class UserInterface {
         try {
             MemberId id = new MemberId(memberId);
             controller.markAsPaid(id);
+            controller.saveAll();
             terminal.println("Kontingentet er registreret som betalt.");
         } catch (IllegalArgumentException e) {
-            terminal.println("Medlemmet blev ikke fundet.");
+            terminal.println(Style.error("Medlemmet blev ikke fundet."));
         } catch (IllegalStateException e) {
-            terminal.println("Kontingentet er allerede betalt.");
+            terminal.println(Style.error("Kontingentet er allerede betalt."));
+        } catch (IOException e) {
+            terminal.println(Style.error("Betalingen blev registreret, men filen kunne ikke blive gemt: " + e.getMessage()));
         }
     }
 
@@ -357,24 +362,24 @@ public class UserInterface {
                         + Style.padding("Nr", 4) + "  "
                         + Style.padding("Navn", 18) + "  "
                         + "Skyldigt beløb");
-                    terminal.println(Style.divider());
+                terminal.println(Style.divider());
 
-                    int totalOutstanding = 0;
+                int totalOutstanding = 0;
 
-                    for (Member member : members) {
-                        if (!member.getMembershipFee().isPaid()) {
-                            int amount = member.getMembershipFee().getAmount();
-                            totalOutstanding += amount;
+                for (Member member : members) {
+                    if (!member.getMembershipFee().isPaid()) {
+                        int amount = member.getMembershipFee().getAmount();
+                        totalOutstanding += amount;
 
-                            terminal.println("  "
-                                    + Style.memberId(member.getMemberId()) + "  "
-                                    + Style.padding(member.getName(), 18) + "  "
-                                    + Style.padding(Style.money(amount), 12));
-                        }
+                        terminal.println("  "
+                                + Style.memberId(member.getMemberId()) + "  "
+                                + Style.padding(member.getName(), 18) + "  "
+                                + Style.padding(Style.money(amount), 12));
                     }
-                    terminal.println(Style.divider());
-                    terminal.println(" " + Style.dim("Samlet udestående: ")
-                            + Style.money(totalOutstanding));
+                }
+                terminal.println(Style.divider());
+                terminal.println(" " + Style.dim("Samlet udestående: ")
+                        + Style.money(totalOutstanding));
             }
         }
     }
