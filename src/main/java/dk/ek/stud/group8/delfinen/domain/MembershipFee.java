@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Medlemskabskontingent for en periode (Danish: <i>Kontingent</i>)
@@ -48,5 +49,17 @@ public class MembershipFee {
             throw new IllegalStateException("Membership fee is already paid.");
         }
         this.paid = true;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        MembershipFee that = (MembershipFee) o;
+        return amount == that.amount && paid == that.paid && Objects.equals(startDate, that.startDate) && Objects.equals(endDate, that.endDate);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(startDate, endDate, amount, paid);
     }
 }

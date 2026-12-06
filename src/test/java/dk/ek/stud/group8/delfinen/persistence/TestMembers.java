@@ -11,10 +11,14 @@ import java.util.stream.Collectors;
 import static dk.ek.stud.group8.delfinen.persistence.TestDates.NOW;
 
 final class TestMembers {
-    static Member passive(int id, String name) {
-        return new Member(NOW, new MemberId(id), name,
+    static Member passive(int id, String name, boolean paid) {
+        Member member = new Member(NOW, new MemberId(id), name,
                 LocalDate.of(2002, 5, 6),
                 new Membership.Passive(), NOW);
+        if (paid) {
+            member.getMembershipFee().markAsPaid();
+        }
+        return member;
     }
 
     static Member competitive(int id, String name, Set<Discipline> activeDisciplines) {

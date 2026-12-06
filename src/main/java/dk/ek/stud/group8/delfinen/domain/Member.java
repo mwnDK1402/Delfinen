@@ -51,19 +51,20 @@ public final class Member {
         return Objects.equals(memberId, member.memberId)
                 && Objects.equals(name, member.name)
                 && Objects.equals(birthDate, member.birthDate)
+                && Objects.equals(joinDate, member.joinDate)
                 && Objects.equals(membership, member.membership)
-                && Objects.equals(joinDate, member.joinDate);
+                && Objects.equals(membershipFee, member.membershipFee);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId, name, birthDate, membership, joinDate);
+        return Objects.hash(memberId, name, birthDate, joinDate, membership, membershipFee);
     }
 
     @Override
     public String toString() {
         return "Member{" +
-                "memberId=" + memberId +
+                "memberId=" + memberId.value() +
                 ", name='" + name + '\'' +
                 '}';
     }

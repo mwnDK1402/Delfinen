@@ -105,7 +105,8 @@ final class DataStoreTest {
                 // Arrange
                 var members = List.of(
                         TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE)),
-                        TestMembers.passive(2, "Isabella")
+                        TestMembers.passive(2, "Isabella", false),
+                        TestMembers.passive(3, "Simon", true)
                 );
 
                 // Act
@@ -123,7 +124,8 @@ final class DataStoreTest {
                 // Arrange
                 var members = List.of(
                         TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE)),
-                        TestMembers.passive(2, "Isabella")
+                        TestMembers.passive(2, "Isabella", false),
+                        TestMembers.passive(3, "Simon", true)
                 );
 
                 // Act
