@@ -6,11 +6,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Objects;
 
 public final class ExampleData {
-    static final List<String> SEED_FILES = List.of("medlemmer.tsv", "resultater.tsv");
     private final Path dataDirectory;
     private final DataPaths paths;
 
