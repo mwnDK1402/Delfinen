@@ -38,7 +38,7 @@ class TeamRulesTest {
             TeamRules teamRules = new TeamRules(registry);
 
             // Act
-            List<Member> result = teamRules.getJuniorTeam();
+            List<Member> result = teamRules.getJuniorTeam(NOW);
 
             // Assert
             assertEquals(List.of(junior), result);
@@ -54,7 +54,7 @@ class TeamRulesTest {
             TeamRules teamRules = new TeamRules(registry);
 
             // Act
-            List<Member> result = teamRules.getJuniorTeam();
+            List<Member> result = teamRules.getJuniorTeam(NOW);
 
             // Assert
             assertTrue(result.isEmpty());
@@ -76,7 +76,7 @@ class TeamRulesTest {
             TeamRules teamRules = new TeamRules(registry);
 
             // Act
-            List<Member> result = teamRules.getSeniorTeam();
+            List<Member> result = teamRules.getSeniorTeam(NOW);
 
             // Assert
             assertEquals(List.of(senior), result);
@@ -92,7 +92,7 @@ class TeamRulesTest {
             TeamRules teamRules = new TeamRules(registry);
 
             // Act
-            List<Member> result = teamRules.getSeniorTeam();
+            List<Member> result = teamRules.getSeniorTeam(NOW);
 
             // Assert
             assertTrue(result.isEmpty());
@@ -116,8 +116,8 @@ class TeamRulesTest {
             TeamRules teamRules = new TeamRules(registry);
 
             // Act
-            List<Member> resultJuniorTeam = teamRules.getJuniorTeam();
-            List<Member> resultSeniorTeam = teamRules.getSeniorTeam();
+            List<Member> resultJuniorTeam = teamRules.getJuniorTeam(NOW);
+            List<Member> resultSeniorTeam = teamRules.getSeniorTeam(NOW);
 
             // Assert
             assertTrue(resultJuniorTeam.isEmpty());

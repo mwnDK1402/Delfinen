@@ -81,10 +81,10 @@ public class Controller {
     }
 
     public List<Member> getJuniorTeam() {
-        return teamRules.getJuniorTeam();
+        return teamRules.getJuniorTeam(LocalDate.now());
     }
 
     public List<Member> getSeniorTeam() {
-        return teamRules.getSeniorTeam();
+        return teamRules.getSeniorTeam(LocalDate.now());
     }
 }

@@ -11,22 +11,22 @@ public class TeamRules {
         this.memberRegistry = memberRegistry;
     }
 
-    public List<Member> getJuniorTeam() {
+    public List<Member> getJuniorTeam(LocalDate now) {
         List<Member> juniors = new ArrayList<>();
 
         for (Member member : memberRegistry.getMembers()) {
-            if (member.isCompetitive() && member.getAgeInYears(LocalDate.now()) < 18) {
+            if (member.isCompetitive() && member.getSeniority(now) == Seniority.JUNIOR) {
                 juniors.add(member);
             }
         }
         return juniors;
     }
 
-    public List<Member> getSeniorTeam() {
+    public List<Member> getSeniorTeam(LocalDate now) {
         List<Member> seniors = new ArrayList<>();
 
         for (Member member : memberRegistry.getMembers()) {
-            if (member.isCompetitive() && member.getAgeInYears(LocalDate.now()) >= 18) {
+            if (member.isCompetitive() && member.getSeniority(now) == Seniority.SENIOR) {
                 seniors.add(member);
             }
         }
