@@ -13,10 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US9 - Vis konkurrencesvømmere fordelt i hold")
 class TeamRulesTest {
-    private static final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
-    private static final MemberId VALID_ID = new MemberId(1);
     private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
-    private static final String VALID_NAME = "TestName";
 
     private static final LocalDate JUNIOR_BIRTH_DATE = NOW.minusYears(17);
     private static final LocalDate SENIOR_BIRTH_DATE = NOW.minusYears(18);
