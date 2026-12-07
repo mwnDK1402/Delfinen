@@ -758,4 +758,104 @@ public class UserInterface {
         RECREATIONAL,
         COMPETITIVE
     }
+
+    private void registerTrainingResult() {
+        List<Member> swimmers = controller.getCompetitiveSwimmers();
+        terminal.println(Style.statusLineTwo(Style.bold("TRÆNER" + Style.getBreadcrumbChevron() + "REGISTRÉR TRÆNINGSTID"), "(skriv 0 for at annullere)"));
+        terminal.println(Style.divider());
+        terminal.println();
+        terminal.println(Style.helperTextForm("Brug fornavn og efternavn, som det skal stå på medlemskortet"));
+        if(swimmers.isEmpty()) {
+            terminal.println("Der er ingen konkurrencesvømmere endnu.");
+            return;
+        }
+
+        for (Member m : swimmers) {
+            terminal.println("  " + m.getMemberId().value() + " " + m.getName());
+        }
+
+        Member swimmer = askForSwimmer(swimmers);
+
+        List<Discipline> options = new ArrayList<>(swimmer.getDisciplines());
+
+        for (int i = 0; i < options.size(); i++) {
+            terminal.println("  " + (i + 1) + ". " + options.get(i).getDisplayName());
+        }
+
+        Discipline discipline = options.get(askForNumber("Disciplin: ", options.size()) - 1);
+
+        SwimTime time = askForTime();
+        LocalDate date = askForPastDate();
+
+        TrainingOutcome outcome = controller.registerTrainingResult(swimmer.getMemberId(), discipline, time, date);
+        String name = discipline.getDisplayName().toLowerCase();
+
+        if (outcome == TrainingOutcome.NEW_BEST) {
+            terminal.println(Style.success("Træningstid registreret: " + time + " i " + name));
+        } else {
+            TrainingRecord best = controller.getBest(swimmer.getMemberId(), discipline);
+            terminal.println(Style.warning("Ikke bedre end den bedste tid (" + best.time() + "). Den gamle tid beholdes."));
+        }
+    }
+
+    private SwimTime askForTime() {
+        while (true) {
+            terminal.print("> Indtast tid (m:ss.hh): ");
+            try {
+                return InputParser.parseTime(terminal.readLine());
+            } catch (IllegalArgumentException e) {
+                terminal.println(Style.error(e.getMessage()));
+            }
+        }
+    }
+
+    private LocalDate askForPastDate() {
+        while (true) {
+            terminal.print("Indtast dato (dd-mm-åååå): ");
+            try {
+                return InputParser.parseDate(terminal.readLine(), LocalDate.now());
+            } catch (IllegalArgumentException e) {
+                terminal.println(Style.error(e.getMessage()));
+            }
+        }
+    }
+
+
+    private int askForNumber(String promptText, int max) {
+        while (true) {
+            terminal.print(promptText);
+            try {
+                int choice = Integer.parseInt(terminal.readLine().trim());
+                if (choice >= 1 && choice <= max) {
+                    return choice;
+                }
+            } catch (NumberFormatException e) {
+                // falder igennem til fejlbeskeden
+            }
+            terminal.println(Style.error("Skriv et tal fra 1 til " + max + "."));
+        }
+    }
+
+    private Member askForSwimmer(List<Member> swimmers) {
+        while (true) {
+            terminal.print("Indtast medlemsnummer: ");
+            String input = terminal.readLine().trim();
+
+            int number;
+            try {
+                number = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                terminal.println(Style.error("Skriv et medlemsnummer (tal)."));
+                continue;
+            }
+
+            for (Member m : swimmers) {
+                if (m.getMemberId().value() == number) {
+                    return m;
+                }
+            }
+
+            terminal.println(Style.error("Nummer " + number + " er ikke en konkurrencesvømmer. Vælg en fra listen"));
+        }
+    }
 }
