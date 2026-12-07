@@ -16,12 +16,15 @@ public class Controller {
     private final DataPaths paths;
     private final DataStore store;
     private final TreasurerRules treasurerRules;
+    private final TeamRules teamRules;
 
-    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules) {
+
+    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
         this.paths = Objects.requireNonNull(paths);
         this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
+        this.teamRules = Objects.requireNonNull(teamRules);
     }
 
     public LoadWarnings loadAll(LocalDate now) throws IOException {
@@ -75,5 +78,13 @@ public class Controller {
 
         member.getMembershipFee().markAsPaid();
         store.saveAll();
+    }
+
+    public List<Member> getJuniorTeam() {
+        return teamRules.getJuniorTeam(LocalDate.now());
+    }
+
+    public List<Member> getSeniorTeam() {
+        return teamRules.getSeniorTeam(LocalDate.now());
     }
 }

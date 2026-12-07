@@ -81,7 +81,8 @@ class MemberRegistryTest {
 
             DataStore store = new DataStore(registry, paths);
             TreasurerRules treasurerRules = new TreasurerRules(registry);
-            controller = new Controller(registry, paths, store, treasurerRules);
+            TeamRules teamRules = new TeamRules(registry);
+            controller = new Controller(registry, paths, store, treasurerRules, teamRules);
             controller.loadAll(NOW);
         }
 

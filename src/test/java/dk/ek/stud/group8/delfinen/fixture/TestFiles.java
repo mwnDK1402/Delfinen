@@ -2,7 +2,7 @@ package dk.ek.stud.group8.delfinen.fixture;
 
 public final class TestFiles {
     public static String replaceLine(String file, int lineNo, String newLine) {
-        var lines = file.split(System.lineSeparator(), -1);
+        var lines = file.split("\n", -1);
         int lineIndex = lineNo - 1;
         lines[lineIndex] = newLine;
         return String.join(System.lineSeparator(), lines);

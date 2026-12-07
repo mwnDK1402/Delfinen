@@ -122,15 +122,15 @@ public class UserInterface {
         while (running) {
             printHeader("Træner", "Vælg handling", "Efterår " + "2026");
             terminal.println();
-            terminal.println(Style.menuItem("1", "Tilføj metoder", ""));
-            terminal.println(Style.menuItem("2", "Tilføj metoder", ""));
+            terminal.println(Style.menuItem("1", "Se juniorhold", ""));
+            terminal.println(Style.menuItem("2", "Se seniorhold", ""));
             terminal.println(Style.menuItem("0", "← Tilbage", ""));
             terminal.println();
 
             int choice = readInt("> Valg: ");
             switch (choice) {
-                case 1 -> terminal.println("Metode mangler");
-                case 2 -> terminal.println("Metode mangler");
+                case 1 -> showJuniorTeam();
+                case 2 -> showSeniorTeam();
                 case 0 -> running = false;
                 default -> terminal.println("Ugyldigt valg.");
             }
@@ -291,6 +291,43 @@ public class UserInterface {
             return text.toString();
         } else {
             return "";
+        }
+    }
+
+    private void showJuniorTeam() {
+        List<Member> members = controller.getJuniorTeam();
+        showTeam("juniorhold", members);
+    }
+
+    private void showSeniorTeam() {
+        List<Member> members = controller.getSeniorTeam();
+        showTeam("seniorhold", members);
+    }
+
+    private void showTeam(String teamName, List<Member> members) {
+        LocalDate today = LocalDate.now();
+
+        terminal.println(Style.heading("Træner" + Style.getBreadcrumbChevron() + teamName));
+
+        if (members.isEmpty()) {
+            terminal.println(Style.error("Der er ingen svømmere på " + teamName.toLowerCase() + "et."));
+        } else {
+            terminal.println("  "
+            + Style.padding("Nr", 4) + "  "
+            + Style.padding("Navn", 18) + "  "
+            + Style.paddingLeft("Alder", 5) + "  "
+            + "Discipliner");
+            terminal.println(Style.divider());
+
+            for (Member member : members) {
+                terminal.println("  "
+                + Style.memberId(member.getMemberId()) + "  "
+                + Style.padding(member.getName(), 18) + "  "
+                + Style.paddingLeft(String.valueOf(member.getAgeInYears(today)), 5) + "  "
+                + disciplineLabel(member));
+            }
+            terminal.println(Style.divider());
+            terminal.println("  " + Style.dim(members.size() + " svømmere"));
         }
     }
 

@@ -3,6 +3,7 @@ package dk.ek.stud.group8.delfinen;
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
 import dk.ek.stud.group8.delfinen.domain.TreasurerRules;
+import dk.ek.stud.group8.delfinen.domain.TeamRules;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import dk.ek.stud.group8.delfinen.persistence.ExampleData;
@@ -25,7 +26,8 @@ public class Main {
         DataPaths paths = DataPaths.inDirectory(DATA_DIR);
         DataStore dataStore = new DataStore(memberRegistry, paths);
         TreasurerRules treasurerRules = new TreasurerRules(memberRegistry);
-        Controller controller = new Controller(memberRegistry, paths, dataStore, treasurerRules);
+        TeamRules teamRules = new TeamRules(memberRegistry);
+        Controller controller = new Controller(memberRegistry, paths, dataStore, treasurerRules, teamRules);
         Terminal terminal = new SystemTerminal(System.in, System.out);
         UserInterface ui = new UserInterface(terminal, controller);
         ui.start();
