@@ -318,7 +318,7 @@ public class UserInterface {
         terminal.println(Style.heading("Træner" + Style.getBreadcrumbChevron() + teamName));
 
         if (members.isEmpty()) {
-            terminal.println(Style.error("Der er ingen svømmere på " + teamName.toLowerCase() + "."));
+            terminal.println(Style.error("Der er ingen svømmere på " + teamName.toLowerCase() + "et."));
         } else {
             terminal.println("  "
             + Style.padding("Nr", 4) + "  "
