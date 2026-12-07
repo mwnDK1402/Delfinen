@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Activity.Competitive;
 import dk.ek.stud.group8.delfinen.persistence.DataBackup;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStore;
@@ -8,11 +9,10 @@ import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
+import java.util.Optional;
 
 public class Controller {
     private final MemberRegistry registry;
@@ -49,30 +49,7 @@ public class Controller {
     }
 
     public List<Member> getCompetitiveSwimmers() {
-        return registry.getCompetitiveSwimmers();
-    }
-
-    public Set<Discipline> getDisciplines(MemberId id) {
-        Member member = registry.findMemberById(id);
-        if (member == null) {
-            return Set.of();
-        } else {
-            return member.getDisciplines();
-        }
-    }
-
-    public boolean registerTrainingResult(MemberId id, Discipline discipline,
-                                          LocalDate date, Duration time) {
-        Member member = registry.findMemberById(id);
-        if (member == null) {
-            throw new IllegalArgumentException("Medlemmet findes ikke");
-        }
-        boolean newBest = member.registerTrainingResult(LocalDate.now(), discipline, date, time);
-        return newBest;
-    }
-
-    public TrainingResult getBestTrainingResult(Member member, Discipline discipline) {
-        return member.getBestTrainingResult(discipline);
+        return registry.getMembers().stream().filter(Member::isCompetitive).toList();
     }
 
     /**
@@ -114,52 +91,27 @@ public class Controller {
     }
 
     /**
-     * @throws MemberNotFoundException       member not found
-     * @throws MemberNotCompetitiveException member not competitive
+     * @return member if they exist in the registry
      */
-    public Activity.Competitive findCompetitiveMember(MemberId memberId)
-            throws MemberNotFoundException, MemberNotCompetitiveException {
-        var member = registry.findMemberById(memberId)
-                .orElseThrow(() -> new MemberNotFoundException(memberId));
-        if (member.getMembership() instanceof Membership.Active(Activity.Competitive competitive)) {
-            return competitive;
-        } else {
-            throw new MemberNotCompetitiveException(member);
+    public Optional<Member> findCompetitiveMember(MemberId memberId) {
+        return registry.findMemberById(memberId);
+    }
+
+    /**
+     * @throws IOException file could not be saved
+     */
+    public void registerTrainingResult(Competitive competitive, Discipline discipline, TrainingResult result)
+            throws IOException {
+        if (competitive.registerTrainingResult(discipline, result).isEmpty()) {
+            store.saveAll();
         }
     }
 
     /**
-     * @throws IOException              file could not be saved
-     * @throws IllegalArgumentException member could not be found by ID
+     * @throws IOException file could not be saved
      */
-    public void registerTournamentResult(MemberId memberId, TournamentResult result) throws IOException {
-        var member = registry.findMemberById(memberId)
-                .orElseThrow(() -> new MemberNotFoundException(memberId));
-        if (member.getMembership() instanceof Membership.Active(Activity.Competitive competitive)) {
-            competitive.registerTournamentResult(result);
-            store.saveAll();
-        } else {
-            throw new MemberNotCompetitiveException(member);
-        }
-    }
-
-    public static class MemberNotFoundException extends RuntimeException {
-        public final MemberId notFoundId;
-
-        public MemberNotFoundException(MemberId notFoundId) {
-            int id = notFoundId.value();
-            super("No member with ID " + id + " could be found.");
-            this.notFoundId = notFoundId;
-        }
-    }
-
-    public static class MemberNotCompetitiveException extends RuntimeException {
-        public final Member notCompetitiveMember;
-
-        public MemberNotCompetitiveException(Member notCompetitiveMember) {
-            int id = notCompetitiveMember.getMemberId().value();
-            super("Member with ID " + id + " was not competitive.");
-            this.notCompetitiveMember = notCompetitiveMember;
-        }
+    public void registerTournamentResult(Competitive member, TournamentResult result) throws IOException {
+        member.registerTournamentResult(result);
+        store.saveAll();
     }
 }

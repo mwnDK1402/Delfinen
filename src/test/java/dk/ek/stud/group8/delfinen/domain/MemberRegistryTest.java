@@ -40,21 +40,6 @@ class MemberRegistryTest {
         return registry.register(NOW, NOW, name, birthDate, type);
     }
 
-    private Member registerPassive(String name) {
-        return registry.register(NOW, NOW, name, ADULT_BIRTH_DATE,
-                new Membership.Passive());
-    }
-
-    private Member registerRecreational(String name) {
-        return registry.register(NOW, NOW, name, ADULT_BIRTH_DATE,
-                new Membership.Active(new Activity.Recreational()));
-    }
-
-    private Member registerCompetitive(String name, Discipline... disciplines) {
-        return registry.register(NOW, NOW, name, ADULT_BIRTH_DATE,
-                new Membership.Active(new Activity.Competitive(Set.of(disciplines))));
-    }
-
     @DisplayName("Registrering")
     @Nested
     class Registration {
@@ -174,33 +159,6 @@ class MemberRegistryTest {
 
             // Assert
             assertEquals(4, competitiveMemberCounter);
-        }
-    }
-
-    @Nested
-    @DisplayName("Konkurrencesvømmere")
-    class CompetitiveSwimmers {
-
-        @DisplayName("Givet at jeg vælger en svømmer at registrere træningstider for, så kan jeg kun vælge konkurrencesvømmere (ikke motionister eller passive)")
-        @Test
-        void givenMixedMembers_whenGettingCompetitiveSwimmers_thenOnlyCompetitiveAreReturned() {
-            // Arrange
-            registerPassive("Passiv");
-            registerRecreational("Motionist");
-            Member competitive = registerCompetitive("Konkurrence", Discipline.CRAWL);
-
-            // Act
-            List<Member> swimmers = registry.getCompetitiveSwimmers();
-
-            // Assert
-            assertEquals(1, swimmers.size());
-            assertEquals(competitive, swimmers.get(0));
-        }
-
-        @DisplayName("Tomt register giver ingen konkurrencesvømmere")
-        @Test
-        void givenEmptyRegistry_whenGettingCompetitiveSwimmers_thenListIsEmpty() {
-            assertTrue(registry.getCompetitiveSwimmers().isEmpty());
         }
     }
 }

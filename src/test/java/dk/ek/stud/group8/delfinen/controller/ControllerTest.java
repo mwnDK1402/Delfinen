@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.fixture.SequentialRandomGenerator;
+import dk.ek.stud.group8.delfinen.fixture.TestDates;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,31 +14,33 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
 
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.NOW;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US3 - Kontingentindtægt og kontingentstatus")
-class ControllerTest {
-    MemberRegistry memberRegistry;
-    TreasurerRules treasurerRules;
-    TeamRules teamRules;
-    Controller controller;
+final class ControllerTest {
+    private final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
+    private final LocalDate now = LocalDate.of(2026, 1, 1);
+    private final String VALID_NAME = "TestName";
+    private final Membership PASSIVE = new Membership.Passive();
 
-    final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
-    final LocalDate now = LocalDate.of(2026, 1, 1);
-    final String VALID_NAME = "TestName";
-    final Membership PASSIVE = new Membership.Passive();
     @TempDir
     private Path dataDir;
 
+    private MemberRegistry registry;
+    private Controller controller;
+
     @BeforeEach
     void setUp() {
-        memberRegistry = new MemberRegistry(new SequentialRandomGenerator());
+        registry = new MemberRegistry(new SequentialRandomGenerator());
         var dataPaths = DataPaths.inDirectory(dataDir);
-        DataStore storage = new DataStore(memberRegistry, dataDir);
-        treasurerRules = new TreasurerRules(memberRegistry);
-        teamRules = new TeamRules(memberRegistry);
-        controller = new Controller(memberRegistry, dataPaths, storage, treasurerRules, teamRules);
+        DataStore storage = new DataStore(registry, dataDir);
+        TreasurerRules treasurerRules = new TreasurerRules(registry);
+        var teamRules = new TeamRules(registry);
+        controller = new Controller(registry, dataPaths, storage, treasurerRules, teamRules);
     }
 
     @Nested
@@ -59,7 +62,7 @@ class ControllerTest {
                     membershipType = new Membership.Active(
                             new Activity.Recreational());
                 }
-                Member member = memberRegistry.register(
+                Member member = registry.register(
                         now,
                         now,
                         VALID_NAME,
@@ -97,7 +100,7 @@ class ControllerTest {
         @Test
         void shouldMarkMembershipFeeAsPaid() throws IOException {
             // Arrange
-            Member member = memberRegistry.register(
+            Member member = registry.register(
                     now,
                     now,
                     VALID_NAME,
@@ -115,7 +118,7 @@ class ControllerTest {
         @Test
         void shouldThrowException_whenMarkingAlreadyPaidMembershipFee() throws IOException {
             // Arrange
-            Member member = memberRegistry.register(
+            Member member = registry.register(
                     now,
                     now,
                     VALID_NAME,
@@ -141,5 +144,48 @@ class ControllerTest {
         }
     }
 
+    @DisplayName("Konkurrencesvømmere")
+    @SuppressWarnings("UnusedReturnValue")
+    @Nested
+    class CompetitiveSwimmers {
+        private Member registerPassive(String name) {
+            return registry.register(NOW, NOW, name, TestDates.EIGHTEEN_YEARS_AGO,
+                    new Membership.Passive());
+        }
+
+        private Member registerRecreational(String name) {
+            return registry.register(NOW, NOW, name, TestDates.EIGHTEEN_YEARS_AGO,
+                    new Membership.Active(new Activity.Recreational()));
+        }
+
+        private Member registerCompetitive(String name, Discipline... disciplines) {
+            return registry.register(NOW, NOW, name, TestDates.EIGHTEEN_YEARS_AGO,
+                    new Membership.Active(new Activity.Competitive(Set.of(disciplines))));
+        }
+
+        @DisplayName("Givet at jeg vælger en svømmer at registrere træningstider for, så kan jeg kun vælge konkurrencesvømmere (ikke motionister eller passive)")
+        @Test
+        void givenMixedMembers_whenGettingCompetitiveSwimmers_thenOnlyCompetitiveAreReturned() {
+            // Arrange
+            registerPassive("Passiv");
+            registerRecreational("Motionist");
+            Member competitive = registerCompetitive("Konkurrence", Discipline.CRAWL);
+
+            // Act
+            List<Member> swimmers = controller.getCompetitiveSwimmers();
+
+            // Assert
+            assertAll(
+                    () -> assertEquals(competitive, swimmers.getFirst()),
+                    () -> assertEquals(1, swimmers.size())
+            );
+        }
+
+        @DisplayName("Tomt register giver ingen konkurrencesvømmere")
+        @Test
+        void givenEmptyRegistry_whenGettingCompetitiveSwimmers_thenListIsEmpty() {
+            assertTrue(controller.getCompetitiveSwimmers().isEmpty());
+        }
+    }
 
 }

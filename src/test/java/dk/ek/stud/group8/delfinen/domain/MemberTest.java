@@ -1,5 +1,7 @@
 package dk.ek.stud.group8.delfinen.domain;
 
+import dk.ek.stud.group8.delfinen.domain.Activity.Competitive;
+import dk.ek.stud.group8.delfinen.domain.Activity.Competitive.ResultInInactiveDisciplineException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -86,11 +88,11 @@ final class MemberTest {
         @Test
         void competitiveSwimmerWithDisciplineIsAccepted() {
             // Arrange
-            var membership = new Membership.Active(new Activity.Competitive(
+            var membership = new Membership.Active(new Competitive(
                     Set.of(Discipline.CRAWL), Map.of(), List.of()));
 
             // Act + Assert
-        assertDoesNotThrow(() -> create("Flemming", VALID_DATE, membership));
+            assertDoesNotThrow(() -> create("Flemming", VALID_DATE, membership));
         }
 
         @DisplayName("Skifter fra junior til senior ved 18 års fødselsdag")
@@ -113,7 +115,7 @@ final class MemberTest {
         @Test
         void memberKeepsEnteredValues() {
             // Arrange
-            var type = new Membership.Active(new Activity.Competitive(
+            var type = new Membership.Active(new Competitive(
                     Set.of(Discipline.CRAWL), Map.of(), List.of()));
             LocalDate birth = LocalDate.of(2005, 3, 14);
             Member m = create("Anna Hansen", birth, type);
@@ -129,7 +131,7 @@ final class MemberTest {
         void competitiveSwimmerKeepsChosenDisciplines() {
             // Arrange
             var type = new Membership.Active(
-                    new Activity.Competitive(
+                    new Competitive(
                             Set.of(Discipline.CRAWL, Discipline.BUTTERFLY),
                             Map.of(),
                             List.of()
@@ -139,7 +141,7 @@ final class MemberTest {
             // Act
             Member m = create("Anna Hansen", VALID_DATE, type);
             var disciplines = m.getMembership() instanceof Membership.Active(
-                    Activity.Competitive(Set<Discipline> d, _, _)
+                    Competitive(Set<Discipline> d, _, _)
             ) ? d : Set.of();
 
             // Assert
@@ -281,7 +283,7 @@ final class MemberTest {
         @Test
         void competitiveSwimmerWithoutDisciplineIsRejected() {
             // Act + Assert
-            assertThrows(Activity.Competitive.NoDisciplineException.class, () -> new Activity.Competitive(Set.of()));
+            assertThrows(Competitive.NoDisciplineException.class, () -> new Competitive(Set.of()));
         }
     }
 
@@ -315,114 +317,128 @@ final class MemberTest {
         }
     }
 
-    @Nested
     @DisplayName("Registrér træningstid")
+    @Nested
     class TrainingTimes {
         private static final LocalDate TRAINING_DATE = LocalDate.of(2025, 11, 20);
         private static final Duration T_1_05_32 = Duration.ofMillis(65_320);
+        private static final TrainingResult VALID_TRAINING_RESULT = new TrainingResult(
+                NOW, TRAINING_DATE, T_1_05_32
+        );
 
-        private Member competitive(Discipline... disciplines) {
-            return create("Svømmer", VALID_DATE,
-                    new Membership.Active(new Activity.Competitive(Set.of(disciplines))));
+        private Competitive competitive(Discipline... disciplines) {
+            return new Competitive(Set.of(disciplines));
         }
 
-        @Test
-        @DisplayName("Motionist kan ikke få registreret en træningstid")
-        void givenRecreational_whenRegisteringTime_thenIllegalArgumentException() {
-            Member m = create("Motionist", VALID_DATE,
-                    new Membership.Active(new Activity.Recreational()));
-
-            assertThrows(IllegalArgumentException.class,
-                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32));
-        }
-
-        @Test
-        @DisplayName("Passivt medlem kan ikke få registreret en træningstid")
-        void givenPassive_whenRegisteringTime_thenIllegalArgumentException() {
-            Member m = create("Passiv", VALID_DATE, new Membership.Passive());
-
-            assertThrows(IllegalArgumentException.class,
-                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32));
-        }
-
-        @Test
         @DisplayName("Svømmer aktiv i crawl og rygcrawl har kun de to discipliner")
+        @Test
         void givenCrawlAndBackcrawl_whenGettingDisciplines_thenOnlyThoseTwo() {
-            Member m = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
+            var competitive = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
 
-            assertEquals(Set.of(Discipline.CRAWL, Discipline.BACKCRAWL), m.getDisciplines());
+            assertEquals(Set.of(Discipline.CRAWL, Discipline.BACKCRAWL), competitive.activeDisciplines());
         }
 
-        @Test
         @DisplayName("Tid i en disciplin svømmeren ikke er aktiv i afvises, og intet gemmes")
+        @Test
         void givenInactiveDiscipline_whenRegisteringTime_thenExceptionAndNothingSaved() {
-            Member m = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
+            // Arrange
+            var activity = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
 
-            assertThrows(Activity.Competitive.ResultInInactiveDisciplineException.class,
-                    () -> m.registerTrainingResult(NOW, Discipline.BUTTERFLY, TRAINING_DATE, T_1_05_32));
-            assertNull(m.getBestTrainingResult(Discipline.BUTTERFLY));
+            // Act
+            assertThrows(ResultInInactiveDisciplineException.class,
+                    () -> activity.registerTrainingResult(Discipline.BUTTERFLY, VALID_TRAINING_RESULT));
+
+            // Assert
+            assertNull(activity.bestTrainingResultByDiscipline().get(Discipline.BUTTERFLY));
         }
 
-        @Test
         @DisplayName("Første tid i crawl bliver bedste tid")
+        @Test
         void givenNoTimeInCrawl_whenRegistering_thenItBecomesBest() {
-            Member m = competitive(Discipline.CRAWL);
+            // Arrange
+            var activity = competitive(Discipline.CRAWL);
 
-            boolean newBest = m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+            // Act
+            var maybeBestUnchanged = activity.registerTrainingResult(Discipline.CRAWL, VALID_TRAINING_RESULT);
+            TrainingResult bestInCrawl = activity.bestTrainingResultByDiscipline().get(Discipline.CRAWL);
 
-            assertTrue(newBest);
-            assertEquals(T_1_05_32, m.getBestTrainingResult(Discipline.CRAWL).time());
-            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+            // Assert
+            assertAll(
+                    () -> assertTrue(maybeBestUnchanged.isEmpty()),
+                    () -> assertEquals(VALID_TRAINING_RESULT, bestInCrawl)
+            );
         }
 
-        @Test
         @DisplayName("Hurtigere tid erstatter den gamle")
+        @Test
         void givenExistingTime_whenFasterTime_thenNewBest() {
-            Member m = competitive(Discipline.CRAWL);
-            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+            // Arrange
+            final TrainingResult EXPECTED = new TrainingResult(NOW, TRAINING_DATE.plusDays(1), Duration.ofMillis(64_000));
+            var activity = competitive(Discipline.CRAWL);
 
-            boolean newBest = m.registerTrainingResult(
-                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), Duration.ofMillis(64_000));
+            // Act
+            activity.registerTrainingResult(Discipline.CRAWL, VALID_TRAINING_RESULT);
+            var maybeBestUnchanged = activity.registerTrainingResult(Discipline.CRAWL, EXPECTED);
+            TrainingResult bestInCrawl = activity.bestTrainingResultByDiscipline().get(Discipline.CRAWL);
 
-            assertTrue(newBest);
-            assertEquals(Duration.ofMillis(64_000), m.getBestTrainingResult(Discipline.CRAWL).time());
+            // Assert
+            assertAll(
+                    () -> assertTrue(maybeBestUnchanged.isEmpty()),
+                    () -> assertEquals(EXPECTED, bestInCrawl)
+            );
         }
 
-        @Test
         @DisplayName("Langsommere tid beholder den gamle")
+        @Test
         void givenExistingTime_whenSlowerTime_thenOldIsKept() {
-            Member m = competitive(Discipline.CRAWL);
-            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+            // Arrange
+            final TrainingResult EXPECTED = new TrainingResult(NOW, TRAINING_DATE.plusDays(1), Duration.ofMillis(70_000));
+            var activity = competitive(Discipline.CRAWL);
+            activity.registerTrainingResult(Discipline.CRAWL, VALID_TRAINING_RESULT);
 
-            boolean newBest = m.registerTrainingResult(
-                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), Duration.ofMillis(70_000));
+            // Act
+            var bestUnchanged = activity.registerTrainingResult(Discipline.CRAWL, EXPECTED).orElseThrow();
+            TrainingResult bestInCrawl = activity.bestTrainingResultByDiscipline().get(Discipline.CRAWL);
 
-            assertFalse(newBest);
-            assertEquals(T_1_05_32, m.getBestTrainingResult(Discipline.CRAWL).time());
-            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+            // Assert
+            assertAll(
+                    () -> assertEquals(VALID_TRAINING_RESULT, bestUnchanged),
+                    () -> assertEquals(VALID_TRAINING_RESULT, bestInCrawl)
+            );
         }
 
-        @Test
         @DisplayName("Samme tid er ikke en ny bedste tid")
+        @Test
         void givenExistingTime_whenSameTime_thenOldIsKept() {
-            Member m = competitive(Discipline.CRAWL);
-            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+            // Arrange
+            final TrainingResult SAME_BUT_OLDER = VALID_TRAINING_RESULT;
+            final TrainingResult SAME_BUT_LATER = new TrainingResult(NOW, TRAINING_DATE.plusDays(1), T_1_05_32);
+            var activity = competitive(Discipline.CRAWL);
 
-            boolean newBest = m.registerTrainingResult(
-                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), T_1_05_32);
+            // Act
+            var firstIsNewBest = activity.registerTrainingResult(Discipline.CRAWL, SAME_BUT_OLDER).isEmpty();
+            var bestUnchanged = activity.registerTrainingResult(Discipline.CRAWL, SAME_BUT_LATER).orElseThrow();
+            TrainingResult bestInCrawl = activity.bestTrainingResultByDiscipline().get(Discipline.CRAWL);
 
-            assertFalse(newBest);
-            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+            // Assert
+            assertAll(
+                    () -> assertTrue(firstIsNewBest),
+                    () -> assertEquals(SAME_BUT_OLDER, bestUnchanged),
+                    () -> assertEquals(SAME_BUT_OLDER, bestInCrawl)
+            );
         }
 
-        @Test
         @DisplayName("Dato i fremtiden afvises, og intet gemmes")
+        @Test
         void givenFutureDate_whenRegistering_thenExceptionAndNothingSaved() {
-            Member m = competitive(Discipline.CRAWL);
+            var activity = competitive(Discipline.CRAWL);
 
-            assertThrows(SwimResult.FutureDateException.class,
-                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, NOW.plusDays(1), T_1_05_32));
-            assertNull(m.getBestTrainingResult(Discipline.CRAWL));
+            // Act
+            assertThrows(SwimResult.FutureDateException.class, () -> activity.registerTrainingResult(
+                    Discipline.CRAWL, new TrainingResult(NOW, NOW.plusDays(1), T_1_05_32)));
+
+            // Assert
+            assertNull(activity.bestTrainingResultByDiscipline().get(Discipline.CRAWL));
         }
     }
 }

@@ -40,6 +40,17 @@ public final class TournamentResult extends SwimResult {
     }
 
     @Override
+    public String toString() {
+        return "TournamentResult{" +
+                "date=" + date() +
+                ", time=" + time() +
+                ", discipline=" + discipline +
+                ", tournamentName='" + tournamentName + '\'' +
+                ", placement=" + placement.number() +
+                '}';
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(super.hashCode(), discipline, tournamentName, placement);
     }
