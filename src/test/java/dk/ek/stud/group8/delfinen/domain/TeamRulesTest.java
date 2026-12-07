@@ -14,10 +14,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("US9 - Vis konkurrencesvømmere fordelt i hold")
 class TeamRulesTest {
     private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
-
     private static final LocalDate JUNIOR_BIRTH_DATE = NOW.minusYears(17);
     private static final LocalDate SENIOR_BIRTH_DATE = NOW.minusYears(18);
-
     private static final MembershipType COMPETITIVE =
             new MembershipType.Active(new ActivityType.Competitive(
                     Map.of(Discipline.CRAWL, TrainingResult.NONE)));
@@ -107,7 +105,7 @@ class TeamRulesTest {
 
         @Test
         @DisplayName("Passive medlemmer og motionister vises ikke på holdene")
-        void shouldReturnNotReturnPassiveOrRecreationalMembers_whenGettingTeams() {
+        void shouldNotReturnPassiveOrRecreationalMembers_whenGettingTeams() {
             // Arrange
             MemberRegistry registry = new MemberRegistry(new Random());
             Member recreationalJunior = registry.register(NOW, NOW, "Junior", JUNIOR_BIRTH_DATE, RECREATIONAL);
