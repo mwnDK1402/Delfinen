@@ -60,10 +60,11 @@ class MemberRegistryTest {
         @Test
         void givenRegisteredMember_whenLookingUpItsId_thenSameNumberIsReturned() {
             // Act
-            Member member = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
+            Member expectedMember = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
+            var actualMember = registry.findMemberById(expectedMember.getMemberId()).orElseThrow();
 
             // Assert
-            assertEquals(member, registry.findMemberById(member.getMemberId()));
+            assertEquals(expectedMember, actualMember);
         }
     }
 

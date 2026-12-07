@@ -57,8 +57,11 @@ public final class MemberRegistry {
         return member;
     }
 
-    public Member findMemberById(MemberId id) {
-        return membersById.get(id);
+    /**
+     * @return null if no member was found
+     */
+    public Optional<Member> findMemberById(MemberId id) {
+        return Optional.ofNullable(membersById.get(id));
     }
 
     public List<Member> getMembers() {

@@ -13,15 +13,14 @@ import java.util.List;
 import java.util.Objects;
 
 public class Controller {
-    private final MemberRegistry memberRegistry;
+    private final MemberRegistry registry;
     private final DataPaths paths;
     private final DataStore store;
     private final TreasurerRules treasurerRules;
     private final TeamRules teamRules;
 
-
     public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
-        this.memberRegistry = Objects.requireNonNull(memberRegistry);
+        this.registry = Objects.requireNonNull(memberRegistry);
         this.paths = Objects.requireNonNull(paths);
         this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
@@ -38,13 +37,13 @@ public class Controller {
             String name,
             LocalDate birthDate,
             Membership membership) throws IOException {
-        Member member = memberRegistry.register(now, joinDate, name, birthDate, membership);
+        Member member = registry.register(now, joinDate, name, birthDate, membership);
         store.saveAll();
         return member;
     }
 
     public List<Member> getMembers() {
-        return memberRegistry.getMembers();
+        return registry.getMembers();
     }
 
     /**
@@ -71,12 +70,8 @@ public class Controller {
     }
 
     public void markAsPaid(MemberId id) throws IOException {
-        Member member = memberRegistry.findMemberById(id);
-
-        if (member == null) {
-            throw new IllegalArgumentException("Member not found.");
-        }
-
+        var member = registry.findMemberById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Member not found."));
         member.getMembershipFee().markAsPaid();
         store.saveAll();
     }
