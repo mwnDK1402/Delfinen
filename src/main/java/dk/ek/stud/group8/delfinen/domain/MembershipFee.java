@@ -68,7 +68,7 @@ public class MembershipFee {
     }
 
     public boolean isWithinPeriod(LocalDate date) {
-        return !date.isBefore(startDate) && !date.isAfter(endDate);
+        return !date.isBefore(startDate) && date.isBefore(endDate);
     }
 
     public LocalDate getEndDate() {
