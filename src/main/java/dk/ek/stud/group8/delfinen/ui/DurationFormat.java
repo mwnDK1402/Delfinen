@@ -1,8 +1,27 @@
 package dk.ek.stud.group8.delfinen.ui;
 
 import java.time.Duration;
+import java.util.Locale;
+import java.util.stream.Stream;
 
-public final class DurationParser {
+public final class DurationFormat {
+    /**
+     * Prints boundary values.
+     */
+    static void main() {
+        Stream.of(
+                Duration.ofMillis(0),
+                Duration.ofMillis(10),
+                Duration.ofMillis(100),
+                Duration.ofMillis(990),
+                Duration.ofMillis(1_000),
+                Duration.ofMillis(59_000),
+                Duration.ofMillis(60_000),
+                Duration.ofMillis(119_000),
+                Duration.ofSeconds(-1)
+        ).forEachOrdered(d -> System.out.println(DurationFormat.format(d)));
+    }
+
     public static Duration parse(String input) {
         if (input.isBlank()) {
             throw new InvalidFormatException(input, DurationParseError.EMPTY_INPUT);
@@ -14,6 +33,16 @@ public final class DurationParser {
         } catch (NumberFormatException | ArrayIndexOutOfBoundsException _) {
             throw new InvalidFormatException(input, DurationParseError.INVALID_FORMAT);
         }
+    }
+
+    public static String format(Duration duration) {
+        if (duration.isNegative()) {
+            throw new IllegalArgumentException("Duration must be non-negative: " + duration);
+        }
+        var minutes = duration.toMinutes();
+        var seconds = duration.toSecondsPart();
+        var centiseconds = duration.toMillisPart() / 10;
+        return String.format(Locale.ROOT, "%d:%02d.%02d", minutes, seconds, centiseconds);
     }
 
     private static long getMillis(String input) {

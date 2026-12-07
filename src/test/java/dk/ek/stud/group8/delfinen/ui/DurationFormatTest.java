@@ -1,11 +1,12 @@
 package dk.ek.stud.group8.delfinen.ui;
 
-import dk.ek.stud.group8.delfinen.ui.DurationParser.DurationParseError;
-import dk.ek.stud.group8.delfinen.ui.DurationParser.InvalidFormatException;
+import dk.ek.stud.group8.delfinen.ui.DurationFormat.DurationParseError;
+import dk.ek.stud.group8.delfinen.ui.DurationFormat.InvalidFormatException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 
@@ -13,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("US10 - Indlæsning af tidsmængder")
-final class DurationParserTest {
+final class DurationFormatTest {
     @DisplayName("Input bliver læst som tidsmængde")
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource(value = {
@@ -41,7 +42,7 @@ final class DurationParserTest {
     }, delimiter = ';')
     void shouldReturnDuration_givenInput(String input, Duration expected) {
         // Act
-        var actual = DurationParser.parse(input);
+        var actual = DurationFormat.parse(input);
 
         // Assert
         assertEquals(expected, actual);
@@ -93,7 +94,7 @@ final class DurationParserTest {
     }, delimiter = ';')
     void shouldThrowError_givenInput(String input, DurationParseError expectedError) {
         // Act
-        var e = assertThrows(InvalidFormatException.class, () -> DurationParser.parse(input));
+        var e = assertThrows(InvalidFormatException.class, () -> DurationFormat.parse(input));
 
         // Assert
         assertEquals(expectedError, e.error);
@@ -104,6 +105,24 @@ final class DurationParserTest {
     @Test
     void shouldThrowNPE_whenInputIsNull() {
         // Act + Assert
-        assertThrows(NullPointerException.class, () -> DurationParser.parse(null));
+        assertThrows(NullPointerException.class, () -> DurationFormat.parse(null));
+    }
+
+    @DisplayName("Formatet kan skrives og læses uden ændringer")
+    @ParameterizedTest()
+    @ValueSource(strings = {
+            "0:00.00",
+            "1:04.90",
+            "0:32.50",
+            "12:03.07",
+            "123:04.56"
+    })
+    void shouldRoundTrip_givenAPositiveDuration(String expected) {
+        // Act
+        var parsed = DurationFormat.parse(expected);
+        var formatted = DurationFormat.format(parsed);
+
+        // Assert
+        assertEquals(expected, formatted);
     }
 }
