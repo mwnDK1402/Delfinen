@@ -83,4 +83,54 @@ public class Controller {
     public List<Member> getSeniorTeam() {
         return teamRules.getSeniorTeam(LocalDate.now());
     }
+
+    /**
+     * @throws MemberNotFoundException       member not found
+     * @throws MemberNotCompetitiveException member not competitive
+     */
+    public Activity.Competitive findCompetitiveMember(MemberId memberId)
+            throws MemberNotFoundException, MemberNotCompetitiveException {
+        var member = registry.findMemberById(memberId)
+                .orElseThrow(() -> new MemberNotFoundException(memberId));
+        if (member.getMembership() instanceof Membership.Active(Activity.Competitive competitive)) {
+            return competitive;
+        } else {
+            throw new MemberNotCompetitiveException(member);
+        }
+    }
+
+    /**
+     * @throws IOException              file could not be saved
+     * @throws IllegalArgumentException member could not be found by ID
+     */
+    public void registerTournamentResult(MemberId memberId, TournamentResult result) throws IOException {
+        var member = registry.findMemberById(memberId)
+                .orElseThrow(() -> new MemberNotFoundException(memberId));
+        if (member.getMembership() instanceof Membership.Active(Activity.Competitive competitive)) {
+            competitive.registerTournamentResult(result);
+            store.saveAll();
+        } else {
+            throw new MemberNotCompetitiveException(member);
+        }
+    }
+
+    public static class MemberNotFoundException extends RuntimeException {
+        public final MemberId notFoundId;
+
+        public MemberNotFoundException(MemberId notFoundId) {
+            int id = notFoundId.value();
+            super("No member with ID " + id + " could be found.");
+            this.notFoundId = notFoundId;
+        }
+    }
+
+    public static class MemberNotCompetitiveException extends RuntimeException {
+        public final Member notCompetitiveMember;
+
+        public MemberNotCompetitiveException(Member notCompetitiveMember) {
+            int id = notCompetitiveMember.getMemberId().value();
+            super("Member with ID " + id + " was not competitive.");
+            this.notCompetitiveMember = notCompetitiveMember;
+        }
+    }
 }

@@ -51,6 +51,13 @@ public sealed interface Activity {
             bestTrainingResultByDiscipline.put(Objects.requireNonNull(discipline), Objects.requireNonNull(result));
         }
 
+        public void registerTournamentResult(TournamentResult result) {
+            if (!activeDisciplines.contains(result.discipline())) {
+                throw new ResultInInactiveDisciplineException(result.discipline());
+            }
+            tournamentResults.add(result);
+        }
+
         public static final class NoDisciplineException extends Member.MemberException {
             public NoDisciplineException() {
                 super("A competitive member must have at least one discipline");
