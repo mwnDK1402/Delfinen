@@ -820,6 +820,10 @@ public class UserInterface {
 
             try {
                 number = Integer.parseInt(input);
+                if (number <= 0) {
+                    terminal.println(Style.error("   ✘ Et medlemsnummer er et positivt heltal."));
+                    continue;
+                }
             } catch (NumberFormatException e) {
                 terminal.println(Style.error("   ✘ Skriv et medlemsnummer (tal)."));
                 continue;
