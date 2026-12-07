@@ -20,7 +20,7 @@ public class TreasurerRules {
         int total = 0;
 
         for (Member member : memberRegistry.getMembers()) {
-            if (member.getMembershipFee().getPaid()) {
+            if (member.getMembershipFee().isPaid()) {
                 total += member.getMembershipFee().getAmount();
             }
         }
@@ -31,7 +31,7 @@ public class TreasurerRules {
         int total = 0;
 
         for (Member member : memberRegistry.getMembers()) {
-            if (!member.getMembershipFee().getPaid()) {
+            if (!member.getMembershipFee().isPaid()) {
                 total += member.getMembershipFee().getAmount();
             }
         }

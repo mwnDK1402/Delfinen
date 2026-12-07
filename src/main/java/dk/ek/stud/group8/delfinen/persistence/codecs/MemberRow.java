@@ -13,5 +13,6 @@ public record MemberRow(
         LocalDate birthDate,
         ActivityCell type,
         Set<Discipline> activeDisciplines,
-        LocalDate joinDate) {
+        LocalDate joinDate,
+        MembershipFeeCells membershipFeeCells) {
 }

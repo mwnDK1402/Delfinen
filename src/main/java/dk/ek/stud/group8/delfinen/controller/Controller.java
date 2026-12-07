@@ -28,17 +28,15 @@ public class Controller {
         return store.loadAll(now);
     }
 
-    public void saveAll() throws IOException {
-        store.saveAll();
-    }
-
     public Member addMember(
             LocalDate now,
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
-            Membership membership) {
-        return memberRegistry.register(now, joinDate, name, birthDate, membership);
+            Membership membership) throws IOException {
+        Member member = memberRegistry.register(now, joinDate, name, birthDate, membership);
+        store.saveAll();
+        return member;
     }
 
     public List<Member> getMembers() {
@@ -68,7 +66,7 @@ public class Controller {
         return treasurerRules.calculatePaidPercentage();
     }
 
-    public void markAsPaid(MemberId id) {
+    public void markAsPaid(MemberId id) throws IOException {
         Member member = memberRegistry.findMemberById(id);
 
         if (member == null) {
@@ -76,5 +74,6 @@ public class Controller {
         }
 
         member.getMembershipFee().markAsPaid();
+        store.saveAll();
     }
 }

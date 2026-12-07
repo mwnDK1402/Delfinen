@@ -3,7 +3,6 @@ package dk.ek.stud.group8.delfinen.persistence;
 import dk.ek.stud.group8.delfinen.domain.*;
 import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
-import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -104,8 +103,9 @@ final class DataStoreTest {
             void shouldLoadSameMembers_afterSavingFile() throws IOException {
                 // Arrange
                 var members = List.of(
-                        TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE)),
-                        TestMembers.passive(2, "Isabella")
+                        TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE), false),
+                        TestMembers.passive(2, "Isabella", false),
+                        TestMembers.passive(3, "Simon", true)
                 );
 
                 // Act
@@ -122,8 +122,9 @@ final class DataStoreTest {
             void shouldHaveNoErrors_givenValidMembers() throws IOException {
                 // Arrange
                 var members = List.of(
-                        TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE)),
-                        TestMembers.passive(2, "Isabella")
+                        TestMembers.competitive(1, "Mathias", Set.of(Discipline.CRAWL, Discipline.BREASTSTROKE), false),
+                        TestMembers.passive(2, "Isabella", false),
+                        TestMembers.passive(3, "Simon", true)
                 );
 
                 // Act
@@ -192,11 +193,11 @@ final class DataStoreTest {
 
             @DisplayName("Når ét medlem har en registreringsdato i fremtiden")
             @Test
-            void shouldReportWarning_whenSingleMemberHasFutureBirthDate() throws IOException {
+            void shouldReportWarning_whenSingleMemberHasFutureJoinDate() throws IOException {
                 // Arrange
                 int memberId = 1567;
                 var memberFile = TestFiles.replaceLine(
-                        TestFiles.Members.SAMPLE, 6, "1567\tSofie Larsen\t1979-09-12\tPASSIVE\t\t2029-01-15"
+                        TestFiles.Members.SAMPLE, 6, "1567\tSofie Larsen\t1979-09-12\tPASSIVE\t\t2029-01-15\t2026-01-01\t500"
                 );
 
                 // Act
@@ -321,7 +322,7 @@ final class DataStoreTest {
                                 TestTournamentResults.of(YEAR_AGO, 89_12, Discipline.CRAWL, TestTournamentResults.TOURNAMENT_1, 1),
                                 TestTournamentResults.of(YEAR_AGO, 98_54, Discipline.BREASTSTROKE, TestTournamentResults.TOURNAMENT_1, 2),
                                 TestTournamentResults.of(NOW, 94_85, Discipline.CRAWL, TestTournamentResults.TOURNAMENT_2, 4)
-                        ))
+                        ), true)
                 );
 
                 // Act

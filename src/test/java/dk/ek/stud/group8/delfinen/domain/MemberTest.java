@@ -16,15 +16,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SuppressWarnings({"UnnecessaryLocalVariable", "ConstantValue"})
 @DisplayName("US1 - Tilføj medlemmer")
-class MemberTest {
+final class MemberTest {
     private static final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     private static final MemberId VALID_ID = new MemberId(1);
-    private static final LocalDate now = LocalDate.of(2026, 12, 4);
+    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
     private static final String VALID_NAME = "TestName";
     private static final Membership PASSIVE = new Membership.Passive();
 
-    private Member create(String name, LocalDate birth, Membership type) {
-        return new Member(now, new MemberId(1001), name, birth, type, VALID_DATE);
+    private static MembershipFee validFee(LocalDate birthDate, Membership membership) {
+        return new MembershipFee(NOW, MembershipFee.calculateFee(NOW, birthDate, membership), false);
+    }
+
+    private Member create(String name, LocalDate birthDate, Membership membership) {
+        return new Member(NOW, new MemberId(1001), name, birthDate, membership, validFee(birthDate, membership), VALID_DATE);
     }
 
     @DisplayName("Gyldig")
@@ -42,13 +46,18 @@ class MemberTest {
                 "smimon"
         })
         void shouldConstruct_whenNameIsNotBlank(String name) {
+            // Arrange
+            final var birthDate = VALID_DATE;
+            final Membership membership = PASSIVE;
+
             // Act + Assert
             assertDoesNotThrow(() -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     name,
-                    VALID_DATE,
-                    PASSIVE,
+                    birthDate,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE)
             );
         }
@@ -57,15 +66,17 @@ class MemberTest {
         @Test
         void shouldConstruct_whenBirthDateToday() {
             // Arrange
-            final var birthDate = now;
+            final var birthDate = NOW;
+            final Membership membership = PASSIVE;
 
             // Act + Assert
             assertDoesNotThrow(() -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     VALID_NAME,
                     birthDate,
-                    PASSIVE,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE)
             );
         }
@@ -74,11 +85,11 @@ class MemberTest {
         @Test
         void competitiveSwimmerWithDisciplineIsAccepted() {
             // Arrange
-            var type = new Membership.Active(new Activity.Competitive(
+            var membership = new Membership.Active(new Activity.Competitive(
                     Set.of(Discipline.CRAWL), Map.of(), List.of()));
 
             // Act + Assert
-            assertDoesNotThrow(() -> create("Flemming", VALID_DATE, type));
+        assertDoesNotThrow(() -> create("Flemming", VALID_DATE, membership));
         }
 
         @DisplayName("Skifter fra junior til senior ved 18 års fødselsdag")
@@ -185,15 +196,18 @@ class MemberTest {
         @Test
         void shouldThrow_whenNameIsNull() {
             // Arrange
-            String name = null;
+            final String name = null;
+            final LocalDate birthDate = VALID_DATE;
+            final Membership membership = PASSIVE;
 
             // Act + Assert
             assertThrows(NullPointerException.class, () -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     name,
-                    VALID_DATE,
-                    PASSIVE,
+                    birthDate,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE)
             );
         }
@@ -205,13 +219,18 @@ class MemberTest {
                 " ",
         })
         void shouldThrow_whenNameIsBlank(String name) {
+            // Arrange
+            final LocalDate birthDate = VALID_DATE;
+            final Membership membership = PASSIVE;
+
             // Act + Assert
             assertThrows(Member.BlankNameException.class, () -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     name,
-                    VALID_DATE,
-                    PASSIVE,
+                    birthDate,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE)
             );
         }
@@ -220,15 +239,18 @@ class MemberTest {
         @Test
         void shouldThrow_whenBirthDateTomorrow() {
             // Arrange
-            final var tomorrow = now.plusDays(1);
+            final var tomorrow = NOW.plusDays(1);
+            final var birthDate = tomorrow;
+            final Membership membership = PASSIVE;
 
             // Act + Assert
             assertThrows(Member.FutureBirthDateException.class, () -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     VALID_NAME,
-                    tomorrow,
-                    PASSIVE,
+                    birthDate,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE)
             );
         }
@@ -237,16 +259,20 @@ class MemberTest {
         @Test
         void shouldThrow_whenJoinDateTomorrow() {
             // Arrange
-            final var tomorrow = now.plusDays(1);
+            final var tomorrow = NOW.plusDays(1);
+            final var birthDate = VALID_DATE;
+            final Membership membership = PASSIVE;
+            final LocalDate joinDate = tomorrow;
 
             // Act + Assert
             assertThrows(Member.FutureJoinDateException.class, () -> new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     VALID_NAME,
-                    VALID_DATE,
-                    PASSIVE,
-                    tomorrow)
+                    birthDate,
+                    membership,
+                    validFee(birthDate, membership),
+                    joinDate)
             );
         }
 
@@ -270,12 +296,14 @@ class MemberTest {
         void shouldReturnAge_givenBirthDateAndCurrentDate(
                 int expectedAgeInYears, LocalDate birthDate, LocalDate currentDate) {
             // Arrange
+            final Membership membership = PASSIVE;
             Member member = new Member(
-                    now,
+                    NOW,
                     VALID_ID,
                     VALID_NAME,
                     birthDate,
-                    PASSIVE,
+                    membership,
+                    validFee(birthDate, membership),
                     VALID_DATE);
 
             // Act

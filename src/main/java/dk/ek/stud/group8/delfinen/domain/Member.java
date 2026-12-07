@@ -22,6 +22,7 @@ public final class Member {
             String name,
             LocalDate birthDate,
             Membership membership,
+            MembershipFee membershipFee,
             LocalDate joinDate) throws
             BlankNameException, FutureBirthDateException, FutureJoinDateException {
         if (name.isBlank()) {
@@ -41,7 +42,7 @@ public final class Member {
         this.birthDate = Objects.requireNonNull(birthDate);
         this.membership = Objects.requireNonNull(membership);
         this.joinDate = Objects.requireNonNull(joinDate);
-        this.membershipFee = new MembershipFee(now, this);
+        this.membershipFee = Objects.requireNonNull(membershipFee);
     }
 
     @Override
@@ -51,19 +52,20 @@ public final class Member {
         return Objects.equals(memberId, member.memberId)
                 && Objects.equals(name, member.name)
                 && Objects.equals(birthDate, member.birthDate)
+                && Objects.equals(joinDate, member.joinDate)
                 && Objects.equals(membership, member.membership)
-                && Objects.equals(joinDate, member.joinDate);
+                && Objects.equals(membershipFee, member.membershipFee);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(memberId, name, birthDate, membership, joinDate);
+        return Objects.hash(memberId, name, birthDate, joinDate, membership, membershipFee);
     }
 
     @Override
     public String toString() {
         return "Member{" +
-                "memberId=" + memberId +
+                "memberId=" + memberId.value() +
                 ", name='" + name + '\'' +
                 '}';
     }
@@ -81,7 +83,7 @@ public final class Member {
     }
 
     public int getAgeInYears(LocalDate now) {
-        return birthDate.until(Objects.requireNonNull(now)).getYears();
+        return Age.inYears(now, birthDate);
     }
 
     public boolean isPassive() {
@@ -89,9 +91,7 @@ public final class Member {
     }
 
     public Seniority getSeniority(LocalDate now) {
-        return getAgeInYears(Objects.requireNonNull(now)) >= 18
-                ? Seniority.SENIOR
-                : Seniority.JUNIOR;
+        return Seniority.fromAge(getAgeInYears(now));
     }
 
     public Membership getMembership() {
@@ -156,3 +156,4 @@ public final class Member {
         }
     }
 }
+
