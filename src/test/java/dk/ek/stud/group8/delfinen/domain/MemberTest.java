@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -311,6 +312,117 @@ final class MemberTest {
 
             // Assert
             assertEquals(expectedAgeInYears, age);
+        }
+    }
+
+    @Nested
+    @DisplayName("Registrér træningstid")
+    class TrainingTimes {
+        private static final LocalDate TRAINING_DATE = LocalDate.of(2025, 11, 20);
+        private static final Duration T_1_05_32 = Duration.ofMillis(65_320);
+
+        private Member competitive(Discipline... disciplines) {
+            return create("Svømmer", VALID_DATE,
+                    new Membership.Active(new Activity.Competitive(Set.of(disciplines))));
+        }
+
+        @Test
+        @DisplayName("Motionist kan ikke få registreret en træningstid")
+        void givenRecreational_whenRegisteringTime_thenIllegalArgumentException() {
+            Member m = create("Motionist", VALID_DATE,
+                    new Membership.Active(new Activity.Recreational()));
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32));
+        }
+
+        @Test
+        @DisplayName("Passivt medlem kan ikke få registreret en træningstid")
+        void givenPassive_whenRegisteringTime_thenIllegalArgumentException() {
+            Member m = create("Passiv", VALID_DATE, new Membership.Passive());
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32));
+        }
+
+        @Test
+        @DisplayName("Svømmer aktiv i crawl og rygcrawl har kun de to discipliner")
+        void givenCrawlAndBackcrawl_whenGettingDisciplines_thenOnlyThoseTwo() {
+            Member m = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
+
+            assertEquals(Set.of(Discipline.CRAWL, Discipline.BACKCRAWL), m.getDisciplines());
+        }
+
+        @Test
+        @DisplayName("Tid i en disciplin svømmeren ikke er aktiv i afvises, og intet gemmes")
+        void givenInactiveDiscipline_whenRegisteringTime_thenExceptionAndNothingSaved() {
+            Member m = competitive(Discipline.CRAWL, Discipline.BACKCRAWL);
+
+            assertThrows(Activity.Competitive.ResultInInactiveDisciplineException.class,
+                    () -> m.registerTrainingResult(NOW, Discipline.BUTTERFLY, TRAINING_DATE, T_1_05_32));
+            assertNull(m.getBestTrainingResult(Discipline.BUTTERFLY));
+        }
+
+        @Test
+        @DisplayName("Første tid i crawl bliver bedste tid")
+        void givenNoTimeInCrawl_whenRegistering_thenItBecomesBest() {
+            Member m = competitive(Discipline.CRAWL);
+
+            boolean newBest = m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+
+            assertTrue(newBest);
+            assertEquals(T_1_05_32, m.getBestTrainingResult(Discipline.CRAWL).time());
+            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+        }
+
+        @Test
+        @DisplayName("Hurtigere tid erstatter den gamle")
+        void givenExistingTime_whenFasterTime_thenNewBest() {
+            Member m = competitive(Discipline.CRAWL);
+            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+
+            boolean newBest = m.registerTrainingResult(
+                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), Duration.ofMillis(64_000));
+
+            assertTrue(newBest);
+            assertEquals(Duration.ofMillis(64_000), m.getBestTrainingResult(Discipline.CRAWL).time());
+        }
+
+        @Test
+        @DisplayName("Langsommere tid beholder den gamle")
+        void givenExistingTime_whenSlowerTime_thenOldIsKept() {
+            Member m = competitive(Discipline.CRAWL);
+            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+
+            boolean newBest = m.registerTrainingResult(
+                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), Duration.ofMillis(70_000));
+
+            assertFalse(newBest);
+            assertEquals(T_1_05_32, m.getBestTrainingResult(Discipline.CRAWL).time());
+            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+        }
+
+        @Test
+        @DisplayName("Samme tid er ikke en ny bedste tid")
+        void givenExistingTime_whenSameTime_thenOldIsKept() {
+            Member m = competitive(Discipline.CRAWL);
+            m.registerTrainingResult(NOW, Discipline.CRAWL, TRAINING_DATE, T_1_05_32);
+
+            boolean newBest = m.registerTrainingResult(
+                    NOW, Discipline.CRAWL, TRAINING_DATE.plusDays(1), T_1_05_32);
+
+            assertFalse(newBest);
+            assertEquals(TRAINING_DATE, m.getBestTrainingResult(Discipline.CRAWL).date());
+        }
+
+        @Test
+        @DisplayName("Dato i fremtiden afvises, og intet gemmes")
+        void givenFutureDate_whenRegistering_thenExceptionAndNothingSaved() {
+            Member m = competitive(Discipline.CRAWL);
+
+            assertThrows(SwimResult.FutureDateException.class,
+                    () -> m.registerTrainingResult(NOW, Discipline.CRAWL, NOW.plusDays(1), T_1_05_32));
+            assertNull(m.getBestTrainingResult(Discipline.CRAWL));
         }
     }
 }

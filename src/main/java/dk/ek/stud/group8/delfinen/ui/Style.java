@@ -3,6 +3,7 @@ package dk.ek.stud.group8.delfinen.ui;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -48,6 +49,11 @@ public final class Style {
     public static String bold(String text) { return paint(BOLD, text); }
 
     public static String getBreadcrumbChevron() { return BREADCRUMB_CHEVRON; }
+
+    public static String format(Duration d) {
+        long hundredths = d.toMillis() / 10;
+        return String.format("%d:%02d.%02d", hundredths / 6000, (hundredths % 6000) / 100, hundredths % 100);
+    }
 
     public static String money(int amount) {
         return MONEY.format(amount) + " kr.";

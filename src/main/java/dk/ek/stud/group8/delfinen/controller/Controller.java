@@ -8,9 +8,11 @@ import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class Controller {
     private final MemberRegistry registry;
@@ -19,8 +21,8 @@ public class Controller {
     private final TreasurerRules treasurerRules;
     private final TeamRules teamRules;
 
-    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
-        this.registry = Objects.requireNonNull(memberRegistry);
+    public Controller(MemberRegistry registry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
+        this.registry = Objects.requireNonNull(registry);
         this.paths = Objects.requireNonNull(paths);
         this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
@@ -44,6 +46,33 @@ public class Controller {
 
     public List<Member> getMembers() {
         return registry.getMembers();
+    }
+
+    public List<Member> getCompetitiveSwimmers() {
+        return registry.getCompetitiveSwimmers();
+    }
+
+    public Set<Discipline> getDisciplines(MemberId id) {
+        Member member = registry.findMemberById(id);
+        if (member == null) {
+            return Set.of();
+        } else {
+            return member.getDisciplines();
+        }
+    }
+
+    public boolean registerTrainingResult(MemberId id, Discipline discipline,
+                                          LocalDate date, Duration time) {
+        Member member = registry.findMemberById(id);
+        if (member == null) {
+            throw new IllegalArgumentException("Medlemmet findes ikke");
+        }
+        boolean newBest = member.registerTrainingResult(LocalDate.now(), discipline, date, time);
+        return newBest;
+    }
+
+    public TrainingResult getBestTrainingResult(Member member, Discipline discipline) {
+        return member.getBestTrainingResult(discipline);
     }
 
     /**

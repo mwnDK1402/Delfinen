@@ -125,16 +125,17 @@ public class UserInterface {
             var competitiveMembers = controller.getMembers().stream().filter(Member::isCompetitive).toList();
             printHeader("Træner", "Registrér konkurrenceresultater", competitiveMembers.size() + " konkurrencesvømmere");
             terminal.println();
-            terminal.println(Style.menuItem("1", "Registrer træningsresultater", ""));
-            terminal.println(Style.menuItem("2", "Registrer stævneresultater", ""));
+            terminal.println(Style.menuItem("1", "Registrér ny træningstid", ""));
+            terminal.println(Style.menuItem("2", "Registrér stævneresultat", ""));
             terminal.println(Style.menuItem("3", "Se juniorhold", ""));
             terminal.println(Style.menuItem("4", "Se seniorhold", ""));
+            terminal.println();
             terminal.println(Style.menuItem("0", "← Tilbage", ""));
             terminal.println();
 
             int choice = readInt("> Valg: ");
             switch (choice) {
-                case 1 -> terminal.println("Metode mangler");
+                case 1 -> registerTrainingResult();
                 case 2 -> registerTournamentResults(competitiveMembers);
                 case 3 -> showJuniorTeam();
                 case 4 -> showSeniorTeam();
@@ -223,7 +224,7 @@ public class UserInterface {
 
     private TournamentResult askTournamentResult(Activity.Competitive competitive) {
         var tournament = askTournament();
-        var date = readPastOrPresentDate("> Dato: ");
+        var date = askForPastDate();
         var discipline = askDiscipline("> Vælg: ", competitive);
         var swimTime = readSwimTime("> Tid: ");
         var placement = readPlacement("> Placering: ");
@@ -613,17 +614,6 @@ public class UserInterface {
         }
     }
 
-    private LocalDate readPastOrPresentDate(String prompt) {
-        while (true) {
-            LocalDate date = readDate(prompt);
-            if (date.isAfter(LocalDate.now())) {
-                terminal.println("Dato kan ikke ligge i fremtiden.");
-            } else {
-                return date;
-            }
-        }
-    }
-
     private boolean readBoolean(String prompt) {
         while (true) {
             terminal.print(prompt);
@@ -761,12 +751,12 @@ public class UserInterface {
 
     private void registerTrainingResult() {
         List<Member> swimmers = controller.getCompetitiveSwimmers();
-        terminal.println(Style.statusLineTwo(Style.bold("TRÆNER" + Style.getBreadcrumbChevron() + "REGISTRÉR TRÆNINGSTID"), "(skriv 0 for at annullere)"));
+        terminal.println("");
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg svømmer"), ""));
         terminal.println(Style.divider());
         terminal.println();
-        terminal.println(Style.helperTextForm("Brug fornavn og efternavn, som det skal stå på medlemskortet"));
         if(swimmers.isEmpty()) {
-            terminal.println("Der er ingen konkurrencesvømmere endnu.");
+            terminal.println("   ✘ Der er ingen konkurrencesvømmere endnu.");
             return;
         }
 
@@ -774,48 +764,66 @@ public class UserInterface {
             terminal.println("  " + m.getMemberId().value() + " " + m.getName());
         }
 
+        terminal.println("");
         Member swimmer = askForSwimmer(swimmers);
+        terminal.println(Style.success("   ✔ " + swimmer.getName() + " - " + swimmer.getSeniority(LocalDate.now())));
+        terminal.println("");
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg disciplin"), ""));
+        terminal.println(Style.divider());
 
         List<Discipline> options = new ArrayList<>(swimmer.getDisciplines());
 
         for (int i = 0; i < options.size(); i++) {
             terminal.println("  " + (i + 1) + ". " + options.get(i).getDisplayName());
         }
+        terminal.println("");
 
-        Discipline discipline = options.get(askForNumber("Disciplin: ", options.size()) - 1);
+        Discipline discipline = options.get(askForNumber("> Vælg disciplin: ", options.size()) - 1);
+        terminal.println(Style.success("   ✔ " + discipline.getDisplayName()));
+        terminal.println();
 
-        SwimTime time = askForTime();
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast træningstid"), ""));
+        terminal.println(Style.divider());
+        Duration time = askForTime();
+        terminal.println(Style.success("   ✔ Tid godkendt\n"));
+
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast dato"), ""));
+        terminal.println(Style.divider());
         LocalDate date = askForPastDate();
+        terminal.println(Style.success("   ✔ Tid godkendt\n"));
 
-        TrainingOutcome outcome = controller.registerTrainingResult(swimmer.getMemberId(), discipline, time, date);
-        String name = discipline.getDisplayName().toLowerCase();
-
-        if (outcome == TrainingOutcome.NEW_BEST) {
-            terminal.println(Style.success("Træningstid registreret: " + time + " i " + name));
-        } else {
-            TrainingRecord best = controller.getBest(swimmer.getMemberId(), discipline);
-            terminal.println(Style.warning("Ikke bedre end den bedste tid (" + best.time() + "). Den gamle tid beholdes."));
+        try {
+            boolean newBest = controller.registerTrainingResult(swimmer.getMemberId(), discipline, date, time);
+            String name = discipline.getDisplayName().toLowerCase();
+            if (newBest) {
+                terminal.println(Style.success("Træningstid registreret: " + Style.format(time) + " i " + name));
+            } else {
+                TrainingResult best = controller.getBestTrainingResult(swimmer, discipline);
+                terminal.println(Style.warning("   ✘ Ikke bedre end sidste tid (" + Style.format(best.time()) + "). Den gamle tid beholdes."));
+            }
+        } catch (RuntimeException e) {
+            terminal.println(Style.error(e.getMessage()));
         }
     }
 
-    private SwimTime askForTime() {
+    private Duration askForTime() {
         while (true) {
             terminal.print("> Indtast tid (m:ss.hh): ");
             try {
                 return InputParser.parseTime(terminal.readLine());
             } catch (IllegalArgumentException e) {
-                terminal.println(Style.error(e.getMessage()));
+                terminal.println(Style.error("   ✘ " + e.getMessage()));
             }
         }
     }
 
     private LocalDate askForPastDate() {
         while (true) {
-            terminal.print("Indtast dato (dd-mm-åååå): ");
+            terminal.print("> Indtast dato (dd-mm-åååå): ");
             try {
                 return InputParser.parseDate(terminal.readLine(), LocalDate.now());
             } catch (IllegalArgumentException e) {
-                terminal.println(Style.error(e.getMessage()));
+                terminal.println(Style.error("   ✘ " + e.getMessage()));
             }
         }
     }
@@ -832,20 +840,20 @@ public class UserInterface {
             } catch (NumberFormatException e) {
                 // falder igennem til fejlbeskeden
             }
-            terminal.println(Style.error("Skriv et tal fra 1 til " + max + "."));
+            terminal.println(Style.error("   ✘ Skriv et tal fra 1 til " + max + "."));
         }
     }
 
     private Member askForSwimmer(List<Member> swimmers) {
         while (true) {
-            terminal.print("Indtast medlemsnummer: ");
+            terminal.print("> Indtast medlemsnummer: ");
             String input = terminal.readLine().trim();
-
             int number;
+
             try {
                 number = Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                terminal.println(Style.error("Skriv et medlemsnummer (tal)."));
+                terminal.println(Style.error("   ✘ Skriv et medlemsnummer (tal)."));
                 continue;
             }
 
@@ -855,7 +863,7 @@ public class UserInterface {
                 }
             }
 
-            terminal.println(Style.error("Nummer " + number + " er ikke en konkurrencesvømmer. Vælg en fra listen"));
+            terminal.println(Style.error("   ✘ Nummer " + number + " er ikke en konkurrencesvømmer. Vælg en fra listen"));
         }
     }
 }

@@ -1,7 +1,9 @@
 package dk.ek.stud.group8.delfinen.domain;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Set;
 
 public final class Member {
     private final MemberId memberId;
@@ -113,6 +115,39 @@ public final class Member {
     public boolean isCompetitive() {
         return membership instanceof Membership.Active(Activity activity)
                 && activity instanceof Activity.Competitive;
+    }
+
+    public Set<Discipline> getDisciplines() {
+        if (membership instanceof Membership.Active(Activity activity)
+        && activity instanceof Activity.Competitive competitive) {
+            return competitive.activeDisciplines();
+        }
+        return Set.of();
+    }
+
+    public boolean registerTrainingResult(LocalDate now, Discipline discipline,
+                                          LocalDate date, Duration time) {
+        if (membership instanceof Membership.Active(Activity activity)
+                && activity instanceof Activity.Competitive competitive) {
+
+            TrainingResult result = new TrainingResult(now, date, time);
+            TrainingResult current = competitive.bestTrainingResultByDiscipline().get(discipline);
+
+            boolean isNewBest = current == null || time.compareTo(current.time()) < 0;
+            if (isNewBest) {
+                competitive.registerTrainingResult(discipline, result);   // hans metode, uændret
+            }
+            return isNewBest;
+        }
+        throw new IllegalArgumentException("Kun konkurrencesvømmere kan have træningstider");
+    }
+
+    public TrainingResult getBestTrainingResult(Discipline discipline) {
+        if (membership instanceof Membership.Active(Activity activity)
+                && activity instanceof Activity.Competitive competitive) {
+            return competitive.bestTrainingResultByDiscipline().get(discipline);
+        }
+        return null;
     }
 
     public static sealed abstract class MemberException extends RuntimeException permits

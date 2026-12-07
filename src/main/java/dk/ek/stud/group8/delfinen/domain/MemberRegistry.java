@@ -68,6 +68,16 @@ public final class MemberRegistry {
         return new ArrayList<>(membersById.values());
     }
 
+    public List<Member> getCompetitiveSwimmers() {
+        List<Member> result = new ArrayList<>();
+        for (Member m : membersById.values()) {
+            if (m.isCompetitive()) {
+                result.add(m);
+            }
+        }
+        return result;
+    }
+
     private MemberId nextId() {
         var range = IdRange.forMemberCount(membersById.size());
 
