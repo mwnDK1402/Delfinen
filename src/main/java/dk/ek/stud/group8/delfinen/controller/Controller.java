@@ -7,6 +7,7 @@ import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -50,7 +51,7 @@ public class Controller {
      * @return true if all succeeded
      */
     public boolean backUp() {
-        return DataBackup.backUpFiles(paths.members(), paths.trainingResults());
+        return DataBackup.backUpFiles(paths.all().toArray(Path[]::new));
     }
 
     public int getTotalExpectedIncome() {
