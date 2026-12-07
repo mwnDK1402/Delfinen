@@ -14,11 +14,13 @@ public class Controller {
     private final MemberRegistry memberRegistry;
     private final DataStorage storage;
     private final TreasurerRules treasurerRules;
+    private final TeamRules teamRules;
 
-    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules) {
+    public Controller(MemberRegistry memberRegistry, DataStorage storage, TreasurerRules treasurerRules, TeamRules teamRules) {
         this.memberRegistry = Objects.requireNonNull(memberRegistry);
         this.storage = Objects.requireNonNull(storage);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
+        this.teamRules = Objects.requireNonNull(teamRules);
     }
 
     public void loadAll(LocalDate now) throws IOException {
@@ -81,5 +83,13 @@ public class Controller {
         }
 
         member.getMembershipFee().markAsPaid();
+    }
+
+    public List<Member> getJuniorTeam() {
+        return teamRules.getJuniorTeam();
+    }
+
+    public List<Member> getSeniorTeam() {
+        return teamRules.getSeniorTeam();
     }
 }

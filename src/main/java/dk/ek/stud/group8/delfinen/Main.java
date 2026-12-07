@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.MemberRegistry;
+import dk.ek.stud.group8.delfinen.domain.TeamRules;
 import dk.ek.stud.group8.delfinen.persistence.DataStorage;
 import dk.ek.stud.group8.delfinen.persistence.ExampleData;
 import dk.ek.stud.group8.delfinen.domain.TreasurerRules;
@@ -23,7 +24,8 @@ public class Main {
         MemberRegistry memberRegistry = new MemberRegistry(new Random());
         DataStorage dataStorage = new DataStorage(memberRegistry, DATA_DIR);
         TreasurerRules treasurerRules = new TreasurerRules(memberRegistry);
-        Controller controller = new Controller(memberRegistry, dataStorage, treasurerRules);
+        TeamRules teamRules = new TeamRules(memberRegistry);
+        Controller controller = new Controller(memberRegistry, dataStorage, treasurerRules, teamRules);
         Terminal terminal = new SystemTerminal(System.in, System.out);
         UserInterface ui = new UserInterface(terminal, controller);
         ui.start();

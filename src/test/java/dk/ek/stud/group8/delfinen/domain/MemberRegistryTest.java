@@ -80,7 +80,8 @@ class MemberRegistryTest {
 
             DataStorage storage = new DataStorage(registry, tempDir);
             TreasurerRules treasurerRules = new TreasurerRules(registry);
-            controller = new Controller(registry, storage, treasurerRules);
+            TeamRules teamRules = new TeamRules(registry);
+            controller = new Controller(registry, storage, treasurerRules, teamRules);
             controller.loadAll(NOW);
         }
 

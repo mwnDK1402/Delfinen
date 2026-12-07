@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ControllerTest {
     MemberRegistry memberRegistry;
     TreasurerRules treasurerRules;
+    TeamRules teamRules;
     Controller controller;
 
     final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
@@ -31,8 +32,10 @@ class ControllerTest {
     void setUp() {
         memberRegistry = new MemberRegistry(new Random());
         treasurerRules = new TreasurerRules(memberRegistry);
+        teamRules = new TeamRules(memberRegistry);
+
         DataStorage storage = new DataStorage(memberRegistry, dataDir);
-        controller = new Controller(memberRegistry, storage, treasurerRules);
+        controller = new Controller(memberRegistry, storage, treasurerRules, teamRules);
     }
 
     @Nested
