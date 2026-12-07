@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,11 +17,10 @@ class TeamRulesTest {
     private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
     private static final LocalDate JUNIOR_BIRTH_DATE = NOW.minusYears(17);
     private static final LocalDate SENIOR_BIRTH_DATE = NOW.minusYears(18);
-    private static final MembershipType COMPETITIVE =
-            new MembershipType.Active(new ActivityType.Competitive(
-                    Map.of(Discipline.CRAWL, TrainingResult.NONE)));
-    private static final MembershipType RECREATIONAL = new MembershipType.Active(new ActivityType.Recreational());
-    private static final MembershipType PASSIVE = new MembershipType.Passive();
+    private static final Membership COMPETITIVE =
+            new Membership.Active(new Activity.Competitive(Set.of(Discipline.CRAWL), Map.of(), List.of()));
+    private static final Membership RECREATIONAL = new Membership.Active(new Activity.Recreational());
+    private static final Membership PASSIVE = new Membership.Passive();
 
 
     @DisplayName("Juniorhold")
@@ -101,7 +101,7 @@ class TeamRulesTest {
 
     @DisplayName("Medlemskategorier")
     @Nested
-    class MembershipTypes {
+    class Memberships {
 
         @Test
         @DisplayName("Passive medlemmer og motionister vises ikke på holdene")
