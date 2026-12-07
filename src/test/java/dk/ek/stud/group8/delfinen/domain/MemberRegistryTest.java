@@ -1,9 +1,10 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
+import dk.ek.stud.group8.delfinen.fixture.SequentialRandomGenerator;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStore;
-import dk.ek.stud.group8.delfinen.persistence.TestFiles;
+import dk.ek.stud.group8.delfinen.fixture.TestFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,7 +16,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 

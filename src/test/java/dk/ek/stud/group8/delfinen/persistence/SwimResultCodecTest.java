@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.stream.Stream;
 
-import static dk.ek.stud.group8.delfinen.persistence.TestDates.*;
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -163,7 +163,7 @@ final class SwimResultCodecTest {
             private static Stream<Arguments> validRows() {
                 return Stream.of(
                         Arguments.of(1, Discipline.CRAWL, YEAR_AGO, 100_00, summerTournament, 4),
-                        Arguments.of(2, Discipline.BACKCRAWL, TWENTY_YEARS_AGO, 1, winterTournament, 1),
+                        Arguments.of(2, Discipline.BACKCRAWL, EIGHTEEN_YEARS_AGO, 1, winterTournament, 1),
                         Arguments.of(3, Discipline.BREASTSTROKE, NOW, 60_12, winterTournament, 1),
                         Arguments.of(4, Discipline.BUTTERFLY, YEAR_AGO, 77_89, summerTournament, 7)
                 );

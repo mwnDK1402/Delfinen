@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.domain;
+package dk.ek.stud.group8.delfinen.fixture;
 
 import java.util.random.RandomGenerator;
 

@@ -3,6 +3,7 @@ package dk.ek.stud.group8.delfinen.persistence;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 import dk.ek.stud.group8.delfinen.domain.Membership;
 import dk.ek.stud.group8.delfinen.domain.MembershipFee;
+import dk.ek.stud.group8.delfinen.fixture.TestDates;
 import dk.ek.stud.group8.delfinen.persistence.codecs.ActivityCell;
 import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
 import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRowCodec;

@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.fixture;
 
 public final class TestFiles {
     public static String replaceLine(String file, int lineNo, String newLine) {

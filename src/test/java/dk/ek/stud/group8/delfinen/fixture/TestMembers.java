@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.fixture;
 
 import dk.ek.stud.group8.delfinen.domain.*;
 
@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static dk.ek.stud.group8.delfinen.persistence.TestDates.NOW;
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.NOW;
 
-final class TestMembers {
-    static Member passive(int id, String name, boolean paid) {
+public final class TestMembers {
+    public static Member passive(int id, String name, boolean paid) {
         Membership membership = new Membership.Passive();
         LocalDate birthDate = LocalDate.of(2002, 5, 6);
         MembershipFee fee = new MembershipFee(NOW, MembershipFee.calculateFee(NOW, birthDate, membership), paid);
@@ -20,7 +20,7 @@ final class TestMembers {
                 membership, fee, NOW);
     }
 
-    static Member competitive(int id, String name, Set<Discipline> activeDisciplines, boolean paid) {
+    public static Member competitive(int id, String name, Set<Discipline> activeDisciplines, boolean paid) {
         LocalDate birthDate = LocalDate.of(1999, 2, 14);
         Membership membership = new Membership.Active(
                 new Activity.Competitive(
@@ -39,7 +39,7 @@ final class TestMembers {
                 NOW);
     }
 
-    static Member competitive(int id, String name, List<TournamentResult> tournamentResults, boolean paid) {
+    public static Member competitive(int id, String name, List<TournamentResult> tournamentResults, boolean paid) {
         LocalDate birthDate = LocalDate.of(1999, 2, 14);
         var activeDisciplines = tournamentResults.stream()
                 .map(TournamentResult::discipline)
@@ -59,5 +59,12 @@ final class TestMembers {
                 membership,
                 fee,
                 NOW);
+    }
+
+    public static void registerAllAges(MemberRegistry registry, String name, Membership membership) {
+        registry.register(TestDates.NOW, TestDates.YEAR_AGO, name, TestDates.SEVENTEEN_YEARS_AGO, membership);
+        registry.register(TestDates.NOW, TestDates.YEAR_AGO, name, TestDates.EIGHTEEN_YEARS_AGO, membership);
+        registry.register(TestDates.NOW, TestDates.YEAR_AGO, name, TestDates.FIFTY_NINE_YEARS_AGO, membership);
+        registry.register(TestDates.NOW, TestDates.YEAR_AGO, name, TestDates.SIXTY_YEARS_AGO, membership);
     }
 }

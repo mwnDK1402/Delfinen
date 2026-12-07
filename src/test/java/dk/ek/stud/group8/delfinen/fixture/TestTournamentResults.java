@@ -1,4 +1,4 @@
-package dk.ek.stud.group8.delfinen.persistence;
+package dk.ek.stud.group8.delfinen.fixture;
 
 
 import dk.ek.stud.group8.delfinen.domain.Discipline;
@@ -8,10 +8,10 @@ import dk.ek.stud.group8.delfinen.domain.TournamentResult;
 import java.time.Duration;
 import java.time.LocalDate;
 
-import static dk.ek.stud.group8.delfinen.persistence.TestDates.NOW;
-import static dk.ek.stud.group8.delfinen.persistence.TestDates.YEAR_AGO;
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.NOW;
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.YEAR_AGO;
 
-final class TestTournamentResults {
+public final class TestTournamentResults {
     public static final String TOURNAMENT_1 = "Sjællandsmesterskaberne";
     public static final String TOURNAMENT_2 = "Københavns Forårsstævne";
     public static final String TOURNAMENT_3 = "Amager Open";

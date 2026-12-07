@@ -1,6 +1,10 @@
 package dk.ek.stud.group8.delfinen.persistence;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.fixture.SequentialRandomGenerator;
+import dk.ek.stud.group8.delfinen.fixture.TestFiles;
+import dk.ek.stud.group8.delfinen.fixture.TestMembers;
+import dk.ek.stud.group8.delfinen.fixture.TestTournamentResults;
 import dk.ek.stud.group8.delfinen.persistence.DataStore.LoadWarnings;
 import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.ui.WarningRenderer;
@@ -19,7 +23,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.*;
 
-import static dk.ek.stud.group8.delfinen.persistence.TestDates.YEAR_AGO;
+import static dk.ek.stud.group8.delfinen.fixture.TestDates.YEAR_AGO;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US14 - Filhåndtering af medlemmer")
