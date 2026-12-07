@@ -1,16 +1,18 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
+import dk.ek.stud.group8.delfinen.fixture.SequentialRandomGenerator;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,18 +26,18 @@ class ControllerTest {
     final LocalDate VALID_DATE = LocalDate.of(2002, 5, 6);
     final LocalDate now = LocalDate.of(2026, 1, 1);
     final String VALID_NAME = "TestName";
-    final MembershipType PASSIVE = new MembershipType.Passive();
+    final Membership PASSIVE = new Membership.Passive();
     @TempDir
     private Path dataDir;
 
     @BeforeEach
     void setUp() {
-        memberRegistry = new MemberRegistry(new Random());
+        memberRegistry = new MemberRegistry(new SequentialRandomGenerator());
+        var dataPaths = DataPaths.inDirectory(dataDir);
+        DataStore storage = new DataStore(memberRegistry, dataDir);
         treasurerRules = new TreasurerRules(memberRegistry);
         teamRules = new TeamRules(memberRegistry);
-
-        DataStorage storage = new DataStorage(memberRegistry, dataDir);
-        controller = new Controller(memberRegistry, storage, treasurerRules, teamRules);
+        controller = new Controller(memberRegistry, dataPaths, storage, treasurerRules, teamRules);
     }
 
     @Nested
@@ -49,13 +51,13 @@ class ControllerTest {
 
             for (int i = 0; i < 100; i++) {
 
-                MembershipType membershipType;
+                Membership membershipType;
 
                 if (i < 50) {
                     membershipType = PASSIVE;
                 } else {
-                    membershipType = new MembershipType.Active(
-                            new ActivityType.Recreational());
+                    membershipType = new Membership.Active(
+                            new Activity.Recreational());
                 }
                 Member member = memberRegistry.register(
                         now,
@@ -93,7 +95,7 @@ class ControllerTest {
     class MembershipFeeStatus {
         @DisplayName("Markerer et medlems kontingent som betalt")
         @Test
-        void shouldMarkMembershipFeeAsPaid() {
+        void shouldMarkMembershipFeeAsPaid() throws IOException {
             // Arrange
             Member member = memberRegistry.register(
                     now,
@@ -106,12 +108,12 @@ class ControllerTest {
             controller.markAsPaid(member.getMemberId());
 
             // Assert
-            assertTrue(member.getMembershipFee().getPaid());
+            assertTrue(member.getMembershipFee().isPaid());
         }
 
         @DisplayName("Forhindrer registrering af kontingent, der allerede er betalt")
         @Test
-        void shouldThrowException_whenMarkingAlreadyPaidMembershipFee() {
+        void shouldThrowException_whenMarkingAlreadyPaidMembershipFee() throws IOException {
             // Arrange
             Member member = memberRegistry.register(
                     now,

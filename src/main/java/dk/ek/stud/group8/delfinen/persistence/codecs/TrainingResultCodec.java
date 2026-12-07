@@ -1,0 +1,59 @@
+package dk.ek.stud.group8.delfinen.persistence.codecs;
+
+import dk.ek.stud.group8.delfinen.domain.Discipline;
+import dk.ek.stud.group8.delfinen.domain.MemberId;
+import dk.ek.stud.group8.delfinen.domain.TrainingResult;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+public final class TrainingResultCodec {
+    private static final List<String> HEADER_COLUMNS = List.of(
+            "memberId",
+            "discipline",
+            "bestResultDate",
+            "bestResultTime"
+    );
+
+    public static String header() {
+        return String.join(DsvConfig.COLUMN_DELIMITER, HEADER_COLUMNS);
+    }
+
+    public static String encode(TrainingResultRow row) {
+        var idCell = String.valueOf(row.memberId().value());
+        var disciplineCell = row.discipline().name();
+        var bestResultDateCell = DateCodec.encode(row.bestResult().date());
+        var bestResultTimeCell = DurationCodec.encode(row.bestResult().time());
+
+        return String.join(DsvConfig.COLUMN_DELIMITER,
+                idCell,
+                disciplineCell,
+                bestResultDateCell,
+                bestResultTimeCell);
+    }
+
+    /**
+     * @throws IllegalArgumentException when any cell is invalid
+     * @throws DateTimeParseException   when a {@link LocalDate} cell is invalid
+     */
+    public static TrainingResultRow decode(LocalDate now, int lineNo, String row) throws
+            IllegalArgumentException, DateTimeParseException {
+        var cells = row.split(DsvConfig.COLUMN_DELIMITER, -1);
+        if (cells.length != HEADER_COLUMNS.size()) {
+            throw new IllegalArgumentException("Wrong number of columns in row: " + row);
+        }
+
+        String idCell = cells[0];
+        String disciplineCell = cells[1];
+        String bestResultDateCell = cells[2];
+        String bestResultTimeCell = cells[3];
+
+        var id = new MemberId(Integer.parseInt(idCell));
+        var discipline = Discipline.valueOf(disciplineCell);
+        var bestResultDate = DateCodec.decode(bestResultDateCell);
+        var bestResultTime = DurationCodec.decode(bestResultTimeCell);
+
+        return new TrainingResultRow(lineNo, id, discipline, new TrainingResult(now, bestResultDate, bestResultTime));
+    }
+}

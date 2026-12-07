@@ -6,14 +6,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
+import java.util.Objects;
 
 public final class ExampleData {
-    static final List<String> SEED_FILES = List.of("medlemmer.tsv", "resultater.tsv");
     private final Path dataDirectory;
+    private final DataPaths paths;
 
     public ExampleData(Path dataDirectory) {
-        this.dataDirectory = dataDirectory;
+        this.dataDirectory = Objects.requireNonNull(dataDirectory);
+        paths = DataPaths.inDirectory(dataDirectory);
     }
 
     static void main() throws IOException {
@@ -32,12 +33,13 @@ public final class ExampleData {
     }
 
     private void seed() throws IOException {
-        for (String fileName : SEED_FILES) {
+        for (Path path : paths.all()) {
+            var fileName = path.getFileName().toString();
             try (InputStream in = ExampleData.class.getResourceAsStream("/seed/" + fileName)) {
                 if (in == null) {
                     throw new IOException("Missing seed file: " + fileName);
                 }
-                Files.copy(in, dataDirectory.resolve(fileName));
+                Files.copy(in, path);
             }
         }
     }

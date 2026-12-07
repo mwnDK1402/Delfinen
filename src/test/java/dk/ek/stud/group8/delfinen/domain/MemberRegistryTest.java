@@ -1,8 +1,10 @@
 package dk.ek.stud.group8.delfinen.domain;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
-import dk.ek.stud.group8.delfinen.persistence.DataStorage;
-import dk.ek.stud.group8.delfinen.persistence.TestFiles;
+import dk.ek.stud.group8.delfinen.fixture.SequentialRandomGenerator;
+import dk.ek.stud.group8.delfinen.persistence.DataPaths;
+import dk.ek.stud.group8.delfinen.persistence.DataStore;
+import dk.ek.stud.group8.delfinen.fixture.TestFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -14,26 +16,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Instantiér domæneklasser")
 class MemberRegistryTest {
-    private static final LocalDate NOW = LocalDate.of(2026, 1, 1);
+    private static final LocalDate NOW = LocalDate.of(2026, 12, 4);
     private static final LocalDate ADULT_BIRTH_DATE = LocalDate.of(2002, 5, 6);
-    private static final MembershipType PASSIVE = new MembershipType.Passive();
-    private static final MembershipType RECREATIONAL =
-            new MembershipType.Active(new ActivityType.Recreational());
+    private static final Membership PASSIVE = new Membership.Passive();
+    private static final Membership RECREATIONAL =
+            new Membership.Active(new Activity.Recreational());
 
     private MemberRegistry registry;
 
     @BeforeEach
     void setUp() {
-        registry = new MemberRegistry(new Random(42));
+        registry = new MemberRegistry(new SequentialRandomGenerator());
     }
 
-    private Member register(String name, LocalDate birthDate, MembershipType type) {
+    private Member register(String name, LocalDate birthDate, Membership type) {
         return registry.register(NOW, NOW, name, birthDate, type);
     }
 
@@ -70,18 +71,18 @@ class MemberRegistryTest {
     @DisplayName("Eksempeldata (data/medlemmer.tsv)")
     class SampleData {
         @TempDir
-        private Path tempDir;
+        private Path dataDir;
         private Controller controller;
 
         @BeforeEach
         void loadSampleData() throws IOException {
-            var membersPath = tempDir.resolve("medlemmer.tsv");
-            Files.writeString(membersPath, TestFiles.Members.SAMPLE);
+            var paths = DataPaths.inDirectory(dataDir);
+            Files.writeString(paths.members(), TestFiles.Members.SAMPLE);
 
-            DataStorage storage = new DataStorage(registry, tempDir);
+            DataStore store = new DataStore(registry, paths);
             TreasurerRules treasurerRules = new TreasurerRules(registry);
             TeamRules teamRules = new TeamRules(registry);
-            controller = new Controller(registry, storage, treasurerRules, teamRules);
+            controller = new Controller(registry, paths, store, treasurerRules, teamRules);
             controller.loadAll(NOW);
         }
 

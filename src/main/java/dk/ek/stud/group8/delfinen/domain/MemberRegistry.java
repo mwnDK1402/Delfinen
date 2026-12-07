@@ -2,12 +2,13 @@ package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.random.RandomGenerator;
 
 public final class MemberRegistry {
-    private final Random rng;
+    private final RandomGenerator rng;
     private final Map<MemberId, Member> membersById;
 
-    public MemberRegistry(Random rng) {
+    public MemberRegistry(RandomGenerator rng) {
         this.rng = Objects.requireNonNull(rng);
         this.membersById = new HashMap<>();
     }
@@ -24,7 +25,7 @@ public final class MemberRegistry {
                     LocalDate.now(),
                     "Tobias",
                     LocalDate.of(2000, 5, 5),
-                    new MembershipType.Passive());
+                    new Membership.Passive());
             System.out.printf("%04d%n", member.getMemberId().value());
         }
     }
@@ -40,14 +41,17 @@ public final class MemberRegistry {
             LocalDate joinDate,
             String name,
             LocalDate birthDate,
-            MembershipType membershipType) {
+            Membership membership) {
         var id = nextId();
+        int feeAmount = MembershipFee.calculateFee(now, birthDate, membership);
+        MembershipFee membershipFee = new MembershipFee(now, feeAmount, false);
         Member member = new Member(
                 now,
                 id,
                 name,
                 birthDate,
-                membershipType,
+                membership,
+                membershipFee,
                 joinDate);
         membersById.put(id, member);
         return member;
@@ -66,7 +70,8 @@ public final class MemberRegistry {
 
         MemberId id;
         do {
-            id = new MemberId(rng.nextInt(range.min(), range.max()));
+            int value = rng.nextInt(range.min(), range.max());
+            id = new MemberId(value);
         } while (membersById.containsKey(id));
 
         return id;

@@ -10,14 +10,14 @@ import java.time.LocalDate;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("US1 - Kontingent")
-class MembershipFeeTest {
-    private static final LocalDate now = LocalDate.of(2026, 1, 1);
+final class MembershipFeeTest {
+    private static final LocalDate now = LocalDate.of(2026, 12, 4);
 
     @Test
     @DisplayName("Passivt medlemskab koster 500 kr.")
     void shouldHaveAmount_whenMembershipIsPassive() {
         // Arrange
-        var member = arrangeMember(0, new MembershipType.Passive());
+        var member = arrangeMember(0, new Membership.Passive());
         var fee = new MembershipFee(now, member);
 
         // Act
@@ -39,7 +39,7 @@ class MembershipFeeTest {
     @DisplayName("Aktive medlemskaber")
     void shouldHaveAmount_givenAge(int expectedAmount, int age) {
         // Arrange
-        var membership = new MembershipType.Active(new ActivityType.Recreational());
+        var membership = new Membership.Active(new Activity.Recreational());
         var member = arrangeMember(age, membership);
         var fee = new MembershipFee(now, member);
 
@@ -51,10 +51,12 @@ class MembershipFeeTest {
         assertEquals(expectedAmount, amount);
     }
 
-    private static Member arrangeMember(int age, MembershipType membershipType) {
+    private static Member arrangeMember(int age, Membership membership) {
         String name = "TestName";
         var birthDate = now.minusYears(age);
         MemberId id = new MemberId(1);
-        return new Member(now, id, name, birthDate, membershipType, now);
+        int feeAmount = MembershipFee.calculateFee(now, birthDate, membership);
+        MembershipFee fee = new MembershipFee(now, feeAmount, false);
+        return new Member(now, id, name, birthDate, membership, fee, now);
     }
 }
