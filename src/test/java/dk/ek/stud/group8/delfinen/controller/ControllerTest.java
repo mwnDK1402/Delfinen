@@ -31,7 +31,7 @@ class ControllerTest {
 
     @BeforeEach
     void setUp() {
-        memberRegistry = new MemberRegistry(new Random());
+        memberRegistry = new MemberRegistry(new SequentialRandomGenerator());
         var dataPaths = DataPaths.inDirectory(dataDir);
         DataStore storage = new DataStore(memberRegistry, dataDir);
         treasurerRules = new TreasurerRules(memberRegistry);

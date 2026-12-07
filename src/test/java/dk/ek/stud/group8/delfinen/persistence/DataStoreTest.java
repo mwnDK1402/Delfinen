@@ -41,7 +41,7 @@ final class DataStoreTest {
         if (trainingResults != null) Files.writeString(paths.trainingResults(), trainingResults);
         if (tournamentResults != null) Files.writeString(paths.tournamentResults(), tournamentResults);
 
-        var loadRegistry = new MemberRegistry(new Random());
+        var loadRegistry = new MemberRegistry(new SequentialRandomGenerator());
         DataStore store = storageFor(loadRegistry);
         var warnings = store.loadAll(NOW);
 
@@ -49,11 +49,11 @@ final class DataStoreTest {
     }
 
     private LoadResult saveAndLoadMembersWithWarning(List<Member> members) throws IOException {
-        var saveRegistry = new MemberRegistry(new Random());
+        var saveRegistry = new MemberRegistry(new SequentialRandomGenerator());
         saveRegistry.load(members);
         storageFor(saveRegistry).saveAll();
 
-        var loadRegistry = new MemberRegistry(new Random());
+        var loadRegistry = new MemberRegistry(new SequentialRandomGenerator());
         DataStore storage = storageFor(loadRegistry);
         var warnings = storage.loadAll(NOW);
 
@@ -74,7 +74,7 @@ final class DataStoreTest {
         @Test
         void givenNoExistingFiles_whenLaunching_thenNothingIsThrownAndRegistryIsEmpty() {
             // Arrange
-            MemberRegistry memberRegistry = new MemberRegistry(new Random());
+            MemberRegistry memberRegistry = new MemberRegistry(new SequentialRandomGenerator());
             var storage = new DataStore(memberRegistry, dataDir);
 
             // Act + Assert

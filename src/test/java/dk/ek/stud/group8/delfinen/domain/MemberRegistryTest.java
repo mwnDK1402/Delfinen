@@ -31,7 +31,7 @@ class MemberRegistryTest {
 
     @BeforeEach
     void setUp() {
-        registry = new MemberRegistry(new Random(42));
+        registry = new MemberRegistry(new SequentialRandomGenerator());
     }
 
     private Member register(String name, LocalDate birthDate, Membership type) {
