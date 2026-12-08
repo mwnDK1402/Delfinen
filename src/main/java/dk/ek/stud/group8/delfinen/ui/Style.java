@@ -82,6 +82,32 @@ public final class Style {
         return "║" + " ".repeat(left) + text + " ".repeat(right) + "║";
     }
 
+    private static int leftInnerWidth()  { return WIDTH / 2 - 1; }
+    private static int rightInnerWidth() { return WIDTH - 3 - leftInnerWidth(); }
+
+    private static String junctionRow(char left, char mid, char right) {
+        return left
+                + "═".repeat(leftInnerWidth())  + mid
+                + "═".repeat(rightInnerWidth()) + right;
+    }
+
+    public static String splitBoxTop()    { return junctionRow('╔', '╦', '╗'); }
+    public static String splitBoxMid()    { return junctionRow('╠', '╬', '╣'); }
+    public static String splitBoxBottom() { return junctionRow('╚', '╩', '╝'); }
+
+    private static String padCenter(String text, int width) {
+        int len = visibleLength(text);
+        int l = Math.max(0, (width - len) / 2);
+        int r = Math.max(0, width - len - l);
+        return " ".repeat(l) + text + " ".repeat(r);
+    }
+
+    public static String splitBoxLine(String left, String right) {
+        return "║" + padCenter(left,  leftInnerWidth())
+                + "║" + padCenter(right, rightInnerWidth())
+                + "║";
+    }
+
     public static String statLabels(int colWidth, String... labels) {
         StringBuilder line = new StringBuilder("  ");
         for (String label : labels) {
