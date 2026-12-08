@@ -29,6 +29,14 @@ classDiagram
         }
     }
 
+    Controller --> MemberRegistry
+    Controller --> DataPaths
+    Controller --> DataStore
+    Controller --> TreasurerRules
+    Controller --> TeamRules
+    Controller --> ResultsRules
+    Controller ..> DataBackup
+
     namespace domain {
         class Member {
             -memberId: MemberId
@@ -288,11 +296,4 @@ classDiagram
     DataStore ..> DataStore.LoadWarnings
     DataStore.LoadWarnings "1" *-- "0..*" CorruptRow : row warnings
     DataStore.LoadWarnings "1" *-- "0..*" UnloadableMember : member warnings
-    Controller --> MemberRegistry
-    Controller --> DataPaths
-    Controller --> DataStore
-    Controller --> TreasurerRules
-    Controller --> TeamRules
-    Controller --> ResultsRules
-    Controller ..> DataBackup
     ExampleData ..> DataPaths
