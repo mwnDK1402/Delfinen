@@ -18,13 +18,13 @@ classDiagram
         størrelse
         betalt eller ikke betalt
     }
-    class Svømmeresultat {
+    class Træningsresultat {
         disciplin
         tid
         dato
     }
     class Stævne {}
-    class Konkurrenceresultat {
+    class Stævneresultat {
         stævnenavn
         placering
     }
@@ -41,10 +41,10 @@ classDiagram
     Medlem "1" -- "1" Kontingent : har
     Konkurrencesvømmer "*" -- "1" Træner : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
-    Konkurrenceresultat "1..*" -- "1" Stævne : er registreret ved
-    Svømmeresultat <|-- Konkurrenceresultat
-    Konkurrencesvømmer "1" *-- "0..4" Svømmeresultat : har rekorder
-    Konkurrencesvømmer "1" *-- "*" Konkurrenceresultat : har
+    Stævneresultat "1..*" -- "1" Stævne : er registreret ved
+    Træningsresultat <|-- Stævneresultat
+    Konkurrencesvømmer "1" *-- "0..4" Træningsresultat : har rekord i discipliner
+    Konkurrencesvømmer "1" *-- "*" Stævneresultat : har
 
     note for Kontingent "Ungdomssvømmere: 1.000 kr. årligt
     Seniorsvømmere: 1.600 kr. årligt
