@@ -1,98 +1,301 @@
 classDiagram
     direction LR
 
-    class Controller {
-        membershipRegistry : MembershipRegistry
-        treasurerRules : TreasurerRules
-        addMember()
-        getMembers()
-        getExpectedTotalIncome()
-        markAsPaid()
-    }
-
-    class Member {
-        memberId : MemberId
-        name : String
-        birthDate : LocalDate
-        joinDate : LocalDate
-        membershipType : MembershipType
-        membershipFee : MembershipFee
-        getAgeInYear()
-        isPassive()
-        getSeniority()
-    }
-    class MemberId {}
-    Member "0..*" *-- "1" MemberId
-    Member "0..*" *-- "1" MembershipType
-
-    class MemberRegistry {
-        rng : Random
-        membersById : Map<MemberId, Member>
-        load()
-        register()
-        findMemberById()
-        getMembers()
-        nextId()
+    namespace controller {
+        class Controller {
+            -registry: MemberRegistry
+            -paths: DataPaths
+            -store: DataStore
+            -treasurerRules: TreasurerRules
+            -teamRules: TeamRules
+            -resultsRules: ResultsRules
+            +loadAll()
+            +addMember()
+            +getMembers()
+            +getCompetitiveSwimmers()
+            +backUp()
+            +getTotalExpectedIncome()
+            +getTotalPaidIncome()
+            +getTotalOutstandingIncome()
+            +getPaidPercentage()
+            +markAsPaid()
+            +getJuniorTeam()
+            +getSeniorTeam()
+            +getBestTrainingResultsByDiscipline()
+            +getTournamentResultsByDiscipline()
+            +findCompetitiveMember()
+            +registerTrainingResult()
+            +registerTournamentResult()
         }
+    }
+
+    Controller --> MemberRegistry
+    Controller --> DataPaths
+    Controller --> DataStore
+    Controller --> TreasurerRules
+    Controller --> TeamRules
+    Controller --> ResultsRules
+    Controller ..> DataBackup
+
+    namespace domain {
+        class Member {
+            -memberId: MemberId
+            -name: String
+            -birthDate: LocalDate
+            -joinDate: LocalDate
+            -membership: Membership
+            -membershipFee: MembershipFee
+            +getName()
+            +getMemberId()
+            +getBirthDate()
+            +getAgeInYears()
+            +isPassive()
+            +getSeniority()
+            +getMembership()
+            +setMembership()
+            +getMembershipFee()
+            +getJoinDate()
+            +isCompetitive()
+            +getDisciplines()
+        }
+        class MemberId {
+            <<record>>
+            +value: int
+        }
+
+        class MemberRegistry {
+            -rng: RandomGenerator
+            -membersById: Map
+            +load()
+            +register()
+            +findMemberById()
+            +getMembers()
+            -nextId()
+        }
+
+        class IdRange {
+            <<record>>
+            +min: int
+            +max: int
+            ~forMemberCount()
+        }
+
+        class MembershipFee {
+            -startDate: LocalDate
+            -endDate: LocalDate
+            -amount: int
+            -paid: boolean
+            +calculateFee()
+            +isWithinPeriod()
+            +markAsPaid()
+        }
+
+        class Membership {
+            <<interface>>
+        }
+
+        class Membership.Passive {
+            <<record>>
+        }
+
+        class Membership.Active {
+            <<record>>
+            +activity: Activity
+        }
+
+        class Activity {
+            <<interface>>
+        }
+
+        class Activity.Recreational {
+            <<record>>
+        }
+
+        class Activity.Competitive {
+            <<record>>
+            +activeDisciplines: Set
+            +bestTrainingResultByDiscipline: Map
+            +tournamentResults: List
+            +registerTrainingResult()
+            +registerTournamentResult()
+        }
+
+        class Discipline {
+            <<enumeration>>
+            BUTTERFLY
+            CRAWL
+            BACKCRAWL
+            BREASTSTROKE
+            getDisplayName()
+        }
+
+        class Seniority {
+            <<enumeration>>
+            JUNIOR
+            SENIOR
+            fromAge()
+        }
+
+        class Age {
+            ~inYears()
+        }
+
+        class SwimResult {
+            <<abstract>>
+            -date: LocalDate
+            -time: Duration
+            +date()
+            +time()
+        }
+
+        class TrainingResult
+
+        class TournamentResult {
+            -discipline: Discipline
+            -tournamentName: String
+            -placement: Placement
+            +discipline()
+            +tournamentName()
+            +placement()
+        }
+
+        class Placement {
+            <<record>>
+            +number: int
+        }
+
+        class ResultsRules {
+            +getBestTrainingResultsByDiscipline()
+            +getTournamentResultsByDiscipline()
+        }
+
+        class TeamRules {
+            -memberRegistry: MemberRegistry
+            +getJuniorTeam()
+            +getSeniorTeam()
+        }
+
+        class TreasurerRules {
+            -memberRegistry: MemberRegistry
+            +calculateTotalExpectedIncome()
+            +calculateTotalPaidIncome()
+            +calculateTotalOutstandingIncome()
+            +calculatePaidPercentage()
+        }
+    }
+
+    Membership <|.. Membership.Passive
+    Membership <|.. Membership.Active
+    Membership.Active *-- Activity
+    Activity <|.. Activity.Recreational
+    Activity <|.. Activity.Competitive
+    Member "1" *-- "1" MemberId
+    Member "1" *-- "1" Membership
+    Member "1" *-- "1" MembershipFee
     MemberRegistry "1" *-- "0..*" Member
-    class IdRange {}
-    MemberRegistry *-- IdRange
+    MemberRegistry ..> IdRange
+    Member ..> Seniority
+    Member ..> Age
+    MembershipFee ..> Seniority
+    MembershipFee ..> Age
+    MembershipFee ..> Membership
+    Activity.Competitive "0..*" --> "1..4" Discipline
+    Activity.Competitive "1" *-- "0..4" TrainingResult
+    Activity.Competitive "1" *-- "0..*" TournamentResult
+    SwimResult <|-- TrainingResult
+    SwimResult <|-- TournamentResult
+    TournamentResult "0..*" --> "1" Discipline
+    TournamentResult "1" *-- "1" Placement
+    TeamRules --> MemberRegistry
+    TreasurerRules --> MemberRegistry
+    ResultsRules ..> Member
 
-    class MembershipFee {
-        startDate : LocalDate
-        endDate : LocalDate
-        amount : int
-        paid : boolean
-        markAsPaid()
+    namespace persistence {
+        class DataStore {
+            -memberRegistry: MemberRegistry
+            -memberStore: MemberStore
+            -trainingStore: TrainingResultStore
+            -tournamentStore: TournamentResultStore
+            +loadAll(now: LocalDate): DataStore.LoadWarnings
+            +saveAll()
+        }
+
+        class DataStore.LoadWarnings {
+            <<record>>
+            +memberRows: List<CorruptRow>
+            +trainingRows: List<CorruptRow>
+            +tournamentRows: List<CorruptRow>
+            +members: List<UnloadableMember>
+            +isEmpty()
+        }
+
+        class DataPaths {
+            <<record>>
+            +members: Path
+            +trainingResults: Path
+            +tournamentResults: Path
+            +inDirectory()
+            +all()
+        }
+
+        class DataBackup {
+            +backUpFiles()
+        }
+
+        class FileStore~R~ {
+            <<abstract>>
+            #filePath: Path
+            +save()
+            +load()
+            #header()
+            #encode()
+            #decode()
+        }
+
+        class MemberStore
+        class TournamentResultStore
+        class TrainingResultStore
+
+        class MemberAssembler {
+            +toMemberRow()
+            +toTrainingRows()
+            +toTournamentRows()
+            +groupTrainingResults()
+            +groupTournamentResults()
+            +assembly()
+        }
+
+        class CorruptRow {
+            <<record>>
+            +lineNo: int
+        }
+
+        class UnloadableMember {
+            <<record>>
+            +memberId: MemberId
+            +exception: MemberException
+        }
+
+        class ExampleData {
+            -dataDirectory: Path
+            -paths: DataPaths
+            ~main()
+            +seedIfFirstRun()
+            ~shouldSeed()
+            -seed()
+        }
     }
-    Member "0..*" *-- "1..*" MembershipFee
 
-    class MembershipType {
-        <<interface>>
-    }
-
-    class Passive {
-    }
-    MembershipType <|-- Passive
-    class Active {
-    }
-    MembershipType <|-- Active
-    class ActivityType {
-        <<interface>>
-    }
-    Active *-- ActivityType
-    class Recreational {
-    }
-    class Competitive {
-    }
-    ActivityType <|-- Recreational
-    ActivityType <|-- Competitive
-    class Discipline {
-        <<enumeration>>
-        BUTTERFLY,
-        CRAWL,
-        BACKCRAWL,
-        BREASTSTROKE
-    }
-    Competitive *-- "1..4" Discipline
-
-    class Seniority {
-        <<enumeration>>
-        JUNIOR,
-        SENIOR
-    }
-
-    MembershipFee "0..*" *-- "1" Seniority
-
-    class TreasurerRules {
-        calculateTotalIncome()
-    }
-
-    TreasurerRules *-- MemberRegistry
-    Controller *-- MemberRegistry
-    Controller *-- TreasurerRules
-
-
-
-
-
+    FileStore <|-- MemberStore
+    FileStore <|-- TrainingResultStore
+    FileStore <|-- TournamentResultStore
+    DataStore *-- MemberStore
+    DataStore *-- TrainingResultStore
+    DataStore *-- TournamentResultStore
+    DataStore ..> DataPaths
+    DataStore --> MemberRegistry
+    DataStore ..> MemberAssembler
+    DataStore ..> DataStore.LoadWarnings
+    DataStore.LoadWarnings "1" *-- "0..*" CorruptRow : row warnings
+    DataStore.LoadWarnings "1" *-- "0..*" UnloadableMember : member warnings
+    ExampleData ..> DataPaths
