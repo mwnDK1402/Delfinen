@@ -23,15 +23,14 @@ class ResultsRulesTest {
     private static final Membership PASSIVE = new Membership.Passive();
     private ResultsRules resultsRules;
 
+    @BeforeEach
+    void setUp() {
+        resultsRules = new ResultsRules();
+    }
 
     @DisplayName("Bedste træningsresultater")
     @Nested
     class BestTrainingResults {
-
-        @BeforeEach
-        void setUp() {
-            resultsRules = new ResultsRules();
-        }
 
         @Test
         @DisplayName("Returnerer bedste træningsresultater fordelt på disciplin")
@@ -117,7 +116,37 @@ class ResultsRulesTest {
         @Test
         @DisplayName("Returnerer stævneresultater fordelt på disciplin")
         void shouldReturnAllTournamentResultsForEachDiscipline_whenGettingTournamentResults() {
+            // Arrange
+            MemberRegistry registry = new MemberRegistry(new Random());
+            TournamentResult crawResult =
+                    new TournamentResult(NOW, RESULT_DATE, Duration.ofSeconds(90),
+                            Discipline.CRAWL, "testTournament 2", new Placement(1));
 
+            TournamentResult butterflyResult =
+                    new TournamentResult(NOW, RESULT_DATE, Duration.ofSeconds(94),
+                            Discipline.BUTTERFLY, "testTournament 1", new Placement(1));
+
+
+            Activity.Competitive competitive = new Activity.Competitive(
+                    Set.of(Discipline.CRAWL, Discipline.BUTTERFLY),
+                    new EnumMap<>(Discipline.class),
+                    new ArrayList<>(List.of(crawResult, butterflyResult))
+            );
+
+            Member member = registry.register(
+                    NOW,
+                    NOW,
+                    "testName",
+                    JUNIOR_BIRTH_DATE,
+                    new Membership.Active(competitive));
+
+            // Act
+            Map<Discipline, List<TournamentResult>> actual =
+                    resultsRules.getTournamentResultsByDiscipline(member);
+
+            // Assert
+            assertEquals(Map.of(Discipline.CRAWL, List.of(crawResult),
+                    Discipline.BUTTERFLY, List.of(butterflyResult)), actual);
         }
     }
 }
