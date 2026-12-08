@@ -919,7 +919,7 @@ public class UserInterface {
             var discipline = askForDisciplineTop5();
             terminal.println();
             terminal.println(Style.statusLineTwo(Style.bold("Se top 5"), "Disciplin: " + discipline.getDisplayName()));
-            terminal.println(Style.divider());
+            terminal.println(Style.splitDividerTop());
 
             record Top5Row(String name, TrainingResult result) {
             }
@@ -954,26 +954,53 @@ public class UserInterface {
             juniorRows = juniorRows.subList(0, Math.min(juniorRows.size(), 5));
             seniorRows = seniorRows.subList(0, Math.min(seniorRows.size(), 5));
 
-            final int nameColWidth = 16;
-            final int dateColWidth = 10;
-            final int timeColWidth = 10;
+            final int NAME_COL_WIDTH = 14;
+            final int DATE_COL_WIDTH = 10;
+            final int TIME_COL_WIDTH = 8;
+            final int SINGLE_TABLE_WIDTH = 4 + NAME_COL_WIDTH + DATE_COL_WIDTH + TIME_COL_WIDTH;
 
             terminal.println("  "
-                    + Style.padding("Navn", nameColWidth) + "  "
-                    + Style.padding("Dato", dateColWidth) + "  "
-                    + Style.padding("Tid", timeColWidth));
-            terminal.println(Style.divider());
+                    + Style.padding("Navn", NAME_COL_WIDTH) + "  "
+                    + Style.padding("Dato", DATE_COL_WIDTH) + "  "
+                    + Style.paddingLeft("Tid", TIME_COL_WIDTH) + "  "
+                    + Style.dim("│") + "  "
+                    + Style.padding("Navn", NAME_COL_WIDTH) + "  "
+                    + Style.padding("Dato", DATE_COL_WIDTH) + "  "
+                    + Style.paddingLeft("Tid", TIME_COL_WIDTH) + "  ");
+            terminal.println(Style.splitDividerMid());
 
-            for (var row : juniorRows) {
-                var name = row.name();
-                var date = row.result.date().format(EU_FORMAT);
-                var time = Style.format(row.result.time());
-                terminal.println("  "
-                        + Style.padding(name, nameColWidth) + "  "
-                        + Style.padding(date, dateColWidth) + "  "
-                        + Style.padding(time, timeColWidth));
+            for (int i = 0; i < 5; i++) {
+                if (i < juniorRows.size()) {
+                    var row = juniorRows.get(i);
+                    var name = row.name();
+                    var date = row.result.date().format(EU_FORMAT);
+                    var time = Style.format(row.result.time());
+                    terminal.print("  "
+                            + Style.padding(name, NAME_COL_WIDTH) + "  "
+                            + Style.padding(date, DATE_COL_WIDTH) + "  "
+                            + Style.paddingLeft(time, TIME_COL_WIDTH));
+                } else {
+                    terminal.print("  " + Style.dim("-".repeat(SINGLE_TABLE_WIDTH)));
+                }
+
+                terminal.print(Style.dim("  │"));
+
+                if (i < seniorRows.size()) {
+                    var row = seniorRows.get(i);
+                    var name = row.name();
+                    var date = row.result.date().format(EU_FORMAT);
+                    var time = Style.format(row.result.time());
+                    terminal.print("  "
+                            + Style.padding(name, NAME_COL_WIDTH) + "  "
+                            + Style.padding(date, DATE_COL_WIDTH) + "  "
+                            + Style.paddingLeft(time, TIME_COL_WIDTH));
+                } else {
+                    terminal.print("  " + Style.dim("-".repeat(SINGLE_TABLE_WIDTH)));
+                }
+
+                terminal.println();
             }
-            terminal.println(Style.divider());
+            terminal.println(Style.splitDividerBottom());
             terminal.println();
         }
 
