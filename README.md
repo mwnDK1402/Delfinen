@@ -15,6 +15,9 @@
 
 ## Sådan kører man programmet
 
+> [!IMPORTANT]
+> Programmet kræver Java 25+.
+
 ### IntelliJ IDEA
 
 Kør `src/main/java/dk/ek/stud/group8/delfinen/Main.java`.
