@@ -148,5 +148,79 @@ class ResultsRulesTest {
             assertEquals(Map.of(Discipline.CRAWL, List.of(crawResult),
                     Discipline.BUTTERFLY, List.of(butterflyResult)), actual);
         }
+
+        @Test
+        @DisplayName("Returnerer flere stævneresultater i samme disciplin")
+        void shouldReturnAllTournamentResultsInADiscipline_whenGettingTournamentResults() {
+            // Arrange
+            MemberRegistry registry = new MemberRegistry(new Random());
+
+            TournamentResult firstResult =
+                    new TournamentResult(NOW, RESULT_DATE, Duration.ofSeconds(45),
+                            Discipline.CRAWL, "testTournament 1", new Placement(1));
+
+            TournamentResult secondResult =
+                    new TournamentResult(NOW, RESULT_DATE, Duration.ofSeconds(50),
+                            Discipline.CRAWL, "testTournament 2", new Placement(2));
+
+            Activity.Competitive competitive = new Activity.Competitive(
+                    Set.of(Discipline.CRAWL),
+                    new EnumMap<>(Discipline.class),
+                    new ArrayList<>(List.of(firstResult, secondResult))
+            );
+
+            Member member = registry.register(
+                    NOW,
+                    NOW,
+                    "testName",
+                    JUNIOR_BIRTH_DATE,
+                    new Membership.Active(competitive));
+
+            // Act
+            Map<Discipline, List<TournamentResult>> actual =
+                    resultsRules.getTournamentResultsByDiscipline(member);
+
+            // Assert
+            assertEquals(List.of(firstResult, secondResult), actual.get(Discipline.CRAWL));
+        }
+
+        @Test
+        @DisplayName("Returnerer tom map, hvis der ikke er stævneresultater")
+        void shouldReturnEmptyMap_whenMembersDoNotHaveAnyTournamentResults() {
+            // Arrange
+            MemberRegistry registry = new MemberRegistry(new Random());
+
+            Member member = registry.register(
+                    NOW,
+                    NOW,
+                    "testName",
+                    JUNIOR_BIRTH_DATE,
+                    COMPETITIVE);
+
+            // Act
+            Map<Discipline, List<TournamentResult>> actual =
+                    resultsRules.getTournamentResultsByDiscipline(member);
+
+            // Assert
+            assertTrue(actual.isEmpty());
+        }
+
+        @Test
+        @DisplayName("Kaster exceptioon, hvis medlemmet ikke er konkurrencesvømmer")
+        void shouldThrowException_whenMemberIsNotCompetitive() {
+            // Arrange
+            MemberRegistry registry = new MemberRegistry(new Random());
+
+            Member member = registry.register(
+                    NOW,
+                    NOW,
+                    "testName",
+                    SENIOR_BIRTH_DATE,
+                    RECREATIONAL);
+
+            // Act + Assert
+            assertThrows(IllegalArgumentException.class,
+                    () -> resultsRules.getTournamentResultsByDiscipline(member));
+        }
     }
 }
