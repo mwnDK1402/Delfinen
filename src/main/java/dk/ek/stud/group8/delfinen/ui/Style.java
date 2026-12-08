@@ -39,13 +39,13 @@ public final class Style {
     public static final String DISABLE_ALT_SCREEN_BUF = CSI + "?1049l";
 
     private static String paint(String code, String text) {
-        return USE_COLOR ? code + text + WHITE + RESET : text;
+        return USE_COLOR ? code + text + RESET + WHITE : text;
     }
 
     // Doesn't cover all escape codes, but probably good enough for our purposes.
     private static final Pattern ANSI_PATTERN = Pattern.compile("\u001B\\[[0-9;]*m");
 
-    private static int visibleLength(String text) {
+    public static int visibleLength(String text) {
         if (text == null) return 0;
         return ANSI_PATTERN.matcher(text).replaceAll("").length();
     }
@@ -80,6 +80,32 @@ public final class Style {
         int left = (inner - visibleLength(text)) / 2;
         int right = inner - visibleLength(text) - left;
         return "║" + " ".repeat(left) + text + " ".repeat(right) + "║";
+    }
+
+    private static int leftInnerWidth()  { return WIDTH / 2 - 1; }
+    private static int rightInnerWidth() { return WIDTH - 3 - leftInnerWidth(); }
+
+    private static String junctionRow(char left, char mid, char right) {
+        return left
+                + "═".repeat(leftInnerWidth())  + mid
+                + "═".repeat(rightInnerWidth()) + right;
+    }
+
+    public static String splitBoxTop()    { return junctionRow('╔', '╦', '╗'); }
+    public static String splitBoxMid()    { return junctionRow('╠', '╬', '╣'); }
+    public static String splitBoxBottom() { return junctionRow('╚', '╩', '╝'); }
+
+    private static String padCenter(String text, int width) {
+        int len = visibleLength(text);
+        int l = Math.max(0, (width - len) / 2);
+        int r = Math.max(0, width - len - l);
+        return " ".repeat(l) + text + " ".repeat(r);
+    }
+
+    public static String splitBoxLine(String left, String right) {
+        return "║" + padCenter(left,  leftInnerWidth())
+                + "║" + padCenter(right, rightInnerWidth())
+                + "║";
     }
 
     public static String statLabels(int colWidth, String... labels) {
@@ -147,6 +173,23 @@ public final class Style {
      */
     public static String divider() {
         return dim("─".repeat(WIDTH));
+    }
+
+    public static String splitDividerTop() {
+        return dividerWith('┬');
+    }
+
+    public static String splitDividerMid() {
+        return dividerWith('┼');
+    }
+
+    public static String splitDividerBottom() {
+        return dividerWith('┴');
+    }
+
+    private static String dividerWith(char midChar) {
+        int mid = WIDTH / 2;
+        return dim("─".repeat(mid) + midChar + "─".repeat(WIDTH - mid - 1));
     }
 
     public static String heading(String title) {
