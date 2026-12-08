@@ -915,15 +915,13 @@ public class UserInterface {
         }
 
         private void showTop5() {
+            List<Member> swimmers = controller.getCompetitiveSwimmers();
+
             terminal.println();
-            var discipline = askForDisciplineTop5();
+            var discipline = askForDisciplineTop5(swimmers);
             terminal.println();
             terminal.println(Style.statusLineTwo(Style.bold("Se top 5"), "Disciplin: " + discipline.getDisplayName()));
             terminal.println(Style.divider());
-
-            terminal.println(Style.splitBoxTop());
-            terminal.println(Style.splitBoxLine("Junior", "Senior"));
-            terminal.println(Style.splitBoxBottom());
 
             record Top5Row(String name, TrainingResult result) {
             }
@@ -931,7 +929,7 @@ public class UserInterface {
             List<Top5Row> juniorRows = new ArrayList<>(5);
             List<Top5Row> seniorRows = new ArrayList<>(5);
 
-            for (var member : controller.getCompetitiveSwimmers()) {
+            for (var member : swimmers) {
                 var competitive = (Competitive) ((Membership.Active) member.getMembership()).activity();
                 TrainingResult result = competitive.bestTrainingResultByDiscipline().get(discipline);
                 if (result != null) {
@@ -957,6 +955,10 @@ public class UserInterface {
             // Only show top 5
             juniorRows = juniorRows.subList(0, Math.min(juniorRows.size(), 5));
             seniorRows = seniorRows.subList(0, Math.min(seniorRows.size(), 5));
+
+            terminal.println(Style.splitBoxTop());
+            terminal.println(Style.splitBoxLine("Juniorhold", "Seniorhold"));
+            terminal.println(Style.splitBoxBottom());
 
             final int NAME_COL_WIDTH = 14;
             final int DATE_COL_WIDTH = 10;
@@ -1008,14 +1010,25 @@ public class UserInterface {
             terminal.println();
         }
 
-        private Discipline askForDisciplineTop5() {
+        private Discipline askForDisciplineTop5(List<Member> swimmers) {
             terminal.println(Style.statusLineTwo(Style.bold("Vælg disciplin"), ""));
             terminal.println(Style.divider());
 
             Discipline[] options = Discipline.values();
+            int[] resultCounts = {0, 0, 0, 0};
+            for (var swimmer : swimmers) {
+                var competitive = (Competitive) ((Membership.Active)swimmer.getMembership()).activity();
+                for (var discipline : competitive.bestTrainingResultByDiscipline().keySet()) {
+                    resultCounts[discipline.ordinal()]++;
+                }
+            }
 
             for (int i = 0; i < options.length; i++) {
-                terminal.println("  " + (i + 1) + ". " + options[i].getDisplayName());
+                int resultCount = resultCounts[i];
+                String leftText = "  " + (i + 1) + ". " + options[i].getDisplayName();
+                String rightText = Style.paddingLeft(resultCount + " træningstider", Style.WIDTH - Style.visibleLength(leftText));
+                var optionText = leftText + rightText;
+                terminal.println(resultCount > 0 ? optionText : Style.dim(optionText));
             }
             terminal.println();
 

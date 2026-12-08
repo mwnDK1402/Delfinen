@@ -45,7 +45,7 @@ public final class Style {
     // Doesn't cover all escape codes, but probably good enough for our purposes.
     private static final Pattern ANSI_PATTERN = Pattern.compile("\u001B\\[[0-9;]*m");
 
-    private static int visibleLength(String text) {
+    public static int visibleLength(String text) {
         if (text == null) return 0;
         return ANSI_PATTERN.matcher(text).replaceAll("").length();
     }
