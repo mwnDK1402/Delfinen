@@ -182,9 +182,9 @@ classDiagram
     Membership.Active *-- Activity
     Activity <|.. Activity.Recreational
     Activity <|.. Activity.Competitive
-    Member "0..*" *-- "1" MemberId
-    Member "0..*" *-- "1" Membership
-    Member "0..*" *-- "1" MembershipFee
+    Member "1" *-- "1" MemberId
+    Member "1" *-- "1" Membership
+    Member "1" *-- "1" MembershipFee
     MemberRegistry "1" *-- "0..*" Member
     MemberRegistry ..> IdRange
     Member ..> Seniority
@@ -192,12 +192,12 @@ classDiagram
     MembershipFee ..> Seniority
     MembershipFee ..> Age
     Activity.Competitive "0..*" --> "1..4" Discipline
-    Activity.Competitive "1" --> "0..4" TrainingResult
-    Activity.Competitive "1" --> "0..*" TournamentResult
+    Activity.Competitive "1" *-- "0..4" TrainingResult
+    Activity.Competitive "1" *-- "0..*" TournamentResult
     SwimResult <|-- TrainingResult
     SwimResult <|-- TournamentResult
-    TournamentResult --> Discipline
-    TournamentResult --> Placement
+    TournamentResult "0..*" --> "1" Discipline
+    TournamentResult "1" *-- "1" Placement
     TeamRules --> MemberRegistry
     TreasurerRules --> MemberRegistry
 
@@ -290,8 +290,8 @@ classDiagram
     DataStore --> MemberRegistry
     DataStore ..> MemberAssembler
     DataStore ..> LoadWarnings
-    LoadWarnings --> CorruptRow
-    LoadWarnings --> UnloadableMember
+    LoadWarnings "1" *-- "0..*" CorruptRow : row warnings
+    LoadWarnings "1" *-- "0..*" UnloadableMember : member warnings
     Controller --> MemberRegistry
     Controller --> DataPaths
     Controller --> DataStore
