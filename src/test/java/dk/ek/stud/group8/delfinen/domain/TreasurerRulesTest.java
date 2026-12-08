@@ -60,7 +60,7 @@ final class TreasurerRulesTest {
                 List.of()
         )));
         for (int i = 1 + 12; i <= 24; i++) {
-            var member = registry.findMemberById(new MemberId(i));
+            var member = registry.findMemberById(new MemberId(i)).orElseThrow();
             member.getMembershipFee().markAsPaid();
         }
         return registry;

@@ -1,6 +1,7 @@
 package dk.ek.stud.group8.delfinen.controller;
 
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Activity.Competitive;
 import dk.ek.stud.group8.delfinen.persistence.DataBackup;
 import dk.ek.stud.group8.delfinen.persistence.DataPaths;
 import dk.ek.stud.group8.delfinen.persistence.DataStore;
@@ -11,17 +12,17 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Controller {
-    private final MemberRegistry memberRegistry;
+    private final MemberRegistry registry;
     private final DataPaths paths;
     private final DataStore store;
     private final TreasurerRules treasurerRules;
     private final TeamRules teamRules;
 
-
-    public Controller(MemberRegistry memberRegistry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
-        this.memberRegistry = Objects.requireNonNull(memberRegistry);
+    public Controller(MemberRegistry registry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
+        this.registry = Objects.requireNonNull(registry);
         this.paths = Objects.requireNonNull(paths);
         this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
@@ -38,13 +39,17 @@ public class Controller {
             String name,
             LocalDate birthDate,
             Membership membership) throws IOException {
-        Member member = memberRegistry.register(now, joinDate, name, birthDate, membership);
+        Member member = registry.register(now, joinDate, name, birthDate, membership);
         store.saveAll();
         return member;
     }
 
     public List<Member> getMembers() {
-        return memberRegistry.getMembers();
+        return registry.getMembers();
+    }
+
+    public List<Member> getCompetitiveSwimmers() {
+        return registry.getMembers().stream().filter(Member::isCompetitive).toList();
     }
 
     /**
@@ -71,12 +76,8 @@ public class Controller {
     }
 
     public void markAsPaid(MemberId id) throws IOException {
-        Member member = memberRegistry.findMemberById(id);
-
-        if (member == null) {
-            throw new IllegalArgumentException("Member not found.");
-        }
-
+        var member = registry.findMemberById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Member not found."));
         member.getMembershipFee().markAsPaid();
         store.saveAll();
     }
@@ -87,5 +88,30 @@ public class Controller {
 
     public List<Member> getSeniorTeam() {
         return teamRules.getSeniorTeam(LocalDate.now());
+    }
+
+    /**
+     * @return member if they exist in the registry
+     */
+    public Optional<Member> findCompetitiveMember(MemberId memberId) {
+        return registry.findMemberById(memberId);
+    }
+
+    /**
+     * @throws IOException file could not be saved
+     */
+    public void registerTrainingResult(Competitive competitive, Discipline discipline, TrainingResult result)
+            throws IOException {
+        if (competitive.registerTrainingResult(discipline, result).isEmpty()) {
+            store.saveAll();
+        }
+    }
+
+    /**
+     * @throws IOException file could not be saved
+     */
+    public void registerTournamentResult(Competitive member, TournamentResult result) throws IOException {
+        member.registerTournamentResult(result);
+        store.saveAll();
     }
 }

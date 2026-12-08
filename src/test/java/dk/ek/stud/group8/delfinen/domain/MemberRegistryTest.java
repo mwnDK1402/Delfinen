@@ -11,11 +11,13 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,10 +62,11 @@ class MemberRegistryTest {
         @Test
         void givenRegisteredMember_whenLookingUpItsId_thenSameNumberIsReturned() {
             // Act
-            Member member = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
+            Member expectedMember = register("Flemming", ADULT_BIRTH_DATE, RECREATIONAL);
+            var actualMember = registry.findMemberById(expectedMember.getMemberId()).orElseThrow();
 
             // Assert
-            assertEquals(member, registry.findMemberById(member.getMemberId()));
+            assertEquals(expectedMember, actualMember);
         }
     }
 

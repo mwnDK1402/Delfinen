@@ -3,9 +3,11 @@ package dk.ek.stud.group8.delfinen.ui;
 import dk.ek.stud.group8.delfinen.domain.MemberId;
 
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public final class Style {
     public static final int WIDTH = 80;
@@ -40,6 +42,14 @@ public final class Style {
         return USE_COLOR ? code + text + WHITE + RESET : text;
     }
 
+    // Doesn't cover all escape codes, but probably good enough for our purposes.
+    private static final Pattern ANSI_PATTERN = Pattern.compile("\u001B\\[[0-9;]*m");
+
+    private static int visibleLength(String text) {
+        if (text == null) return 0;
+        return ANSI_PATTERN.matcher(text).replaceAll("").length();
+    }
+
     public static String white(String text) { return paint(WHITE, text); }
     public static String dim(String text) { return paint(DIM, text); }
     public static String success(String msg) { return paint(GREEN, msg); }
@@ -48,6 +58,11 @@ public final class Style {
     public static String bold(String text) { return paint(BOLD, text); }
 
     public static String getBreadcrumbChevron() { return BREADCRUMB_CHEVRON; }
+
+    public static String format(Duration d) {
+        long hundredths = d.toMillis() / 10;
+        return String.format("%d:%02d.%02d", hundredths / 6000, (hundredths % 6000) / 100, hundredths % 100);
+    }
 
     public static String money(int amount) {
         return MONEY.format(amount) + " kr.";
@@ -62,8 +77,8 @@ public final class Style {
 
     public static String boxLine(String text) {
         int inner = WIDTH - 2;
-        int left = (inner - text.length()) / 2;
-        int right = inner - text.length() - left;
+        int left = (inner - visibleLength(text)) / 2;
+        int right = inner - visibleLength(text) - left;
         return "║" + " ".repeat(left) + text + " ".repeat(right) + "║";
     }
 
@@ -101,12 +116,12 @@ public final class Style {
         String right = rightText.isEmpty() ? "" : rightText + " ";
 
         // Afkort venstre side, hvis der ikke er plads til begge dele
-        int maxLeft = inner - right.length() - 1;
-        if (left.length() > maxLeft) {
+        int maxLeft = inner - visibleLength(right) - 1;
+        if (visibleLength(left) > maxLeft) {
             left = left.substring(0, Math.max(0, maxLeft - 3)) + "...";
         }
 
-        int spaces = inner - left.length() - right.length();
+        int spaces = inner - visibleLength(left) - visibleLength(right);
 
         // Padding er regnet på ren tekst. Farve påføres bagefter, så rammen flugter.
         String content = "║" + paint(BOLD + WHITE, left)
@@ -152,20 +167,20 @@ public final class Style {
 
     public static String statusLine(LocalDate today, String rightText) {
         String date = today.format(DATE_FORMAT);
-        int spaces = Math.max(1, WIDTH - date.length() - rightText.length());
+        int spaces = Math.max(1, WIDTH - visibleLength(date) - visibleLength(rightText));
         return dim(date) + " ".repeat(spaces) + dim(rightText);
     }
 
     public static String statusLineTwo(String leftText, String rightText) {
-        int spaces = Math.max(1, WIDTH - leftText.length() - rightText.length());
+        int spaces = Math.max(1, WIDTH - visibleLength(leftText) - visibleLength(rightText));
         return leftText + " ".repeat(spaces) + dim(rightText);
     }
 
     public static String padding(String text, int width) {
-        if (text.length() > width) {
+        if (visibleLength(text) > width) {
             return text.substring(0, width - 3) + "...";
         }
-        return text + " ".repeat(width - text.length());
+        return text + " ".repeat(width - visibleLength(text));
     }
 
     public static String paddingLeft(String text, int width) {
@@ -173,10 +188,10 @@ public final class Style {
     }
 
     public static String paddingLeft(String text, int width, String padChar) {
-        if (text.length() > width) {
+        if (visibleLength(text) > width) {
             return text.substring(0, width - 3) + "...";
         }
-        return padChar.repeat(width - text.length()) + text;
+        return padChar.repeat(width - visibleLength(text)) + text;
     }
 
     public static String memberId(MemberId memberId) {

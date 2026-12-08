@@ -4,8 +4,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public abstract sealed class SwimResult permits
-        TrainingResult, TournamentResult {
+public abstract sealed class SwimResult
+        implements Comparable<Duration>
+        permits TrainingResult, TournamentResult {
     private final LocalDate date;
     private final Duration time;
 
@@ -38,6 +39,11 @@ public abstract sealed class SwimResult permits
         return Objects.hash(date, time);
     }
 
+    @Override
+    public int compareTo(Duration o) {
+        return time.compareTo(o);
+    }
+
     public static final class FutureDateException extends RuntimeException {
         public final LocalDate now;
         public final LocalDate date;
@@ -47,5 +53,13 @@ public abstract sealed class SwimResult permits
             this.now = now;
             this.date = date;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "SwimResult{" +
+                "date=" + date +
+                ", time=" + time +
+                '}';
     }
 }
