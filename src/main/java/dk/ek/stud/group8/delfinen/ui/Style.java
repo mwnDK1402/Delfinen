@@ -149,6 +149,23 @@ public final class Style {
         return dim("─".repeat(WIDTH));
     }
 
+    public static String splitDividerTop() {
+        return dividerWith('┬');
+    }
+
+    public static String splitDividerMid() {
+        return dividerWith('┼');
+    }
+
+    public static String splitDividerBottom() {
+        return dividerWith('┴');
+    }
+
+    private static String dividerWith(char midChar) {
+        int mid = WIDTH / 2;
+        return dim("─".repeat(mid) + midChar + "─".repeat(WIDTH - mid - 1));
+    }
+
     public static String heading(String title) {
         return "\n" + white(title.toUpperCase()) + "\n" + divider();
     }
