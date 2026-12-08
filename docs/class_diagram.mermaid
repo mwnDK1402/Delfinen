@@ -86,11 +86,11 @@ classDiagram
             <<interface>>
         }
 
-        class Passive {
+        class Membership.Passive {
             <<record>>
         }
 
-        class Active {
+        class Membership.Active {
             <<record>>
             activity: Activity
         }
@@ -99,11 +99,11 @@ classDiagram
             <<interface>>
         }
 
-        class Recreational {
+        class Activity.Recreational {
             <<record>>
         }
 
-        class Competitive {
+        class Activity.Competitive {
             <<record>>
             activeDisciplines: Set
             bestTrainingResultByDiscipline: Map
@@ -177,11 +177,11 @@ classDiagram
         }
     }
 
-    Membership <|.. Passive
-    Membership <|.. Active
-    Active *-- Activity
-    Activity <|.. Recreational
-    Activity <|.. Competitive
+    Membership <|.. Membership.Passive
+    Membership <|.. Membership.Active
+    Membership.Active *-- Activity
+    Activity <|.. Activity.Recreational
+    Activity <|.. Activity.Competitive
     Member "0..*" *-- "1" MemberId
     Member "0..*" *-- "1" Membership
     Member "0..*" *-- "1" MembershipFee
@@ -191,9 +191,9 @@ classDiagram
     Member ..> Age
     MembershipFee ..> Seniority
     MembershipFee ..> Age
-    Competitive "0..*" --> "1..4" Discipline
-    Competitive "1" --> "0..4" TrainingResult
-    Competitive "1" --> "0..*" TournamentResult
+    Activity.Competitive "0..*" --> "1..4" Discipline
+    Activity.Competitive "1" --> "0..4" TrainingResult
+    Activity.Competitive "1" --> "0..*" TournamentResult
     SwimResult <|-- TrainingResult
     SwimResult <|-- TournamentResult
     TournamentResult --> Discipline
