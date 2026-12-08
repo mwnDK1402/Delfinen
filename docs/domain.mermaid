@@ -44,7 +44,8 @@ classDiagram
     Konkurrencesvømmer "1" *-- "0..4" Træningsresultat : har rekord i discipliner
     Konkurrencesvømmer "1" *-- "*" Stævneresultat : har
 
-    note for Kontingent "Ungdomssvømmere: 1.000 kr. årligt
-    Seniorsvømmere: 1.600 kr. årligt
-    Medlemmer over 60 år: 75% af seniortaksten
-    Passive medlemmer: 500 kr. årligt"
+    note for Kontingent "Passive medlemmer (uanset alder): 500 kr årligt
+    Aktive medlemmer:
+    under 18 år: 1.000 kr. årligt
+    18 år til og med 59 år: 1.600 kr. årligt
+    60 år og derover: 1.200 kr. årligt (75% af seniortaksten)"
