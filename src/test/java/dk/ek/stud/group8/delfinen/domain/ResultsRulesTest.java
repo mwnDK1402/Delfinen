@@ -180,11 +180,11 @@ class ResultsRulesTest {
                     resultsRules.getTournamentResultsByDiscipline(member);
 
             // Assert
-            assertEquals(List.of(firstResult, secondResult), actual.get(Discipline.CRAWL));
+            assertEquals(Map.of(Discipline.CRAWL, List.of(firstResult, secondResult)), actual);
         }
 
         @Test
-        @DisplayName("Returnerer tom map, hvis der ikke er stævneresultater")
+        @DisplayName("Returnerer et tomt map, hvis der ikke er stævneresultater")
         void shouldReturnEmptyMap_whenMembersDoNotHaveAnyTournamentResults() {
             // Arrange
             MemberRegistry registry = new MemberRegistry(new Random());
@@ -205,7 +205,7 @@ class ResultsRulesTest {
         }
 
         @Test
-        @DisplayName("Kaster exceptioon, hvis medlemmet ikke er konkurrencesvømmer")
+        @DisplayName("Kaster exception, hvis medlemmet ikke er konkurrencesvømmer")
         void shouldThrowException_whenMemberIsNotCompetitive() {
             // Arrange
             MemberRegistry registry = new MemberRegistry(new Random());
