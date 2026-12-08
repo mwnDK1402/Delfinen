@@ -919,7 +919,11 @@ public class UserInterface {
             var discipline = askForDisciplineTop5();
             terminal.println();
             terminal.println(Style.statusLineTwo(Style.bold("Se top 5"), "Disciplin: " + discipline.getDisplayName()));
-            terminal.println(Style.splitDividerTop());
+            terminal.println(Style.divider());
+
+            terminal.println(Style.splitBoxTop());
+            terminal.println(Style.splitBoxLine("Junior", "Senior"));
+            terminal.println(Style.splitBoxBottom());
 
             record Top5Row(String name, TrainingResult result) {
             }
