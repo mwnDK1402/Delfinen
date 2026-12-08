@@ -25,7 +25,6 @@ classDiagram
         tid
         dato
     }
-    class Stævne {}
     class Stævneresultat {
         stævnenavn
         placering
@@ -43,7 +42,6 @@ classDiagram
     Medlem "1" -- "1" Kontingent : har
     Konkurrencesvømmer "*" -- "1" Træner : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
-    Stævneresultat "1..*" -- "1" Stævne : er registreret ved
     Træningsresultat <|-- Stævneresultat
     Konkurrencesvømmer "1" *-- "0..4" Træningsresultat : har rekord i discipliner
     Konkurrencesvømmer "1" *-- "*" Stævneresultat : har
