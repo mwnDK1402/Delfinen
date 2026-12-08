@@ -20,7 +20,6 @@ class ResultsRulesTest {
     private static final Membership COMPETITIVE =
             new Membership.Active(new Activity.Competitive(Set.of(Discipline.CRAWL), Map.of(), List.of()));
     private static final Membership RECREATIONAL = new Membership.Active(new Activity.Recreational());
-    private static final Membership PASSIVE = new Membership.Passive();
     private ResultsRules resultsRules;
 
     @BeforeEach
