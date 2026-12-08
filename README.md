@@ -29,6 +29,13 @@ Kør:
 mvn compile exec:java
 ```
 
+## Eksempeldata
+
+Første gang programmet kører, laver det en `data/`-mappe med eksempeldata.
+Denne mappe bliver altid genereret, hvis den ikke eksisterer,
+men hvis du ønsker at starte uden eksempeldata kan du slette filerne i mappen
+uden at slette selve `data/`-mappen.
+
 ## Sprog og konventioner
 
 Vi bruger to sprog i projektet, afhængigt af hvem der læser det:
