@@ -447,8 +447,61 @@ public class UserInterface {
         Member member = askForCompetitiveMember();
 
         terminal.println();
-        terminal.println(Style.heading("Resultater for " + member.getName()));
+        terminal.print(Style.heading("Resultater for " + member.getName()));
 
+        Map<Discipline, TrainingResult> trainingResults =
+                controller.getBestTrainingResultsByDiscipline(member);
+
+        Map<Discipline, List<TournamentResult>> tournamentResults =
+                controller.getTournamentResultsByDiscipline(member);
+
+        if (trainingResults.isEmpty() && tournamentResults.isEmpty()) {
+            terminal.println(Style.error("Der er ikke registreret nogen resultater."));
+            return;
+        }
+
+        if (!trainingResults.isEmpty()) {
+            terminal.println(Style.heading("Bedste træningstider"));
+
+            for (Discipline discipline : Discipline.values()) {
+                TrainingResult result = trainingResults.get(discipline);
+                if (result != null) {
+                    terminal.println();
+                    terminal.println(Style.bold(discipline.getDisplayName()));
+                    terminal.println(Style.statusLineTwo(
+                            Style.padding("Dato:", 12) + result.date(), ""));
+                    terminal.println(Style.statusLineTwo(
+                            Style.padding("Tid:", 12) + Style.format(result.time()), ""));
+                    terminal.println();
+                }
+            }
+        }
+
+        if (!tournamentResults.isEmpty()) {
+            terminal.print(Style.divider());
+            terminal.println(Style.heading("Stævneresultater"));
+
+            for (Discipline discipline : Discipline.values()) {
+                List<TournamentResult> results = tournamentResults.get(discipline);
+                if (results != null) {
+                    terminal.println();
+                    terminal.println(Style.bold(discipline.getDisplayName()));
+
+                    for (TournamentResult result : results) {
+                        terminal.println(Style.statusLineTwo(
+                                Style.padding("Stævne:", 12) + result.tournamentName(), ""));
+                        terminal.println(Style.statusLineTwo(
+                                Style.padding("Placering:", 12) + result.placement().number(), ""));
+                        terminal.println(Style.statusLineTwo(
+                                Style.padding("Dato:", 12) + result.date(), ""));
+                        terminal.println(Style.statusLineTwo(
+                                Style.padding("Tid:", 12) + Style.format(result.time()), ""));
+                        terminal.println();
+                    }
+                }
+            }
+        }
+        terminal.println(Style.divider());
     }
 
     private void showPaymentOverview() {
