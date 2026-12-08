@@ -42,7 +42,7 @@ classDiagram
     Konkurrencesvømmer "*" -- "1" Træner : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
     Konkurrenceresultat "1..*" -- "1" Stævne : er registreret ved
-    Konkurrenceresultat <|-- Svømmeresultat
+    Svømmeresultat <|-- Konkurrenceresultat
     Konkurrencesvømmer "1" *-- "0..4" Svømmeresultat : har rekorder
     Konkurrencesvømmer "1" *-- "*" Konkurrenceresultat : har
 
