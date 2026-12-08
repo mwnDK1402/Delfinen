@@ -2,6 +2,8 @@ classDiagram
     direction BT
 
     class Medlem {
+        medlemsnummer
+        navn
         alder
     }
     class Konkurrencesvømmer {}
@@ -18,16 +20,15 @@ classDiagram
         størrelse
         betalt eller ikke betalt
     }
-    class Svømmeresultat {
+    class Træningsresultat {
+        disciplin
         tid
         dato
     }
-    class Stævne {}
-    class Konkurrenceresultat {
+    class Stævneresultat {
+        stævnenavn
         placering
-        tid
     }
-    class Træner {}
     class Svømmedisciplin {
         butterfly
         crawl
@@ -37,13 +38,14 @@ classDiagram
     Konkurrencesvømmer "*" -- "1..4" Svømmedisciplin : er aktiv i
     Medlem <|-- Konkurrencesvømmer
     Medlem *-- Aktivitetsform
-    Medlem "1" -- "1..*" Kontingent : har
-    Konkurrencesvømmer "*" -- "1" Træner : har
+    Medlem "1" -- "1" Kontingent : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
-    Konkurrenceresultat "1..*" -- "1" Stævne : er registreret ved
-    Konkurrenceresultat <|-- Svømmeresultat
+    Træningsresultat <|-- Stævneresultat
+    Konkurrencesvømmer "1" *-- "0..4" Træningsresultat : har rekord i discipliner
+    Konkurrencesvømmer "1" *-- "*" Stævneresultat : har
 
-    note for Kontingent "Ungdomssvømmere: 1.000 kr. årligt
-    Seniorsvømmere: 1.600 kr. årligt
-    Medlemmer over 60 år: 75% af seniortaksten
-    Passive medlemmer: 500 kr. årligt"
+    note for Kontingent "Passive medlemmer (uanset alder): 500 kr årligt
+    Aktive medlemmer:
+    under 18 år: 1.000 kr. årligt
+    18 år til og med 59 år: 1.600 kr. årligt
+    60 år og derover: 1.200 kr. årligt (75% af seniortaksten)"
