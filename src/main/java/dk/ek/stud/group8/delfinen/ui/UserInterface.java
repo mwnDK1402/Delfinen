@@ -2,14 +2,17 @@ package dk.ek.stud.group8.delfinen.ui;
 
 import dk.ek.stud.group8.delfinen.controller.Controller;
 import dk.ek.stud.group8.delfinen.domain.*;
+import dk.ek.stud.group8.delfinen.domain.Activity.Competitive;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
 public class UserInterface {
+    private static String lastTournament = "";
     private final Terminal terminal;
     private final Controller controller;
 
@@ -120,21 +123,115 @@ public class UserInterface {
     private void coachMenu() {
         boolean running = true;
         while (running) {
-            printHeader("Træner", "Vælg handling", "Efterår " + "2026");
+            var competitiveSwimmers = controller.getCompetitiveSwimmers();
+            printHeader("Træner", "Registrér konkurrenceresultater", competitiveSwimmers.size() + " konkurrencesvømmere");
             terminal.println();
-            terminal.println(Style.menuItem("1", "Se juniorhold", ""));
-            terminal.println(Style.menuItem("2", "Se seniorhold", ""));
+            terminal.println(Style.menuItem("1", "Registrér ny træningstid", ""));
+            terminal.println(Style.menuItem("2", "Registrér stævneresultat", ""));
+            terminal.println(Style.menuItem("3", "Se juniorhold", ""));
+            terminal.println(Style.menuItem("4", "Se seniorhold", ""));
+            terminal.println();
             terminal.println(Style.menuItem("0", "← Tilbage", ""));
             terminal.println();
 
             int choice = readInt("> Valg: ");
             switch (choice) {
-                case 1 -> showJuniorTeam();
-                case 2 -> showSeniorTeam();
+                case 1 -> registerTrainingResult(competitiveSwimmers);
+                case 2 -> registerTournamentResults(competitiveSwimmers);
+                case 3 -> showJuniorTeam();
+                case 4 -> showSeniorTeam();
                 case 0 -> running = false;
                 default -> terminal.println("Ugyldigt valg.");
             }
         }
+    }
+
+    private void registerTournamentResults(List<Member> competitiveMembers) {
+        terminal.println();
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg svømmer"), ""));
+        terminal.println(Style.divider());
+
+        showCompetitiveMembers(competitiveMembers);
+
+        var member = askForCompetitiveMember();
+        var competitive = (Competitive) ((Membership.Active) member.getMembership()).activity();
+        terminal.println(Style.success("   ✔ " + member.getName() + " - " + member.getSeniority(LocalDate.now())));
+        terminal.println();
+
+        try {
+            var result = askTournamentResult(competitive);
+            controller.registerTournamentResult(competitive, result);
+        } catch (IOException e) {
+            terminal.println(Style.error("Stævneresultatet blev registreret, men filen kunne ikke blive gemt: " + e.getMessage()));
+        }
+    }
+
+    private void showCompetitiveMembers(List<Member> members) {
+        if (members.isEmpty()) {
+            terminal.println(Style.error("   ✘ Der er ingen konkurrencesvømmere endnu."));
+            return;
+        }
+
+        LocalDate today = LocalDate.now();
+
+        terminal.println("  "
+                + Style.padding("Nr", 4) + "  "
+                + Style.padding("Navn", 18) + "  "
+                + Style.paddingLeft("Alder", 5) + "  "
+                + Style.padding("Gruppe", 6) + "  "
+                + "Discipliner");
+        terminal.println(Style.divider());
+
+        for (Member m : members) {
+            boolean junior = m.getSeniority(today) == Seniority.JUNIOR;
+            terminal.println("  "
+                    + Style.memberId(m.getMemberId()) + "  "
+                    + Style.padding(m.getName(), 18) + "  "
+                    + Style.paddingLeft(String.valueOf(m.getAgeInYears(today)), 5) + "  "
+                    + Style.padding(junior ? "Junior" : "Senior", 6) + "  "
+                    + disciplineLabel(m));
+        }
+
+        terminal.println(Style.divider());
+        terminal.println();
+    }
+
+    private TournamentResult askTournamentResult(Competitive competitive) {
+        var tournament = askTournament();
+        var date = askForPastDate();
+        var discipline = askDiscipline(competitive);
+        terminal.println();
+        var swimTime = askTournamentTime();
+        var placement = readPlacement();
+        return new TournamentResult(LocalDate.now(), date, swimTime, discipline, tournament, new Placement(placement));
+    }
+
+    private Discipline askDiscipline(Competitive competitive) {
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg disciplin"), ""));
+        terminal.println(Style.divider());
+
+        List<Discipline> options = new ArrayList<>(competitive.activeDisciplines());
+
+        for (int i = 0; i < options.size(); i++) {
+            terminal.println("  " + (i + 1) + ". " + options.get(i).getDisplayName());
+        }
+        terminal.println();
+
+        Discipline discipline = options.get(askForNumber("> Vælg disciplin: ", options.size()) - 1);
+        terminal.println(Style.success("   ✔ " + discipline.getDisplayName()));
+        return discipline;
+    }
+
+    private String askTournament() {
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast stævnenavn"), ""));
+        terminal.println(Style.divider());
+        terminal.println();
+        String tournament = lastTournament.isBlank()
+                ? readNonEmptyString("> Stævne: ")
+                : readStringOrDefaultIfEmpty("> Stævne (" + Style.dim(lastTournament) + " hvis tom): ", lastTournament);
+        lastTournament = tournament;
+        terminal.println(Style.success("   ✔ Stævnenavn godkendt\n"));
+        return tournament;
     }
 
     public void showWelcome() {
@@ -205,7 +302,7 @@ public class UserInterface {
             var activityType = askForActivityType();
             activity = switch (activityType) {
                 case RECREATIONAL -> new Activity.Recreational();
-                case COMPETITIVE -> new Activity.Competitive(askForDisciplines());
+                case COMPETITIVE -> new Competitive(askForDisciplines());
             };
         }
 
@@ -282,7 +379,7 @@ public class UserInterface {
 
     private String disciplineLabel(Member m) {
         if (m.getMembership() instanceof Membership.Active(
-                Activity.Competitive(Set<Discipline> activeDisciplines, _, _)
+                Competitive(Set<Discipline> activeDisciplines, _, _)
         )) {
             StringBuilder text = new StringBuilder();
             for (Discipline d : activeDisciplines) {
@@ -424,8 +521,23 @@ public class UserInterface {
             terminal.print(prompt);
             String input = terminal.readLine().trim();
             if (input.isEmpty()) {
-                terminal.println("Feltet må ikke være tomt.");
+                terminal.println(Style.error("   ✘ Feltet må ikke være tomt."));
                 continue;
+            }
+            if (input.contains("\t")) {
+                terminal.println(Style.error("   ✘ Du tror du er smart, hva'?"));
+                continue;
+            }
+            return input;
+        }
+    }
+
+    private String readStringOrDefaultIfEmpty(String prompt, String defaultValue) {
+        while (true) {
+            terminal.print(prompt);
+            String input = terminal.readLine().trim();
+            if (input.isEmpty()) {
+                return defaultValue;
             }
             if (input.contains("\t")) {
                 terminal.println("Du tror du er smart, hva'?");
@@ -441,8 +553,22 @@ public class UserInterface {
             try {
                 return Integer.parseInt(terminal.readLine().trim());
             } catch (NumberFormatException e) {
-                terminal.println("Skriv et tal.");
+                terminal.println(Style.error("Skriv et tal."));
             }
+        }
+    }
+
+    private int readPlacement() {
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast placering"), ""));
+        terminal.println(Style.divider());
+
+        while (true) {
+            var num = readInt("> Placering: ");
+            if (num > 0) {
+                terminal.println(Style.success("   ✔ Placering godkendt\n"));
+                return num;
+            }
+            terminal.println(Style.error("   ✘ Placering skal være 1 eller derover"));
         }
     }
 
@@ -569,6 +695,153 @@ public class UserInterface {
             }
         }
     }
+
+    private void registerTrainingResult(List<Member> swimmers) {
+        terminal.println();
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg svømmer"), ""));
+        terminal.println(Style.divider());
+
+        showCompetitiveMembers(swimmers);
+
+        var member = askForCompetitiveMember();
+        var competitive = (Competitive) ((Membership.Active) member.getMembership()).activity();
+        terminal.println(Style.success("   ✔ " + member.getName() + " - " + member.getSeniority(LocalDate.now())));
+        terminal.println();
+
+        var maybePersonalBest = getPersonalBest(competitive);
+        if (maybePersonalBest.isEmpty()) return;
+        var pb = maybePersonalBest.get();
+
+        try {
+            controller.registerTrainingResult(competitive, pb.discipline(), pb.result());
+            String name = pb.discipline().getDisplayName().toLowerCase();
+            terminal.println(Style.success("Træningstid registreret: " + Style.format(pb.result().time()) + " i " + name));
+        } catch (IOException _) {
+            terminal.println(Style.error("Kunne ikke gemme filen."));
+        }
+    }
+
+    private Optional<PersonalBest> getPersonalBest(Competitive competitive) {
+        var discipline = askDiscipline(competitive);
+        terminal.println();
+
+        var pb = competitive.bestTrainingResultByDiscipline().get(discipline);
+        var time = askTrainingTime(pb);
+        if (pb != null && pb.compareTo(time) <= 0) {
+            terminal.println(Style.warning("   ✘ Ikke bedre end sidste tid (" + Style.format(pb.time()) + "). Den gamle tid beholdes."));
+            return Optional.empty();
+        } else {
+            terminal.println(Style.success("   ✔ Tid godkendt\n"));
+        }
+
+        LocalDate date = askForPastDate();
+
+        var current = new TrainingResult(LocalDate.now(), date, time);
+        return Optional.of(new PersonalBest(discipline, current));
+    }
+
+    private record PersonalBest(Discipline discipline, TrainingResult result) {
+    }
+
+    private Duration askTrainingTime(TrainingResult pb) {
+        String rightText = pb != null ? "Nuværende rekord: " + Style.format(pb.time()) : "";
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast træningstid"), rightText));
+        terminal.println(Style.divider());
+        return askSwimTime();
+    }
+
+    private Duration askTournamentTime() {
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast stævnetid"), ""));
+        terminal.println(Style.divider());
+        Duration duration = askSwimTime();
+        terminal.println(Style.success("   ✔ Tid godkendt\n"));
+        return duration;
+    }
+
+    private Duration askSwimTime() {
+        while (true) {
+            terminal.print("> Indtast tid (m:ss.hh): ");
+            try {
+                return DurationFormat.parse(terminal.readLine().trim());
+            } catch (DurationFormat.InvalidFormatException e) {
+                switch (e.error) {
+                    case EMPTY_INPUT -> {
+                        terminal.println(Style.error("Inputtet må ikke være tomt."));
+                    }
+                    case INVALID_FORMAT -> {
+                        terminal.println(Style.error("Ugyldigt format: kun m:ss.hh accepteres (op til to decimaler)."));
+                    }
+                    case SECONDS_OUT_OF_RANGE -> {
+                        terminal.println(Style.error("Sekund-delen skal være mindre end 60."));
+                    }
+                    case TOO_HIGH_PRECISION -> {
+                        terminal.println(Style.error("Kun to decimaltals præcision understøttes."));
+                    }
+                }
+            }
+        }
+    }
+
+    private LocalDate askForPastDate() {
+        terminal.println(Style.statusLineTwo(Style.bold("Indtast dato"), ""));
+        terminal.println(Style.divider());
+        while (true) {
+            terminal.print("> Indtast dato (dd-mm-åååå): ");
+            try {
+                LocalDate date = InputParser.parseDate(terminal.readLine(), LocalDate.now());
+                terminal.println(Style.success("   ✔ Dato godkendt\n"));
+                return date;
+            } catch (IllegalArgumentException e) {
+                terminal.println(Style.error("   ✘ " + e.getMessage()));
+            }
+        }
+    }
+
+    private int askForNumber(String promptText, int max) {
+        while (true) {
+            terminal.print(promptText);
+            try {
+                int choice = Integer.parseInt(terminal.readLine().trim());
+                if (choice >= 1 && choice <= max) {
+                    return choice;
+                }
+            } catch (NumberFormatException e) {
+                // falder igennem til fejlbeskeden
+            }
+            terminal.println(Style.error("   ✘ Skriv et tal fra 1 til " + max + "."));
+        }
+    }
+
+    private Member askForCompetitiveMember() {
+        while (true) {
+            terminal.print("> Indtast medlemsnummer: ");
+            String input = terminal.readLine().trim();
+            int number;
+
+            try {
+                number = Integer.parseInt(input);
+                if (number <= 0) {
+                    terminal.println(Style.error("   ✘ Et medlemsnummer er et positivt heltal."));
+                    continue;
+                }
+            } catch (NumberFormatException e) {
+                terminal.println(Style.error("   ✘ Skriv et medlemsnummer (tal)."));
+                continue;
+            }
+
+            var maybeMember = controller.findCompetitiveMember(new MemberId(number));
+            if (maybeMember.isPresent()) {
+                Member member = maybeMember.get();
+                if (member.isCompetitive()) {
+                    return member;
+                }
+                terminal.println(Style.error("   ✘ Nummer " + number + " er ikke en konkurrencesvømmer. Vælg én fra listen"));
+            } else {
+                terminal.println(Style.error("   ✘ Nummer " + number + " findes ikke. Vælg én fra listen"));
+            }
+        }
+    }
+
 
     enum MembershipActivityStatus {
         ACTIVE,

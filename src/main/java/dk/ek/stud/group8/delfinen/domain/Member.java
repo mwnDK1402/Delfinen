@@ -2,6 +2,7 @@ package dk.ek.stud.group8.delfinen.domain;
 
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Set;
 
 public final class Member {
     private final MemberId memberId;
@@ -113,6 +114,14 @@ public final class Member {
     public boolean isCompetitive() {
         return membership instanceof Membership.Active(Activity activity)
                 && activity instanceof Activity.Competitive;
+    }
+
+    public Set<Discipline> getDisciplines() {
+        if (membership instanceof Membership.Active(Activity activity)
+        && activity instanceof Activity.Competitive competitive) {
+            return competitive.activeDisciplines();
+        }
+        return Set.of();
     }
 
     public static sealed abstract class MemberException extends RuntimeException permits

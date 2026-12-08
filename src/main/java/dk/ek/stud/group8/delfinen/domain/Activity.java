@@ -44,11 +44,32 @@ public sealed interface Activity {
             this(activeDisciplines, new EnumMap<>(Discipline.class), new ArrayList<>());
         }
 
-        public void registerTrainingResult(Discipline discipline, TrainingResult result) {
+        /**
+         * @return the best result (if not beaten)
+         */
+        public Optional<TrainingResult> registerTrainingResult(Discipline discipline, TrainingResult result) {
+            Objects.requireNonNull(discipline);
+            Objects.requireNonNull(result);
+
             if (!activeDisciplines.contains(discipline)) {
                 throw new ResultInInactiveDisciplineException(discipline);
             }
-            bestTrainingResultByDiscipline.put(Objects.requireNonNull(discipline), Objects.requireNonNull(result));
+
+            TrainingResult current = bestTrainingResultByDiscipline().get(discipline);
+            boolean isNewBest = current == null || result.time().compareTo(current.time()) < 0;
+            if (!isNewBest) {
+                return Optional.of(current);
+            }
+
+            bestTrainingResultByDiscipline.put(discipline, result);
+            return Optional.empty();
+        }
+
+        public void registerTournamentResult(TournamentResult result) {
+            if (!activeDisciplines.contains(result.discipline())) {
+                throw new ResultInInactiveDisciplineException(result.discipline());
+            }
+            tournamentResults.add(result);
         }
 
         public static final class NoDisciplineException extends Member.MemberException {
