@@ -130,6 +130,7 @@ public class UserInterface {
             terminal.println(Style.menuItem("2", "Registrér stævneresultat", ""));
             terminal.println(Style.menuItem("3", "Se juniorhold", ""));
             terminal.println(Style.menuItem("4", "Se seniorhold", ""));
+            terminal.println(Style.menuItem("5", "Vis konkurrencesvømmers resultater", ""));
             terminal.println();
             terminal.println(Style.menuItem("0", "← Tilbage", ""));
             terminal.println();
@@ -140,6 +141,7 @@ public class UserInterface {
                 case 2 -> registerTournamentResults(competitiveSwimmers);
                 case 3 -> showJuniorTeam();
                 case 4 -> showSeniorTeam();
+                case 5 -> showCompetitiveSwimmerResults(competitiveSwimmers);
                 case 0 -> running = false;
                 default -> terminal.println("Ugyldigt valg.");
             }
@@ -426,6 +428,27 @@ public class UserInterface {
             terminal.println(Style.divider());
             terminal.println("  " + Style.dim(members.size() + " svømmere"));
         }
+    }
+
+    private void showCompetitiveSwimmerResults(List<Member> competitiveSwimmers) {
+        terminal.println();
+        terminal.println(Style.heading("Træner" + Style.getBreadcrumbChevron() + "Svømmeresultater"));
+
+        if (competitiveSwimmers.isEmpty()) {
+            terminal.println(Style.error("Der er ingen konkurrencesvømmere."));
+            return;
+        }
+
+        terminal.println(Style.statusLineTwo(Style.bold("Vælg svømmer"), ""));
+        terminal.println(Style.divider());
+
+        showCompetitiveMembers(competitiveSwimmers);
+
+        Member member = askForCompetitiveMember();
+
+        terminal.println();
+        terminal.println(Style.heading("Resultater for " + member.getName()));
+
     }
 
     private void showPaymentOverview() {
