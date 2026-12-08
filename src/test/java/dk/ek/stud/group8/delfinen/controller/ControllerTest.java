@@ -40,7 +40,8 @@ final class ControllerTest {
         DataStore storage = new DataStore(registry, dataDir);
         TreasurerRules treasurerRules = new TreasurerRules(registry);
         var teamRules = new TeamRules(registry);
-        controller = new Controller(registry, dataPaths, storage, treasurerRules, teamRules);
+        var resultsRules = new ResultsRules();
+        controller = new Controller(registry, dataPaths, storage, treasurerRules, teamRules, resultsRules);
     }
 
     @Nested

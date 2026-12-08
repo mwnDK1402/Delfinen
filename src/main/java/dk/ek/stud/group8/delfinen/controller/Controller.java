@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -20,13 +21,15 @@ public class Controller {
     private final DataStore store;
     private final TreasurerRules treasurerRules;
     private final TeamRules teamRules;
+    private final ResultsRules resultsRules;
 
-    public Controller(MemberRegistry registry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules) {
+    public Controller(MemberRegistry registry, DataPaths paths, DataStore store, TreasurerRules treasurerRules, TeamRules teamRules, ResultsRules resultsRules) {
         this.registry = Objects.requireNonNull(registry);
         this.paths = Objects.requireNonNull(paths);
         this.store = Objects.requireNonNull(store);
         this.treasurerRules = Objects.requireNonNull(treasurerRules);
         this.teamRules = Objects.requireNonNull(teamRules);
+        this.resultsRules = Objects.requireNonNull(resultsRules);
     }
 
     public LoadWarnings loadAll(LocalDate now) throws IOException {
@@ -88,6 +91,14 @@ public class Controller {
 
     public List<Member> getSeniorTeam() {
         return teamRules.getSeniorTeam(LocalDate.now());
+    }
+
+    public Map<Discipline, TrainingResult> getBestTrainingResultsByDiscipline(Member member) {
+        return resultsRules.getBestTrainingResultsByDiscipline(member);
+    }
+
+    public Map<Discipline, List<TournamentResult>> getTournamentResultsByDiscipline(Member member) {
+        return resultsRules.getTournamentResultsByDiscipline(member);
     }
 
     /**
