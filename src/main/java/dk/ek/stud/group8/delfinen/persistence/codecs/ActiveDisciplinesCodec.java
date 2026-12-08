@@ -7,7 +7,6 @@ import java.util.Set;
 
 final class ActiveDisciplinesCodec {
     static String encode(Set<Discipline> disciplines) {
-        // TODO(#37): Rewrite this without ninja tricks
         return String.join(DsvConfig.ELEMENT_DELIMITER,
                 disciplines
                         .stream()

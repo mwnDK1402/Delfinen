@@ -5,9 +5,6 @@ import dk.ek.stud.group8.delfinen.persistence.assembly.CorruptRow;
 import dk.ek.stud.group8.delfinen.persistence.assembly.MemberAssembler;
 import dk.ek.stud.group8.delfinen.persistence.assembly.UnloadableMember;
 import dk.ek.stud.group8.delfinen.persistence.codecs.MemberRow;
-import dk.ek.stud.group8.delfinen.persistence.codecs.TournamentResultRow;
-import dk.ek.stud.group8.delfinen.persistence.codecs.TrainingResultRow;
-import dk.ek.stud.group8.delfinen.persistence.stores.FileStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.MemberStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.TournamentResultStore;
 import dk.ek.stud.group8.delfinen.persistence.stores.TrainingResultStore;
@@ -81,23 +78,6 @@ public final class DataStore {
         List<CorruptRow> tournamentWarnings = List.copyOf(tournamentLoad.corrupt());
 
         return new LoadWarnings(memberWarnings, trainingWarnings, tournamentWarnings, corruptMembers);
-
-        // TODO(#5): Load MembershipFees
-        /*
-        ArrayList<MembershipFee> payments = paymentHandler.load();
-        for (MembershipFee payment : payments) {
-            Member member = register.findMember(payment.getMemberId());
-            if (member == null) {
-                warnings += "Betaling sprunget over: medlem " + payment.getMemberId() + " findes ikke.\n";
-                continue;
-            }
-            try {
-                member.addPayment(payment);
-            } catch (IllegalArgumentException e) {
-                warnings += "Betaling for medlem " + payment.getMemberId() + " sprunget over: " + e.getMessage() + "\n";
-            }
-        }
-        */
     }
 
     public void saveAll() throws IOException {
@@ -111,9 +91,6 @@ public final class DataStore {
         tournamentStore.save(tournamentRows);
         trainingStore.save(trainingRows);
         memberStore.save(memberRows);
-
-        // TODO(#5): Save MembershipFees
-        //paymentHandler.save(registry.getAllPayments());
     }
 
     public record LoadWarnings(
