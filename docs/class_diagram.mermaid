@@ -3,83 +3,83 @@ classDiagram
 
     namespace controller {
         class Controller {
-            registry: MemberRegistry
-            paths: DataPaths
-            store: DataStore
-            treasurerRules: TreasurerRules
-            teamRules: TeamRules
-            resultsRules: ResultsRules
-            loadAll()
-            addMember()
-            getMembers()
-            getCompetitiveSwimmers()
-            backUp()
-            getTotalExpectedIncome()
-            getTotalPaidIncome()
-            getTotalOutstandingIncome()
-            getPaidPercentage()
-            markAsPaid()
-            getJuniorTeam()
-            getSeniorTeam()
-            getBestTrainingResultsByDiscipline()
-            getTournamentResultsByDiscipline()
-            findCompetitiveMember()
-            registerTrainingResult()
-            registerTournamentResult()
+            -registry: MemberRegistry
+            -paths: DataPaths
+            -store: DataStore
+            -treasurerRules: TreasurerRules
+            -teamRules: TeamRules
+            -resultsRules: ResultsRules
+            +loadAll()
+            +addMember()
+            +getMembers()
+            +getCompetitiveSwimmers()
+            +backUp()
+            +getTotalExpectedIncome()
+            +getTotalPaidIncome()
+            +getTotalOutstandingIncome()
+            +getPaidPercentage()
+            +markAsPaid()
+            +getJuniorTeam()
+            +getSeniorTeam()
+            +getBestTrainingResultsByDiscipline()
+            +getTournamentResultsByDiscipline()
+            +findCompetitiveMember()
+            +registerTrainingResult()
+            +registerTournamentResult()
         }
     }
 
     namespace domain {
         class Member {
-            memberId: MemberId
-            name: String
-            birthDate: LocalDate
-            joinDate: LocalDate
-            membership: Membership
-            membershipFee: MembershipFee
-            getName()
-            getMemberId()
-            getBirthDate()
-            getAgeInYears()
-            isPassive()
-            getSeniority()
-            getMembership()
-            setMembership()
-            getMembershipFee()
-            getJoinDate()
-            isCompetitive()
-            getDisciplines()
+            -memberId: MemberId
+            -name: String
+            -birthDate: LocalDate
+            -joinDate: LocalDate
+            -membership: Membership
+            -membershipFee: MembershipFee
+            +getName()
+            +getMemberId()
+            +getBirthDate()
+            +getAgeInYears()
+            +isPassive()
+            +getSeniority()
+            +getMembership()
+            +setMembership()
+            +getMembershipFee()
+            +getJoinDate()
+            +isCompetitive()
+            +getDisciplines()
         }
         class MemberId {
             <<record>>
-            value: int
+            +value: int
         }
 
         class MemberRegistry {
-            rng: RandomGenerator
-            membersById: Map
-            load()
-            register()
-            findMemberById()
-            getMembers()
-            nextId()
+            -rng: RandomGenerator
+            -membersById: Map
+            +load()
+            +register()
+            +findMemberById()
+            +getMembers()
+            -nextId()
         }
 
         class IdRange {
             <<record>>
-            min: int
-            max: int
-            forMemberCount()
+            +min: int
+            +max: int
+            ~forMemberCount()
         }
 
         class MembershipFee {
-            startDate: LocalDate
-            endDate: LocalDate
-            amount: int
-            paid: boolean
-            calculateFee()
-            isWithinPeriod()
-            markAsPaid()
+            -startDate: LocalDate
+            -endDate: LocalDate
+            -amount: int
+            -paid: boolean
+            +calculateFee()
+            +isWithinPeriod()
+            +markAsPaid()
         }
 
         class Membership {
@@ -92,7 +92,7 @@ classDiagram
 
         class Membership.Active {
             <<record>>
-            activity: Activity
+            +activity: Activity
         }
 
         class Activity {
@@ -105,11 +105,11 @@ classDiagram
 
         class Activity.Competitive {
             <<record>>
-            activeDisciplines: Set
-            bestTrainingResultByDiscipline: Map
-            tournamentResults: List
-            registerTrainingResult()
-            registerTournamentResult()
+            +activeDisciplines: Set
+            +bestTrainingResultByDiscipline: Map
+            +tournamentResults: List
+            +registerTrainingResult()
+            +registerTournamentResult()
         }
 
         class Discipline {
@@ -129,50 +129,50 @@ classDiagram
         }
 
         class Age {
-            inYears()
+            ~inYears()
         }
 
         class SwimResult {
             <<abstract>>
-            date: LocalDate
-            time: Duration
-            date()
-            time()
+            -date: LocalDate
+            -time: Duration
+            +date()
+            +time()
         }
 
         class TrainingResult
 
         class TournamentResult {
-            discipline: Discipline
-            tournamentName: String
-            placement: Placement
-            discipline()
-            tournamentName()
-            placement()
+            -discipline: Discipline
+            -tournamentName: String
+            -placement: Placement
+            +discipline()
+            +tournamentName()
+            +placement()
         }
 
         class Placement {
             <<record>>
-            number: int
+            +number: int
         }
 
         class ResultsRules {
-            getBestTrainingResultsByDiscipline()
-            getTournamentResultsByDiscipline()
+            +getBestTrainingResultsByDiscipline()
+            +getTournamentResultsByDiscipline()
         }
 
         class TeamRules {
-            memberRegistry: MemberRegistry
-            getJuniorTeam()
-            getSeniorTeam()
+            -memberRegistry: MemberRegistry
+            +getJuniorTeam()
+            +getSeniorTeam()
         }
 
         class TreasurerRules {
-            memberRegistry: MemberRegistry
-            calculateTotalExpectedIncome()
-            calculateTotalPaidIncome()
-            calculateTotalOutstandingIncome()
-            calculatePaidPercentage()
+            -memberRegistry: MemberRegistry
+            +calculateTotalExpectedIncome()
+            +calculateTotalPaidIncome()
+            +calculateTotalOutstandingIncome()
+            +calculatePaidPercentage()
         }
     }
 
@@ -202,44 +202,44 @@ classDiagram
 
     namespace persistence {
         class DataStore {
-            memberRegistry: MemberRegistry
-            memberStore: MemberStore
-            trainingStore: TrainingResultStore
-            tournamentStore: TournamentResultStore
-            loadAll(now: LocalDate): DataStore.LoadWarnings
-            saveAll()
+            -memberRegistry: MemberRegistry
+            -memberStore: MemberStore
+            -trainingStore: TrainingResultStore
+            -tournamentStore: TournamentResultStore
+            +loadAll(now: LocalDate): DataStore.LoadWarnings
+            +saveAll()
         }
 
         class DataStore.LoadWarnings {
             <<record>>
-            memberRows: List<CorruptRow>
-            trainingRows: List<CorruptRow>
-            tournamentRows: List<CorruptRow>
-            members: List<UnloadableMember>
-            isEmpty()
+            +memberRows: List<CorruptRow>
+            +trainingRows: List<CorruptRow>
+            +tournamentRows: List<CorruptRow>
+            +members: List<UnloadableMember>
+            +isEmpty()
         }
 
         class DataPaths {
             <<record>>
-            members: Path
-            trainingResults: Path
-            tournamentResults: Path
-            inDirectory()
-            all()
+            +members: Path
+            +trainingResults: Path
+            +tournamentResults: Path
+            +inDirectory()
+            +all()
         }
 
         class DataBackup {
-            backUpFiles()
+            +backUpFiles()
         }
 
         class FileStore {
             <<abstract>>
-            filePath: Path
-            save()
-            load()
-            header()
-            encode()
-            decode()
+            #filePath: Path
+            +save()
+            +load()
+            #header()
+            #encode()
+            #decode()
         }
 
         class MemberStore
@@ -247,32 +247,32 @@ classDiagram
         class TrainingResultStore
 
         class MemberAssembler {
-            toMemberRow()
-            toTrainingRows()
-            toTournamentRows()
-            groupTrainingResults()
-            groupTournamentResults()
-            assembly()
+            +toMemberRow()
+            +toTrainingRows()
+            +toTournamentRows()
+            +groupTrainingResults()
+            +groupTournamentResults()
+            +assembly()
         }
 
         class CorruptRow {
             <<record>>
-            lineNo: int
+            +lineNo: int
         }
 
         class UnloadableMember {
             <<record>>
-            memberId: MemberId
-            exception: MemberException
+            +memberId: MemberId
+            +exception: MemberException
         }
 
         class ExampleData {
-            dataDirectory: Path
-            paths: DataPaths
-            main()
-            seedIfFirstRun()
-            shouldSeed()
-            seed()
+            -dataDirectory: Path
+            -paths: DataPaths
+            ~main()
+            +seedIfFirstRun()
+            ~shouldSeed()
+            -seed()
         }
     }
 
