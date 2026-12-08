@@ -30,6 +30,16 @@ Kør:
 mvn compile exec:java
 ```
 
+### JAR-fil
+
+Vi har også udgivet en JAR-fil, du kan bruge til at køre programmet.
+
+Download den nyeste version i [Release](https://github.com/mwnDK1402/Delfinen/releases) og kør den:
+
+```bash
+java -jar Delfinen-1.0-SNAPSHOT.jar
+```
+
 ## Eksempeldata
 
 Første gang programmet kører, laver det en `data/`-mappe med eksempeldata.
