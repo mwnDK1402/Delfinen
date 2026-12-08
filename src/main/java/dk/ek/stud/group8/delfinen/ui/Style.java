@@ -39,7 +39,7 @@ public final class Style {
     public static final String DISABLE_ALT_SCREEN_BUF = CSI + "?1049l";
 
     private static String paint(String code, String text) {
-        return USE_COLOR ? code + text + WHITE + RESET : text;
+        return USE_COLOR ? code + text + RESET + WHITE : text;
     }
 
     // Doesn't cover all escape codes, but probably good enough for our purposes.
