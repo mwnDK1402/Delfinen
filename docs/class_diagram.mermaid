@@ -198,6 +198,7 @@ classDiagram
     Member ..> Age
     MembershipFee ..> Seniority
     MembershipFee ..> Age
+    MembershipFee ..> Membership
     Activity.Competitive "0..*" --> "1..4" Discipline
     Activity.Competitive "1" *-- "0..4" TrainingResult
     Activity.Competitive "1" *-- "0..*" TournamentResult
@@ -207,6 +208,7 @@ classDiagram
     TournamentResult "1" *-- "1" Placement
     TeamRules --> MemberRegistry
     TreasurerRules --> MemberRegistry
+    ResultsRules ..> Member
 
     namespace persistence {
         class DataStore {
