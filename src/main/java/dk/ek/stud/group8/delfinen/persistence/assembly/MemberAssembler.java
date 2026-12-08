@@ -36,18 +36,18 @@ public final class MemberAssembler {
         );
     }
 
-public static Stream<TrainingResultRow> toTrainingRows(Member member) {
-    if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
-        var rows = new ArrayList<TrainingResultRow>(4);
-        var lineNo = DsvConfig.FIRST_ROW_LINE;
-        for (var entry : type.bestTrainingResultByDiscipline().entrySet()) {
-            rows.add(new TrainingResultRow(lineNo++, member.getMemberId(), entry.getKey(), entry.getValue()));
+    public static Stream<TrainingResultRow> toTrainingRows(Member member) {
+        if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
+            var rows = new ArrayList<TrainingResultRow>(4);
+            var lineNo = DsvConfig.FIRST_ROW_LINE;
+            for (var entry : type.bestTrainingResultByDiscipline().entrySet()) {
+                rows.add(new TrainingResultRow(lineNo++, member.getMemberId(), entry.getKey(), entry.getValue()));
+            }
+            return rows.stream();
         }
-        return rows.stream();
-    }
 
-    return Stream.of();
-}
+        return Stream.of();
+    }
 
     public static Stream<TournamentResultRow> toTournamentRows(Member member) {
         if (member.getMembership() instanceof Membership.Active(Activity.Competitive type)) {
