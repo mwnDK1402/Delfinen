@@ -47,6 +47,10 @@ Denne mappe bliver altid genereret, hvis den ikke eksisterer,
 men hvis du ønsker at starte uden eksempeldata kan du slette filerne i mappen
 uden at slette selve `data/`-mappen.
 
+## Krav
+
+Se [user_stories.md](docs/user_stories.md).
+
 ## Sprog og konventioner
 
 Vi bruger to sprog i projektet, afhængigt af hvem der læser det:
