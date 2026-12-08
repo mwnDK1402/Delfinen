@@ -38,7 +38,7 @@ classDiagram
     Konkurrencesvømmer "*" -- "1..4" Svømmedisciplin : er aktiv i
     Medlem <|-- Konkurrencesvømmer
     Medlem *-- Aktivitetsform
-    Medlem "1" -- "1..*" Kontingent : har
+    Medlem "1" -- "1" Kontingent : har
     Konkurrencesvømmer "*" -- "1" Træner : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
     Konkurrenceresultat "1..*" -- "1" Stævne : er registreret ved
