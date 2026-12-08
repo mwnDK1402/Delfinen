@@ -29,7 +29,6 @@ classDiagram
         stævnenavn
         placering
     }
-    class Træner {}
     class Svømmedisciplin {
         butterfly
         crawl
@@ -40,7 +39,6 @@ classDiagram
     Medlem <|-- Konkurrencesvømmer
     Medlem *-- Aktivitetsform
     Medlem "1" -- "1" Kontingent : har
-    Konkurrencesvømmer "*" -- "1" Træner : har
     Konkurrencesvømmer "*" -- "1" Konkurrencehold : er inddelt i
     Træningsresultat <|-- Stævneresultat
     Konkurrencesvømmer "1" *-- "0..4" Træningsresultat : har rekord i discipliner
