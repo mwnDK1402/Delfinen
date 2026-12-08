@@ -12,13 +12,16 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 public class UserInterface {
-    private static String lastTournament = "";
+    private static final DateTimeFormatter EU_FORMAT = DateTimeFormatter.ofPattern("dd-MM-uuuu");
+
     private final Terminal terminal;
     private final Controller controller;
 
     private final Chairperson chairperson;
     private final Treasurer treasurer;
     private final Coach coach;
+
+    private String lastTournament = "";
 
     public UserInterface(Terminal terminal, Controller controller) {
         this.terminal = Objects.requireNonNull(terminal);
@@ -197,7 +200,6 @@ public class UserInterface {
     }
 
     private LocalDate readDate(String prompt) {
-        DateTimeFormatter EU_FORMAT = DateTimeFormatter.ofPattern("dd-MM-uuuu");
         while (true) {
             terminal.print(prompt);
             String input = terminal.readLine().trim();
@@ -608,6 +610,7 @@ public class UserInterface {
                 terminal.println(Style.menuItem("3", "Se juniorhold", ""));
                 terminal.println(Style.menuItem("4", "Se seniorhold", ""));
                 terminal.println(Style.menuItem("5", "Vis konkurrencesvømmers resultater", ""));
+                terminal.println(Style.menuItem("6", "Se top 5", ""));
                 terminal.println();
                 terminal.println(Style.menuItem("0", "← Tilbage", ""));
                 terminal.println();
@@ -619,6 +622,7 @@ public class UserInterface {
                     case 3 -> showJuniorTeam();
                     case 4 -> showSeniorTeam();
                     case 5 -> showCompetitiveSwimmerResults(competitiveSwimmers);
+                    case 6 -> showTop5();
                     case 0 -> running = false;
                     default -> terminal.println("Ugyldigt valg.");
                 }
@@ -678,7 +682,7 @@ public class UserInterface {
         private TournamentResult askTournamentResult(Competitive competitive) {
             var tournament = askTournament();
             var date = askForPastDate();
-            var discipline = askDiscipline(competitive);
+            var discipline = askForActiveDiscipline(competitive);
             terminal.println();
             var swimTime = askTournamentTime();
             var placement = readPlacement();
@@ -741,7 +745,7 @@ public class UserInterface {
         }
 
         private Optional<PersonalBest> getPersonalBest(Competitive competitive) {
-            var discipline = askDiscipline(competitive);
+            var discipline = askForActiveDiscipline(competitive);
             terminal.println();
 
             var pb = competitive.bestTrainingResultByDiscipline().get(discipline);
@@ -910,7 +914,87 @@ public class UserInterface {
             terminal.println(Style.divider());
         }
 
-        private Discipline askDiscipline(Competitive competitive) {
+        private void showTop5() {
+            terminal.println();
+            var discipline = askForDisciplineTop5();
+            terminal.println();
+            terminal.println(Style.statusLineTwo(Style.bold("Se top 5"), "Disciplin: " + discipline.getDisplayName()));
+            terminal.println(Style.divider());
+
+            record Top5Row(String name, TrainingResult result) {
+            }
+
+            List<Top5Row> juniorRows = new ArrayList<>(5);
+            List<Top5Row> seniorRows = new ArrayList<>(5);
+
+            for (var member : controller.getCompetitiveSwimmers()) {
+                var competitive = (Competitive) ((Membership.Active) member.getMembership()).activity();
+                TrainingResult result = competitive.bestTrainingResultByDiscipline().get(discipline);
+                if (result != null) {
+                    var seniority = member.getSeniority(LocalDate.now());
+                    var rows = switch (seniority) {
+                        case JUNIOR -> juniorRows;
+                        case SENIOR -> seniorRows;
+                    };
+                    rows.add(new Top5Row(member.getName(), result));
+                }
+            }
+
+            if (juniorRows.isEmpty() && seniorRows.isEmpty()) {
+                terminal.println(Style.error("   ✘ Ingen træningstider registreret blandt konkurrencesvømmerne."));
+                return;
+            }
+
+            // Sort by result
+            Comparator<Top5Row> comparator = (o1, o2) -> o1.result().compareTo(o2.result().time());
+            juniorRows.sort(comparator);
+            seniorRows.sort(comparator);
+
+            // Only show top 5
+            juniorRows = juniorRows.subList(0, Math.min(juniorRows.size(), 5));
+            seniorRows = seniorRows.subList(0, Math.min(seniorRows.size(), 5));
+
+            final int nameColWidth = 16;
+            final int dateColWidth = 10;
+            final int timeColWidth = 10;
+
+            terminal.println("  "
+                    + Style.padding("Navn", nameColWidth) + "  "
+                    + Style.padding("Dato", dateColWidth) + "  "
+                    + Style.padding("Tid", timeColWidth));
+            terminal.println(Style.divider());
+
+            for (var row : juniorRows) {
+                var name = row.name();
+                var date = row.result.date().format(EU_FORMAT);
+                var time = Style.format(row.result.time());
+                terminal.println("  "
+                        + Style.padding(name, nameColWidth) + "  "
+                        + Style.padding(date, dateColWidth) + "  "
+                        + Style.padding(time, timeColWidth));
+            }
+            terminal.println(Style.divider());
+            terminal.println();
+        }
+
+        private Discipline askForDisciplineTop5() {
+            terminal.println(Style.statusLineTwo(Style.bold("Vælg disciplin"), ""));
+            terminal.println(Style.divider());
+
+            Discipline[] options = Discipline.values();
+
+            for (int i = 0; i < options.length; i++) {
+                terminal.println("  " + (i + 1) + ". " + options[i].getDisplayName());
+            }
+            terminal.println();
+
+            var chosenIndex = askForNumber("> Vælg disciplin: ", options.length) - 1;
+            Discipline discipline = options[chosenIndex];
+            terminal.println(Style.success("   ✔ " + discipline.getDisplayName()));
+            return discipline;
+        }
+
+        private Discipline askForActiveDiscipline(Competitive competitive) {
             terminal.println(Style.statusLineTwo(Style.bold("Vælg disciplin"), ""));
             terminal.println(Style.divider());
 
