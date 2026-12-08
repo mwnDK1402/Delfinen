@@ -1,301 +1,297 @@
 classDiagram
     direction LR
 
-    class Controller {
-        registry : MemberRegistry
-        paths : DataPaths
-        store : DataStore
-        treasurerRules : TreasurerRules
-        teamRules : TeamRules
-        resultsRules : ResultsRules
-        loadAll()
-        addMember()
-        getMembers()
-        getCompetitiveSwimmers()
-        backUp()
-        getTotalExpectedIncome()
-        getTotalPaidIncome()
-        getTotalOutstandingIncome()
-        getPaidPercentage()
-        markAsPaid()
-        getJuniorTeam()
-        getSeniorTeam()
-        getBestTrainingResultsByDiscipline()
-        getTournamentResultsByDiscipline()
-        findCompetitiveMember()
-        registerTrainingResult()
-        registerTournamentResult()
+    namespace controller {
+        class Controller {
+            registry: MemberRegistry
+            paths: DataPaths
+            store: DataStore
+            treasurerRules: TreasurerRules
+            teamRules: TeamRules
+            resultsRules: ResultsRules
+            loadAll()
+            addMember()
+            getMembers()
+            getCompetitiveSwimmers()
+            backUp()
+            getTotalExpectedIncome()
+            getTotalPaidIncome()
+            getTotalOutstandingIncome()
+            getPaidPercentage()
+            markAsPaid()
+            getJuniorTeam()
+            getSeniorTeam()
+            getBestTrainingResultsByDiscipline()
+            getTournamentResultsByDiscipline()
+            findCompetitiveMember()
+            registerTrainingResult()
+            registerTournamentResult()
+        }
     }
 
-    class Member {
-        memberId : MemberId
-        name : String
-        birthDate : LocalDate
-        joinDate : LocalDate
-        membership : Membership
-        membershipFee : MembershipFee
-        getName()
-        getMemberId()
-        getBirthDate()
-        getAgeInYears()
-        isPassive()
-        getSeniority()
-        getMembership()
-        setMembership()
-        getMembershipFee()
-        getJoinDate()
-        isCompetitive()
-        getDisciplines()
-    }
-    class MemberId {
-        <<record>>
-        value : int
-    }
-
-    class MemberRegistry {
-        rng : RandomGenerator
-        membersById : Map
-        load()
-        register()
-        findMemberById()
-        getMembers()
-        nextId()
+    namespace domain {
+        class Member {
+            memberId: MemberId
+            name: String
+            birthDate: LocalDate
+            joinDate: LocalDate
+            membership: Membership
+            membershipFee: MembershipFee
+            getName()
+            getMemberId()
+            getBirthDate()
+            getAgeInYears()
+            isPassive()
+            getSeniority()
+            getMembership()
+            setMembership()
+            getMembershipFee()
+            getJoinDate()
+            isCompetitive()
+            getDisciplines()
+        }
+        class MemberId {
+            <<record>>
+            value: int
         }
 
-    class IdRange {
-        <<record>>
-        min : int
-        max : int
-        forMemberCount()
-    }
+        class MemberRegistry {
+            rng: RandomGenerator
+            membersById: Map
+            load()
+            register()
+            findMemberById()
+            getMembers()
+            nextId()
+        }
 
-    class MembershipFee {
-        startDate : LocalDate
-        endDate : LocalDate
-        amount : int
-        paid : boolean
-        calculateFee()
-        isWithinPeriod()
-        markAsPaid()
-    }
+        class IdRange {
+            <<record>>
+            min: int
+            max: int
+            forMemberCount()
+        }
 
-    class Membership {
-        <<interface>>
-    }
+        class MembershipFee {
+            startDate: LocalDate
+            endDate: LocalDate
+            amount: int
+            paid: boolean
+            calculateFee()
+            isWithinPeriod()
+            markAsPaid()
+        }
 
-    class Passive {
-        <<record>>
-    }
+        class Membership {
+            <<interface>>
+        }
 
-    class Active {
-        <<record>>
-        activity : Activity
+        class Passive {
+            <<record>>
+        }
+
+        class Active {
+            <<record>>
+            activity: Activity
+        }
+
+        class Activity {
+            <<interface>>
+        }
+
+        class Recreational {
+            <<record>>
+        }
+
+        class Competitive {
+            <<record>>
+            activeDisciplines: Set
+            bestTrainingResultByDiscipline: Map
+            tournamentResults: List
+            registerTrainingResult()
+            registerTournamentResult()
+        }
+
+        class Discipline {
+            <<enumeration>>
+            BUTTERFLY
+            CRAWL
+            BACKCRAWL
+            BREASTSTROKE
+            getDisplayName()
+        }
+
+        class Seniority {
+            <<enumeration>>
+            JUNIOR
+            SENIOR
+            fromAge()
+        }
+
+        class Age {
+            inYears()
+        }
+
+        class SwimResult {
+            <<abstract>>
+            date: LocalDate
+            time: Duration
+            date()
+            time()
+        }
+
+        class TrainingResult {
+        }
+
+        class TournamentResult {
+            discipline: Discipline
+            tournamentName: String
+            placement: Placement
+            discipline()
+            tournamentName()
+            placement()
+        }
+
+        class Placement {
+            <<record>>
+            number: int
+        }
+
+        class ResultsRules {
+            getBestTrainingResultsByDiscipline()
+            getTournamentResultsByDiscipline()
+        }
+
+        class TeamRules {
+            memberRegistry: MemberRegistry
+            getJuniorTeam()
+            getSeniorTeam()
+        }
+
+        class TreasurerRules {
+            memberRegistry: MemberRegistry
+            calculateTotalExpectedIncome()
+            calculateTotalPaidIncome()
+            calculateTotalOutstandingIncome()
+            calculatePaidPercentage()
+        }
     }
 
     Membership <|.. Passive
     Membership <|.. Active
     Active *-- Activity
-
-    class Activity {
-        <<interface>>
-    }
-
-    class Recreational {
-        <<record>>
-    }
-
-    class Competitive {
-        <<record>>
-        activeDisciplines : Set
-        bestTrainingResultByDiscipline : Map
-        tournamentResults : List
-        registerTrainingResult()
-        registerTournamentResult()
-    }
-
     Activity <|.. Recreational
     Activity <|.. Competitive
-
-    class Discipline {
-        <<enumeration>>
-        BUTTERFLY
-        CRAWL
-        BACKCRAWL
-        BREASTSTROKE
-        getDisplayName()
-    }
-
-
-    class Seniority {
-        <<enumeration>>
-        JUNIOR
-        SENIOR
-        fromAge()
-    }
-
-    class Age {
-        inYears()
-    }
-
-    class SwimResult {
-        <<abstract>>
-        date : LocalDate
-        time : Duration
-        date()
-        time()
-    }
-
-    class TrainingResult {}
-
-    class TournamentResult {
-        discipline : Discipline
-        tournamentName : String
-        placement : Placement
-        discipline()
-        tournamentName()
-        placement()
-    }
-
-    class Placement {
-        <<record>>
-        number : int
-    }
-
-    class ResultsRules {
-        getBestTrainingResultsByDiscipline()
-        getTournamentResultsByDiscipline()
-    }
-
-    class TeamRules {
-        memberRegistry : MemberRegistry
-        getJuniorTeam()
-        getSeniorTeam()
-    }
-
-    class TreasurerRules {
-        memberRegistry : MemberRegistry
-        calculateTotalExpectedIncome()
-        calculateTotalPaidIncome()
-        calculateTotalOutstandingIncome()
-        calculatePaidPercentage()
-    }
-
     Member "0..*" *-- "1" MemberId
     Member "0..*" *-- "1" Membership
     Member "0..*" *-- "1" MembershipFee
-
     MemberRegistry "1" *-- "0..*" Member
     MemberRegistry ..> IdRange
     Member ..> Seniority
     Member ..> Age
     MembershipFee ..> Seniority
     MembershipFee ..> Age
-
     Competitive "0..*" --> "1..4" Discipline
     Competitive "1" --> "0..4" TrainingResult
     Competitive "1" --> "0..*" TournamentResult
-
     SwimResult <|-- TrainingResult
     SwimResult <|-- TournamentResult
-
     TournamentResult --> Discipline
     TournamentResult --> Placement
-
     TeamRules --> MemberRegistry
     TreasurerRules --> MemberRegistry
 
+    namespace persistence {
+        class DataStore {
+            memberRegistry: MemberRegistry
+            memberStore: MemberStore
+            trainingStore: TrainingResultStore
+            tournamentStore: TournamentResultStore
+            loadAll(now: LocalDate): LoadWarnings
+            saveAll()
+        }
 
-    class DataStore {
-        memberRegistry : MemberRegistry
-        memberStore : MemberStore
-        trainingStore : TrainingResultStore
-        tournamentStore : TournamentResultStore
-        loadAll(now : LocalDate) : LoadWarnings
-        saveAll()
-    }
+        class LoadWarnings {
+            <<record>>
+            memberRows: List<CorruptRow>
+            trainingRows: List<CorruptRow>
+            tournamentRows: List<CorruptRow>
+            members: List<UnloadableMember>
+            isEmpty()
+        }
 
-    class LoadWarnings {
-        <<record>>
-        memberRows : List<CorruptRow>
-        trainingRows : List<CorruptRow>
-        tournamentRows : List<CorruptRow>
-        members : List<UnloadableMember>
-        isEmpty()
-    }
+        class DataPaths {
+            <<record>>
+            members: Path
+            trainingResults: Path
+            tournamentResults: Path
+            inDirectory()
+            all()
+        }
 
-    class DataPaths {
-        <<record>>
-        members : Path
-        trainingResults : Path
-        tournamentResults : Path
-        inDirectory()
-        all()
-    }
+        class DataBackup {
+            backUpFiles()
+        }
 
-    class DataBackup {
-        backUpFiles()
-    }
+        class FileStore {
+            <<abstract>>
+            filePath: Path
+            save()
+            load()
+            header()
+            encode()
+            decode()
+        }
 
-    class FileStore {
-        <<abstract>>
-        filePath : Path
-        save()
-        load()
-        header()
-        encode()
-        decode()
-    }
+        class MemberStore {
+        }
+        class TournamentResultStore {
+        }
+        class TrainingResultStore {
+        }
 
-    class MemberStore {}
-    class TournamentResultStore {}
-    class TrainingResultStore {}
+        class MemberAssembler {
+            toMemberRow()
+            toTrainingRows()
+            toTournamentRows()
+            groupTrainingResults()
+            groupTournamentResults()
+            assembly()
+        }
 
+        class CorruptRow {
+            <<record>>
+            lineNo: int
+        }
 
-    class MemberAssembler {
-        toMemberRow()
-        toTrainingRows()
-        toTournamentRows()
-        groupTrainingResults()
-        groupTournamentResults()
-        assembly()
-    }
+        class UnloadableMember {
+            <<record>>
+            memberId: MemberId
+            exception: MemberException
+        }
 
-    class CorruptRow {
-        <<record>>
-        lineNo : int
-    }
-
-    class UnloadableMember {
-        <<record>>
-        memberId : MemberId
-        exception : MemberException
-    }
-
-    class ExampleData {
-        dataDirectory : Path
-        paths : DataPaths
-        main()
-        seedIfFirstRun()
-        shouldSeed()
-        seed()
+        class ExampleData {
+            dataDirectory: Path
+            paths: DataPaths
+            main()
+            seedIfFirstRun()
+            shouldSeed()
+            seed()
+        }
     }
 
     FileStore <|-- MemberStore
     FileStore <|-- TrainingResultStore
     FileStore <|-- TournamentResultStore
-
     DataStore *-- MemberStore
     DataStore *-- TrainingResultStore
     DataStore *-- TournamentResultStore
     DataStore ..> DataPaths
     DataStore --> MemberRegistry
     DataStore ..> MemberAssembler
-
     DataStore ..> LoadWarnings
     LoadWarnings --> CorruptRow
     LoadWarnings --> UnloadableMember
-
-
     Controller --> MemberRegistry
     Controller --> DataPaths
     Controller --> DataStore
@@ -303,8 +299,3 @@ classDiagram
     Controller --> TeamRules
     Controller --> ResultsRules
     Controller ..> DataBackup
-
-
-
-
-
