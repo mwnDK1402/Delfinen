@@ -260,7 +260,7 @@ public class UserInterface {
                     return choice;
                 }
             } catch (NumberFormatException e) {
-                // falder igennem til fejlbeskeden
+                // Falder igennem til fejlbeskeden
             }
             terminal.println(Style.error("   ✘ Skriv et tal fra 1 til " + max + "."));
         }
@@ -270,7 +270,6 @@ public class UserInterface {
         private void menu() {
             boolean running = true;
             while (running) {
-                //terminal.println(Style.heading("Formand", "Vælg handling"));
                 printHeader("Formand", "Vælg handling", controller.getMembers().size() + " medlemmer");
                 terminal.println();
                 terminal.println(Style.menuItem("1", "Opret medlem", ""));
@@ -300,8 +299,8 @@ public class UserInterface {
             terminal.println(Style.helperTextForm("Skriv f.eks. 12-06-2012 (dd-MM-yyyy)"));
             LocalDate birthDate = readBirthDate("Fødselsdato: ");
             terminal.println();
-            MembershipActivityStatus membership = askForMembershipType(); // Spørger efter aktiv eller passiv
-            Activity activity = null; // Motionist eller konkurrencesvømmer
+            MembershipActivityStatus membership = askForMembershipType();
+            Activity activity = null;
 
             if (membership == MembershipActivityStatus.ACTIVE) {
                 var activityType = askForActivityType();
