@@ -456,6 +456,7 @@ public class UserInterface {
                 controller.getTournamentResultsByDiscipline(member);
 
         if (trainingResults.isEmpty() && tournamentResults.isEmpty()) {
+            terminal.println();
             terminal.println(Style.error("Der er ikke registreret nogen resultater."));
             return;
         }
