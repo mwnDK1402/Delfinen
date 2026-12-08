@@ -206,11 +206,11 @@ classDiagram
             memberStore: MemberStore
             trainingStore: TrainingResultStore
             tournamentStore: TournamentResultStore
-            loadAll(now: LocalDate): LoadWarnings
+            loadAll(now: LocalDate): DataStore.LoadWarnings
             saveAll()
         }
 
-        class LoadWarnings {
+        class DataStore.LoadWarnings {
             <<record>>
             memberRows: List<CorruptRow>
             trainingRows: List<CorruptRow>
@@ -285,9 +285,9 @@ classDiagram
     DataStore ..> DataPaths
     DataStore --> MemberRegistry
     DataStore ..> MemberAssembler
-    DataStore ..> LoadWarnings
-    LoadWarnings "1" *-- "0..*" CorruptRow : row warnings
-    LoadWarnings "1" *-- "0..*" UnloadableMember : member warnings
+    DataStore ..> DataStore.LoadWarnings
+    DataStore.LoadWarnings "1" *-- "0..*" CorruptRow : row warnings
+    DataStore.LoadWarnings "1" *-- "0..*" UnloadableMember : member warnings
     Controller --> MemberRegistry
     Controller --> DataPaths
     Controller --> DataStore
